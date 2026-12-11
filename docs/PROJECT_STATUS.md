@@ -51,7 +51,7 @@
 
 - Prior approved commits remain: scaffold `7e37d67`; Milestone 1 database foundation `4e5cee6`.
 - Root and module environment templates contain placeholders only. Runtime uses ignored `.env`; Alembic/admin bootstrap use separate ignored `.env.migration`, which backend Settings do not load. `.gitignore` excludes both env files, virtual environments, cache, logs, local datasets, and generated artifacts.
-- Backend changes are ready for a dedicated implementation commit after final secret/status review; live database acceptance remains blocked even after that commit.
+- Backend implementation and shared documentation are committed as `1ae652c`; live database acceptance remains blocked pending SQL Server configuration and runtime/migration identity verification.
 
 ## Required user action
 
