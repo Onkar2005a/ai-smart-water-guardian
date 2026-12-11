@@ -1,24 +1,24 @@
 # Development plan
 
-The project proceeds milestone by milestone. Verify each milestone against its acceptance criteria, report evidence and unresolved issues, and wait for explicit user approval before starting the next milestone.
+Proceed milestone by milestone. Verify each milestone against its acceptance criteria, report evidence and unresolved issues, and wait for explicit approval before starting the next milestone.
 
-## Milestone 0 — Shared foundation (current)
+## Milestone 0 — Shared foundation (approved)
 
-**Scope:** inspect workspace/tools, initialize version control, create module directories, environment templates, and shared contracts. No application feature or ML training.
+Workspace inspection, Git initialization, module directories, environment templates, and shared contracts. Approved by the user on 2026-12-11.
 
-**Exit criteria:** required directories and documents exist; tool availability and limitations are recorded; responsibilities, proposed interfaces, risks, and pending decisions are explicit; user reviews and approves the foundation.
+## Milestone 1 — Database design and implementation (current)
 
-## Milestone 1 — Requirements and data/device decisions
+Design and implement the normalized SQL Server schema and SQLAlchemy 2.x models, Alembic configuration/revisions, safe database creation and verification helpers, dependency environment, and cross-module database/site-access contract. Verify against the dedicated SQL Server development database; exercise CRUD and migration upgrade/downgrade in an isolated project test database. Do not add authentication endpoints, frontend pages, ML training, or hardware control.
 
-Confirm target use cases for domestic and industrial settings; sensors, ranges, units, calibration, sampling and connectivity; users/roles and tenant boundaries; water-quality labels and intended interpretation; datasets, provenance and licenses; privacy/retention; and whether any physical actuation is in scope. Produce reviewed requirements and threat/safety assumptions.
+**Exit evidence:** installed instance/service and ODBC inventory; successful connectivity and permission check; dedicated database only; applied migration with table/constraint/index verification; CRUD test; isolated upgrade/downgrade; no secret/venv/generated artifacts tracked; updated shared docs and Git commit. Any check that cannot run must retain its exact blocker and required user action.
 
-## Milestone 2 — Database and backend foundation
+## Milestone 2 — Backend foundation
 
-Create the SQL Server schema and Alembic migrations, authentication/authorization skeleton, validation/error conventions, configuration handling, and contract-level API skeleton. Verify against an available SQL Server instance and document the exact engine/driver version.
+Implement FastAPI service configuration, authentication/authorization skeleton, site-scoped query boundary, validation/error conventions, REST/WebSocket contract endpoints, and connection through a least-privilege database principal. No physical control behavior. Verify access isolation and API contracts before approval.
 
 ## Milestone 3 — ML data and evaluation pipeline
 
-Document sourced datasets and licenses; profile missingness, units, coverage, and label provenance; establish grouped/time-aware leakage-safe validation. Compare appropriate classification, forecasting, and anomaly-detection baselines against documented metrics and operational constraints. Train only on approved data; save reproducible artifacts and metadata. Do not publish unsupported safety claims.
+Document sourced datasets/licenses; profile missingness, units, coverage, and label provenance; establish grouped/time-aware leakage-safe validation. Compare suitable classification, forecasting, and anomaly-detection baselines against documented metrics and operational constraints. Train only on approved data; save reproducible artifacts and metadata. Do not publish unsupported safety claims.
 
 ## Milestone 4 — Hardware telemetry integration
 
@@ -30,11 +30,11 @@ Implement responsive dashboard from the approved reference and `DESIGN_SYSTEM.md
 
 ## Milestone 6 — End-to-end verification and handoff
 
-Verify documented API/database/ML/hardware contracts together, security boundaries, failure modes and setup instructions. Record observed evidence and limitations. Do not deploy without a separately approved target and release plan.
+Verify API/database/ML/hardware contracts together, security boundaries, failure modes and setup instructions. Record observed evidence and limitations. Do not deploy without a separately approved target and release plan.
 
 ## Proposed parallel ownership
 
-Four development chats may own frontend, backend, database, and AI/ML respectively. Each must read the shared contracts before changing its module, record contract changes for review, and avoid editing another module's ownership without coordination. Hardware is a cross-cutting integration owner/track; tests verify shared contracts. Parallel implementation begins only after milestone 0 approval and prerequisite decisions.
+Four development chats may own frontend, backend, database, and AI/ML respectively. Each must read the shared contracts before changing its module, record contract changes for review, and avoid editing another module's ownership without coordination. Hardware is a cross-cutting integration track; tests verify shared contracts. Parallel implementation begins after the relevant prerequisites and approval gates.
 
 ## Acceptance / change control
 
@@ -46,12 +46,13 @@ Four development chats may own frontend, backend, database, and AI/ML respective
 
 ## Open decisions / prerequisites
 
-1. Approved dashboard reference image is not present in the workspace/context; attach or locate it before visual implementation.
-2. SQL Server server/edition/version, instance name, database provisioning, ODBC driver version, and authorized development credentials are unconfirmed.
-3. Supported water sensors, exact units, calibration sources/schedule, accuracy and operating ranges are unknown.
-4. Target classification label, governing jurisdiction/standard, intended users and acceptable use are unknown; do not infer safety from model output.
-5. No approved dataset, source, license, provenance, or prediction horizon has been selected.
-6. Industrial/domestic tenant separation, user roles, data retention, network topology, and deployment target need decisions.
-7. ESP32 board revision, firmware toolchain, sensor wiring, device authentication, transport, offline buffering, and actuator scope are unknown.
-8. Actual development chats/owners are not yet assigned; shared documentation is the coordination baseline.
+1. Approved dashboard reference image is not present in the workspace/context; attach or locate it before UI build.
+2. Development SQL Server is verified and migrated, but the runtime/migration identity must be separated from the current sysadmin principal. The sandbox needed elevated execution for local shared-memory connectivity; verify the final application process context. TCP/IP is disabled and SQL Browser is stopped on the local instances.
+3. The SQL Server installation is Enterprise Evaluation Edition; confirm the edition/licensing appropriate to the eventual project deployment.
+4. Supported physical sensor models, specifications, calibration references/schedule, accuracy and operating ranges remain unknown; current unit codes are storage conventions only.
+5. Target classification label, governing jurisdiction/standard, intended users and acceptable use are unknown; do not infer safety from model output.
+6. No approved ML dataset, source, license, provenance, or prediction horizon has been selected.
+7. Domestic/industrial organization tenancy, data retention, network topology, and deployment target need decisions.
+8. ESP32 board revision, firmware toolchain, sensor wiring, device authentication, transport, offline buffering, and actuator scope are unknown.
+9. Actual development chat owners are not yet assigned; shared documentation is the coordination baseline.
 

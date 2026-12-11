@@ -1,41 +1,64 @@
-# Database schema contract (proposal)
+# Database schema and implementation
 
-This document proposes the initial relational domain boundary. It is not an applied schema. Confirm tenancy, retention, sensor catalog, and SQL Server compatibility before writing migrations.
+This document is the database contract for the current SQL Server implementation. Schema changes are versioned in Alembic; do not edit a live database by hand.
+
+## SQL Server target verified
+
+- Installed instance registry entries: `SQLEXPRESS` (`MSSQL16.SQLEXPRESS`), default instance `MSSQLSERVER` (`MSSQL17.MSSQLSERVER`), and `MSSQLSERVER01` (`MSSQL17.MSSQLSERVER01`). All three SQL Server services were observed running; SQL Browser was stopped.
+- Development database uses the default `MSSQLSERVER` instance: `AIWaterGuardian`, SQL Server product version `17.0.1000.7`, Enterprise Evaluation Edition (64-bit).
+- ODBC Driver 17 and ODBC Driver 18 for SQL Server are installed. The local environment uses Driver 18.
+- TCP/IP is disabled in the instance configuration. This workspace connected through local Windows integrated authentication only when the SQL command ran with elevated access. A normal sandbox attempt returned `Shared Memory Provider: Could not open a connection to SQL Server [5]`; the elevated SQLAlchemy connection succeeded. Application execution outside this sandbox must be checked under its actual process identity.
+- The database was confirmed absent before creation. The connected account reported `sysadmin`; only the dedicated `AIWaterGuardian` database was created. Runtime services must use a separate least-privilege SQL principal, not a sysadmin account.
 
 ## Conventions
 
-- SQL Server as the target. Use UTC timestamps (`datetimeoffset` or a documented UTC-only convention); choose one consistently during implementation.
-- UUID primary keys are proposed for externally referenced entities. Evaluate `uniqueidentifier` generation/index fragmentation and use sequential key strategy where appropriate.
-- Use `decimal` precision/scale selected from real sensor resolution and range; avoid binary floating point for canonical persisted observations.
-- Store canonical unit codes, sensor and calibration provenance, quality/validity flags, and source timestamps explicitly.
-- Migrations are authored and reviewed through Alembic; do not mutate production schema manually.
+- SQL Server is the only configured database dialect. No SQLite/PostgreSQL fallback is configured.
+- IDs use UUID/SQL Server `uniqueidentifier`; Alembic revision IDs are independent.
+- `DateTime(timezone=True)` maps to SQL Server `DATETIMEOFFSET`. Python defaults are timezone-aware UTC; server defaults use `TODATETIMEOFFSET(SYSUTCDATETIME(), '+00:00')`. Device-reported time and server-received time are separate where relevant.
+- Sensor values use `DECIMAL(18,6)` and retain original raw value/unit separately from normalized value/unit. `sensor_catalog` seeds the five supported parameter codes and canonical units: pH → `pH`, TDS → `mg/L`, turbidity → `NTU`, temperature → `degC`, and water level → `m`. These are storage conventions; actual hardware units must be mapped using documented sensor specifications and a versioned conversion.
+- `water_readings` is a normalized parameter-per-row time series. When a configured sensor is missing, persist a row with `quality_status='missing'` and NULL raw/normalized values; checks prevent a missing reading from carrying a numeric value. Valid readings require raw and normalized values. A composite foreign key enforces the catalog's canonical normalized unit.
+- `reading_batches.source_kind` distinguishes `hardware`, `simulated`, `manual`, and `imported`. Hardware-origin rows require a device ID; sequence values are unique per device when present. Raw payload, schema version, device time, observed time and received time support audit/provenance. Simulated data is never represented as hardware data.
+- Raw observations are treated as append-only by application policy. Corrections are new records with provenance rather than overwrites. The runtime DB role should not have delete permission and should grant update only where the domain lifecycle requires it.
 
-## Proposed entities
+## Normalized entities
 
-| Entity | Key fields | Relationships / constraints |
-| --- | --- | --- |
-| `users` | id, email, password_hash, is_active, created_at, updated_at | Unique normalized email; store Argon2 hash only; never store JWT secret/token here |
-| `roles` / `user_roles` | role code, user id, scope type/id | Scoped facility permissions; backend enforces authorization |
-| `facilities` | id, name, facility_type (`domestic`/`industrial`), timezone, created_at | Tenant boundary; do not infer facility type from sensor values |
-| `devices` | id, facility_id, device_key_id, status, firmware_version, created_at, last_seen_at | Unique device identity; no raw device secret at rest; define revocation/rotation |
-| `sensor_catalog` | code, measurand, canonical_unit, metadata/schema version | Stable code and unit; sensor-specific capabilities sourced from manufacturer/calibration documentation |
-| `device_sensors` | id, device_id, sensor_code, serial/model, installed_at, calibration reference | Preserve sensor replacement and calibration history |
-| `calibrations` | id, device_sensor_id, performed_at, method/source, valid_from/to, record reference | Auditable calibration history; do not claim calibration without evidence |
-| `readings` | id, device_sensor_id, observed_at_utc, received_at_utc, value_decimal, unit_code, quality_status, source_sequence | Index by sensor/time; idempotency/replay policy; immutable raw observation provenance |
-| `quality_assessments` | id, facility_id, evaluated_at_utc, status, policy_version, source_reading_range | Assessment semantics/policy approved separately; never represent a model class as regulatory certification |
-| `prediction_runs` | id, model_name/version, feature_schema_version, started/finished_at, status, metrics/provenance reference | Inference audit, no training in request path |
-| `predictions` | id, prediction_run_id, facility_id/device_sensor_id, target/time horizon, value/class, uncertainty, created_at | Store model-derived output separately from readings; include limitations and feature timestamp window |
+| Tables | Purpose |
+| --- | --- |
+| `users`, `roles`, `user_roles` | User identity, Argon2id password hash, global role grants. `email_normalized` is unique. A check constraint accepts only the Argon2id hash prefix; there is no plaintext password column. |
+| `sites`, `site_memberships` | Domestic/industrial site and explicit user-to-site role boundary. Site membership is unique by site/user. |
+| `devices`, `sensor_catalog`, `device_sensors`, `sensor_calibrations` | Multi-device/site inventory, five parameter types, physical sensor instances/slots and auditable calibration validity/method/reference. Device and site associations are constrained together for telemetry, commands and cycles. |
+| `reading_batches`, `water_readings` | Timestamped raw/normalized measurement history, multiple parameters per device, source type, nullable missing measurements, quality status and provenance. Indexed by site/device/parameter and time. |
+| `training_datasets`, `training_runs`, `training_run_datasets`, `model_versions` | Dataset source/version/license/access/checksum, split roles, run code/runtime/schema/preprocessing versions, seed, hyperparameters, library versions and metrics, plus model artifact/version/checksum. No model is trained or registered in this milestone. |
+| `predictions`, `prediction_probabilities` | Site-scoped inference output, model version, input reading window, generated timestamp, numeric or labeled output, optional confidence/limitations, and one probability row per class where applicable. |
+| `alerts`, `notifications` | Site-scoped alert lifecycle and per-user delivery/read state. Threshold semantics remain a separately reviewed policy, not a database assumption. |
+| `purification_cycles` | Treatment history, operator/method/status and before/after reading-batch links. Composite FKs enforce that referenced devices and before/after batches belong to the same site. It records history only; no control is implemented. |
+| `filter_assemblies`, `filter_maintenance` | Filter installation/retirement and inspection/replacement history. |
+| `device_commands`, `device_command_acknowledgements` | Auditable command/acknowledgement records for future integration. Their presence does not implement or authorize physical control. Device/site pairing is constrained. |
+| `audit_logs`, `user_preferences` | Actor/site/request audit metadata and per-user preferences. Never log credentials or tokens. |
 
-## Decisions before migration
+## Site isolation
 
-- Whether user-to-facility access is many-to-many and whether industrial organizations need a separate tenant entity.
-- Sensor catalog parameter definitions and data type precision after supported hardware is known.
-- Time-series partitioning/indexing and hot/cold retention after expected throughput and retention are decided.
-- SQL Server version, compatibility level, driver and UUID strategy.
-- Whether assessment/prediction tables and time-series data need separate databases or archival storage.
-- Deletion, audit, backup, encryption, and retention requirements.
+The schema stores a site ID on site-owned records and uses composite foreign keys where practical to prevent mismatched device/site or reading-batch/site relationships. SQL Server row-level security is not configured. The backend must derive site scopes from `site_memberships`, authorize each requested site, and apply site predicates inside every database query and WebSocket subscription; see `API_CONTRACT.md`. A supplied `site_id` is never sufficient authorization. This database layer alone does not prevent a privileged SQL account from reading another site's rows.
 
-## Data lifecycle
+## Migrations and commands
 
-Raw telemetry should be append-only or corrections should be represented as auditable events. Normalize units only through versioned transformations retaining original input. Never overwrite an observed measurement with a forecast or corrected value. Define retention and deletion policies before collecting real user/device data.
+The initial revision creates the 26 application tables and seeds the parameter catalog; a follow-up revision stores reproducible ML training metadata. Alembic uses `database/migrations/env.py`, reads `DATABASE_URL`, and checks SQLAlchemy metadata with `alembic check`.
+
+From the repository root with the root `.venv` active and environment variables set:
+
+```powershell
+python -m database.verify_connection
+python -m database.verify_schema
+python -m alembic -c database/alembic.ini upgrade head
+python -m alembic -c database/alembic.ini check
+```
+
+`database/create_database.py` requires a separate `SQLSERVER_ADMIN_URL` connected to `master`. It checks the target name, confirms the database does not already exist, checks server create permission, and creates only `AIWaterGuardian` or a uniquely named project migration-test database. If the target already exists, it stops for ownership confirmation rather than modifying it.
+
+## Open operational decisions
+
+- Create a least-privilege SQL Server principal for the backend and a separate migration identity; do not use the development sysadmin account at runtime.
+- Configure/approve the intended connection protocol and certificate handling for non-elevated local development and future deployment.
+- Define retention, backup/restore, deletion/audit, SQL Server edition/licensing, and query-volume partition strategy before collecting field data.
+- Enforce site access in the backend; revisit SQL Server Row-Level Security only if a reviewed deployment design needs a database-enforced tenant boundary.
 

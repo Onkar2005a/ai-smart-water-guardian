@@ -1,6 +1,8 @@
 # ML contract (proposal)
 
-Training and evaluation live in `ml/`; online inference is called through the backend. Models are trained in reproducible, explicit jobs, never inside an API request. No dataset, fit model, metric, or safety threshold is supplied by milestone 0.
+Training and evaluation live in `ml/`; online inference is called through the backend. Models are trained in reproducible, explicit jobs, never inside an API request. No dataset, fit model, metric, or safety threshold is supplied by Milestone 1.
+
+The database supports this contract through `training_datasets` (source/version/license/checksum), `training_runs` (code/runtime/feature/preprocessing versions, split, seed, hyperparameters, library versions and metrics), `training_run_datasets` (dataset role/split reference), and `model_versions` (model/task/schema, artifact URI/checksum and training run). `predictions` link a model version to site/input time-window and output metadata; `prediction_probabilities` stores optional per-class probabilities. These are storage contracts only; this milestone trains no model and records no training result.
 
 ## Problem tracks
 

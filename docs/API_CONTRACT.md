@@ -59,3 +59,7 @@ Define heartbeat, reconnect/backoff, replay window, ordering, authorization expi
 
 JWT signing key and token policy are server-only configuration. Hash passwords with Argon2id using a maintained library and documented parameters. Rate-limit authentication and ingestion. Validate authorization per object and socket subscription, enforce payload size/schema limits, and avoid logging tokens, passwords, or device secrets. TLS is required outside a trusted local-development setup.
 
+### Required site-authorization rule
+
+The schema grants no implicit site access. On every site-owned route, the backend must resolve the authenticated user's `site_memberships` and reject an unauthorized site before reading or writing data. Put the allowed-site predicate in the SQL query (including joins, counts, summaries, exports, predictions and alert lookups); never fetch a global result and filter it in application memory. Device ingestion must resolve the registered device to its site rather than trust a client-supplied site. WebSocket authorization must be checked before accept/subscription and revoked or revalidated when session/scope expires. Return a non-enumerating authorization error for inaccessible site IDs. These rules are requirements for the future backend; authentication endpoints are not implemented in this milestone.
+

@@ -28,16 +28,20 @@ Every point above is a proposed boundary, not a claim of implemented behavior.
 ## Cross-module invariants
 
 - UTC ISO 8601 timestamps with an explicit `Z`/offset on the wire; store normalized UTC and preserve source-device time separately when supplied.
-- Stable UUID identifiers for users, facilities, devices, readings, assessments, and prediction runs; confirm SQL Server UUID mapping before implementation.
-- Sensor code and canonical unit are explicit. Never silently infer units or convert without a versioned conversion rule.
-- Persist observed and model-derived values with distinct provenance. Corrections and calibration changes must be traceable.
-- Tenant/facility authorization is enforced server-side on every read, write, and socket subscription.
+- Stable UUID identifiers map to SQL Server `uniqueidentifier`; SQLAlchemy stores timezone-aware values as `DATETIMEOFFSET`.
+- Sensor code and canonical unit are explicit. The catalog seeds pH (`pH`), TDS (`mg/L`), turbidity (`NTU`), temperature (`degC`) and water level (`m`). Never silently infer units or convert without a versioned conversion rule.
+- Persist observed and model-derived values with distinct provenance. Raw and normalized values are separate, simulated/hardware sources are distinguished, and missing observations remain NULL with a quality status.
+- Tenant/site authorization is enforced server-side on every read, write, and socket subscription using `site_memberships`; the database does not enable SQL Server Row-Level Security.
 - Schema changes use Alembic migrations; model artifacts have independent versioning and metadata.
 - Secrets, access tokens, and raw credentials do not appear in logs, model artifacts, or frontend bundles.
 
 ## Proposed deployment shape
 
 Local development first: Vite dev server, FastAPI process, local/reachable SQL Server, and a separately invoked ML training environment. No cloud provider, paid service, or deployment target is selected.
+
+## Database implementation
+
+The shared schema is implemented in SQLAlchemy 2.x with Alembic migrations under `database/`. It contains normalized identity/site/device/sensor/readings, ML provenance and prediction probabilities, alert/notification, treatment/filter/calibration, device-command/acknowledgement, audit, and preference tables. The SQL Server migration and site-scoping requirements are documented in `DATABASE_SCHEMA.md` and `API_CONTRACT.md`. Runtime connections must use a least-privilege principal; the local migration was run using an elevated Windows-integrated account only because this sandbox could not access local shared memory without elevation.
 
 ## Decisions still needed
 
