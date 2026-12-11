@@ -1,0 +1,45 @@
+# Architecture
+
+## Product boundary
+
+The system is intended to monitor domestic and industrial water-quality signals, present readings and trends, provide explicitly qualified model outputs, and support an ESP32 telemetry path. It is a monitoring and decision-support project. No treatment-control behavior, regulatory interpretation, or water-safety guarantee is defined by this scaffold.
+
+## Modules and responsibilities
+
+| Module | Owns | Does not own |
+| --- | --- | --- |
+| `frontend/` | Responsive dashboard, accessible interaction, presentation, client cache/query lifecycle, connection state | Credential validation, authoritative thresholds, model fitting, direct hardware control |
+| `backend/` | Authentication/authorization, request validation, API, domain services, persistence boundary, WebSocket authorization and fan-out, inference orchestration | Model training, UI state, electrical safety interlocks |
+| `database/` | SQL Server schema, constraints/indexes, migration/data-retention conventions, data dictionary | Application business workflows or secrets |
+| `ml/` | Dataset provenance, leakage-safe splits, preprocessing, baselines, evaluation, model serialization and version metadata | Fabricated observations, undocumented dataset substitutions, direct actuator commands |
+| `hardware/` | ESP32 firmware integration contract, device identity, telemetry encoding, local fail-safe requirements | Making cloud availability a prerequisite for a safe local state |
+| `tests/` | Cross-module contract and integration verification plans and fixtures based on documented/approved data | Synthetic evidence presented as measured product behavior |
+
+## Proposed flow
+
+1. ESP32 samples configured sensors and sends timestamped, unit-bearing telemetry over an authenticated transport (candidate: HTTPS ingestion plus WebSocket for server-to-dashboard live updates; device transport/security details require board/network review).
+2. Backend validates device, payload, units, timestamps, ranges, and replay/idempotency metadata before persistence.
+3. Backend stores immutable raw observations and separately stores normalized/quality-flagged records where needed; the mapping is versioned and auditable.
+4. ML inference receives an explicit feature schema/version and returns a versioned result with provenance and uncertainty/limitations. Training stays in `ml/` and never happens implicitly in an API request.
+5. Frontend consumes the versioned REST and WebSocket contracts and distinguishes missing, stale, invalid, predicted, and observed values.
+
+Every point above is a proposed boundary, not a claim of implemented behavior.
+
+## Cross-module invariants
+
+- UTC ISO 8601 timestamps with an explicit `Z`/offset on the wire; store normalized UTC and preserve source-device time separately when supplied.
+- Stable UUID identifiers for users, facilities, devices, readings, assessments, and prediction runs; confirm SQL Server UUID mapping before implementation.
+- Sensor code and canonical unit are explicit. Never silently infer units or convert without a versioned conversion rule.
+- Persist observed and model-derived values with distinct provenance. Corrections and calibration changes must be traceable.
+- Tenant/facility authorization is enforced server-side on every read, write, and socket subscription.
+- Schema changes use Alembic migrations; model artifacts have independent versioning and metadata.
+- Secrets, access tokens, and raw credentials do not appear in logs, model artifacts, or frontend bundles.
+
+## Proposed deployment shape
+
+Local development first: Vite dev server, FastAPI process, local/reachable SQL Server, and a separately invoked ML training environment. No cloud provider, paid service, or deployment target is selected.
+
+## Decisions still needed
+
+See open questions and risks in `DEVELOPMENT_PLAN.md`: deployment/network assumptions, device transport, tenant model, dataset/license and intended label semantics, supported sensors/units/calibration, retention, and control scope.
+
