@@ -11,22 +11,24 @@ from database.models import Base
 
 config = context.config
 load_dotenv()
+load_dotenv(".env.migration", override=False)
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
 
 
-def database_url() -> str:
-    url = os.environ.get("DATABASE_URL")
+def migration_database_url() -> str:
+    # Migrations must never silently run using the lower-privilege application URL.
+    url = os.environ.get("MIGRATION_DATABASE_URL")
     if not url:
-        raise RuntimeError("DATABASE_URL is required; set it in the process environment or local .env file")
+        raise RuntimeError("MIGRATION_DATABASE_URL is required; migrations must use the separate migration identity")
     return url
 
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=database_url(), target_metadata=target_metadata, literal_binds=True,
+        url=migration_database_url(), target_metadata=target_metadata, literal_binds=True,
         dialect_opts={"paramstyle": "named"}, compare_type=True, render_as_batch=False,
     )
     with context.begin_transaction():
@@ -35,7 +37,7 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     section = config.get_section(config.config_ini_section) or {}
-    section["sqlalchemy.url"] = database_url()
+    section["sqlalchemy.url"] = migration_database_url()
     connectable = engine_from_config(section, prefix="sqlalchemy.", poolclass=pool.NullPool, pool_pre_ping=True)
     with connectable.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)

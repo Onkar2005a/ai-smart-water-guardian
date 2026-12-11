@@ -1,65 +1,92 @@
-# API contract (proposal)
+# API contract
 
-Versioned REST base path: `/api/v1`. JSON request/response bodies use `snake_case`; timestamps are ISO 8601 UTC with `Z` or explicit offset. IDs are UUID strings. This is a proposed integration contract, not an implemented API.
+## Base paths and response conventions
 
-## Common response conventions
+REST APIs are versioned under `/api/v1`, use JSON `snake_case`, UUID strings, and ISO-8601 timestamps with UTC offsets. Swagger UI is `/api/v1/docs`, OpenAPI JSON is `/api/v1/openapi.json`, and ReDoc is `/api/v1/redoc`. The API's canonical domain term is **site**. Initial `/api/v1/facilities` aliases remain for the first frontend integration contract.
 
-- Standard success status codes; create returns `201`, accepted asynchronous work `202`, empty successful delete `204`.
-- Error body: `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "request_id": "...", "details": [] } }`. Do not return stack traces or secrets.
-- Pagination uses opaque `cursor` and bounded `limit`; readings sort by `observed_at` then stable ID.
-- All facility/device/readings routes require authenticated, facility-scoped authorization.
-- Idempotent device ingestion requires a documented idempotency key or device sequence strategy.
+Successful creates return `201`, asynchronous acceptance (when later added) uses `202`, and empty success returns `204`. Errors use `{ "error": { "code": "...", "message": "...", "request_id": "...", "details": [] } }`; validation errors include field paths. Internal exceptions, passwords, bearer/refresh tokens, and device secrets are not returned in errors.
 
-## Proposed endpoints
+Paged list endpoints cap `limit` at 500. Reading history uses an opaque cursor over descending `(observed_at, id)` order and may filter by start/end, device, and sensor code. Read/query counts and aggregations include the authorized site predicate in SQL; no endpoint fetches a global result and filters it in Python.
+
+## Implemented authentication and profile endpoints
 
 | Method / path | Purpose |
 | --- | --- |
-| `POST /auth/login` | Verify credentials and issue short-lived access token; refresh/session policy still to be decided |
-| `POST /auth/refresh` | Rotate/refresh session if adopted; token storage/revocation semantics must be specified |
-| `GET /me` | Current principal and permitted facility scopes |
-| `GET /facilities` | Facilities visible to principal |
-| `GET /facilities/{facility_id}/devices` | Authorized device inventory/status |
-| `POST /devices/{device_id}/readings:batch` | Authenticated device telemetry ingestion; validate schema/version, units, timestamps, and replay/idempotency |
-| `GET /facilities/{facility_id}/readings` | Time-range filtered, cursor-paginated observed readings |
-| `GET /facilities/{facility_id}/summary` | UI summary with observed time and staleness metadata; computation definition TBD |
-| `GET /facilities/{facility_id}/predictions` | Versioned model outputs, provenance, horizon, uncertainty, and limitations |
-| `GET /ws/v1/facilities/{facility_id}` | Authenticated WebSocket stream, subscription authorization enforced server-side |
+| `POST /auth/register` | Creates a password-hashed user; grants no role or site access |
+| `POST /auth/login` | Authenticates and issues access/refresh tokens and CSRF cookie |
+| `POST /auth/refresh` | Requires refresh cookie plus matching CSRF cookie/header; rotates refresh token |
+| `POST /auth/logout` | Revokes the current server-side session |
+| `GET /auth/me`, `GET /me` | Returns profile and currently assigned role/site IDs |
+| `PATCH /auth/me` | Updates display name |
+| `POST /auth/password` | Changes password after current-password verification and revokes all sessions |
+| `GET /me/preferences`, `PUT /me/preferences/{key}` | Reads/writes only the signed-in user's JSON preferences |
 
-## Telemetry payload (proposed shape)
+Access tokens are short-lived (default 15 minutes); refresh sessions default to 7 days and rotate on use. Tokens carry issuer, audience, type, session ID, token ID, and expiry. Server-side session state invalidates access tokens after logout/password change. The access token is returned in the login JSON for in-memory Bearer use and is also set in an HttpOnly cookie for WebSocket authentication. Refresh is HttpOnly; the CSRF cookie is readable so the client can echo it in `X-CSRF-Token`. Argon2id hashes are used for account passwords and device credentials with time cost 3, memory cost 64 MiB, parallelism 2, 32-byte hash, and 16-byte salt. Bootstrap-only admin creation is `python -m backend.app.cli bootstrap-admin`; it prompts interactively, requires the migration URL, and refuses an already assigned administrator. Public registration cannot assign `admin`, `operator`, or `viewer`.
+
+Authentication routes are limited to five requests per minute per client IP; device telemetry/heartbeat/acknowledgement routes are limited to 120 requests per minute per client IP. The sliding-window limiter runs before route dependencies and is in-process; production multi-worker deployments need a shared rate-limit store before scale-out. Configure explicit browser origins in `CORS_ORIGINS`; wildcard origins are rejected when credentials are enabled. Payloads are bounded by `MAX_PAYLOAD_BYTES`.
+
+## Sites, devices, telemetry, analytics, operations
+
+`/sites` is canonical. The first frontend contract used `/facilities`; read aliases for that vocabulary are retained.
+
+| Method / path | Purpose |
+| --- | --- |
+| `GET /sites` (`GET /facilities`) | List only sites the user can access (global administrators see all) |
+| `POST /sites` | Global administrator creates a domestic/industrial site |
+| `GET/PATCH /sites/{site_id}` | Read or update site metadata with viewer/operator permission |
+| `GET/POST /sites/{site_id}/memberships`, `DELETE .../{user_id}` | Global admin manages operator/viewer site membership |
+| `GET/POST /sites/{site_id}/devices` (`GET /facilities/{site_id}/devices`) | Site-scoped device inventory and provisioning |
+| `PATCH /sites/{site_id}/devices/{device_id}` | Rename or disable/enable a device |
+| `GET/POST /devices/{device_id}/sensors?site_id=...` | Read/configure supported sensor slots |
+| `POST /devices/heartbeat` | Device-authenticated heartbeat and firmware report |
+| `POST /devices/{device_id}/readings:batch` | Device-authenticated idempotent telemetry using the per-device sequence |
+| `POST /sites/{site_id}/readings:batch` | Operator-authenticated manual/imported/simulated observations with an explicit source label; never hardware data |
+| `GET /sites/{site_id}/readings` (`GET /facilities/{site_id}/readings`) | Filtered/cursor-paged batch history |
+| `GET /sites/{site_id}/readings/latest` | Latest observed record per sensor parameter |
+| `GET /sites/{site_id}/summary` (`GET /facilities/{site_id}/summary`) | Observed readings, open-alert count, device counts and latest observed timestamp; no safety score |
+| `GET /sites/{site_id}/reports/readings` | Descriptive statistics for valid observed values in a bounded time window |
+| `GET /sites/{site_id}/predictions`, `GET .../predictions/status` | Site-scoped persisted predictions and explicit model status |
+| `GET/POST /sites/{site_id}/alerts`, `POST .../{alert_id}/acknowledge`, `POST .../resolve` | Site-scoped alert record, acknowledgement and resolution |
+| `GET/POST /sites/{site_id}/purification-cycles` | Record treatment history and before/after batch references; never actuates equipment |
+| `GET/POST /sites/{site_id}/filter-maintenance` | Record inspection, cleaning, replacement or other maintenance |
+| `GET/POST /devices/{device_id}/sensors/{sensor_id}/calibrations` | Site-scoped calibration history |
+| `GET /sites/{site_id}/notifications`, `POST /notifications/{id}/read` | Read only notifications belonging to the signed-in user and authorized site |
+| `GET /sites/{site_id}/devices/{device_id}/commands` | Read-only command history |
+| `POST /devices/commands/{command_id}/acknowledgement` | Device acknowledgement for an already-sent command; command creation/actuator dispatch are disabled |
+
+`admin` is a global role. Operators/viewers require an explicit `site_memberships` row. Operator routes may mutate only their site; viewers are read-only. Admin bypass is explicit. An inaccessible site returns 404 to avoid tenant enumeration. Device ingestion resolves device and site from its credentials; a client cannot assign a site ID. No self-service role assignment or user management endpoint exists.
+
+## Telemetry contract
 
 ```json
 {
   "schema_version": "1",
-  "device_id": "uuid",
-  "sequence": 123,
-  "observed_at": "2026-12-11T10:30:00Z",
+  "device_id": "<registered-device-uuid>",
+  "sequence": 42,
+  "observed_at": "2026-12-12T10:30:00Z",
   "readings": [
-    {"sensor_code": "configured-code", "value": 0.0, "unit": "configured-unit", "sensor_status": "ok"}
+    {"sensor_code": "ph", "sensor_slot": "default", "value": 7.0, "unit": "pH", "sensor_status": "valid"}
   ]
 }
 ```
 
-The example's numeric value and timestamp are schema illustration only, not a measurement, acceptable range, or threshold. Replace the placeholder sensor code/unit with a documented catalog entry. Batch limits, payload signing, device authentication and accepted status values remain to be agreed.
+The timestamp and decimal above illustrate shape only; they are not a measurement or recommended threshold. Supported codes/units are pH=`pH`, TDS=`mg/L`, turbidity=`NTU`, temperature=`degC`, water level=`m`. The code requires exact configured canonical units; it does not convert. Every configured sensor slot omitted by a device batch is persisted with `quality_status='missing'` and raw/normalized value `NULL`. Invalid/error statuses preserve any submitted raw value, but no normalized value is asserted. Device batches are marked `hardware`; manual/imported/simulated observations use the separate operator-authenticated site route with required `source_reference` and can never be labeled as hardware. The original payload, sequence, device time, server receive time, schema version, and sensor configuration are stored for provenance. A repeated per-device sequence returns 409.
 
-## WebSocket event envelope (proposed)
+## WebSocket contract
 
-```json
-{
-  "event": "reading.created",
-  "event_id": "uuid",
-  "occurred_at": "2026-12-11T10:30:01Z",
-  "schema_version": "1",
-  "data": {"reading_id": "uuid", "device_id": "uuid", "observed_at": "2026-12-11T10:30:00Z"}
-}
-```
+- `GET /ws/v1/sites/{site_id}` and legacy alias `GET /ws/v1/facilities/{site_id}` upgrade an authenticated socket. Browser origin is checked when present; the access cookie is required.
+- User/session and site membership are validated before accept and revalidated every 15 seconds. Authorization loss or access-token expiry closes the connection. A client can send `{"event":"ping"}` and receives `{"event":"pong","schema_version":"1"}`; all other client messages close with policy violation.
+- Server events use `{event, event_id, occurred_at, schema_version, data}`. Implemented event names are `reading.created`, `device.connectivity`, `alert.created`, `alert.updated`, and `purification.status`.
+- Fan-out is process-local, with no durable queue, replay, cross-process delivery, or ordering guarantee across multiple workers. Reconnecting clients must refetch the REST snapshot and mark stale/disconnected state until new data arrives.
 
-Define heartbeat, reconnect/backoff, replay window, ordering, authorization expiry, and event retention before implementation. The UI must mark disconnects and stale data rather than silently presenting the last event as current.
+## ML and hardware boundaries
 
-## Security and validation
+Prediction status is `model_unavailable` with null version until the `ml/` module registers a validated artifact. No probability, confidence, accuracy, water-quality score, or prediction is fabricated. The inference service contract accepts a versioned model output, validates finite values and probability ranges/sums, and persists through a repository interface.
 
-JWT signing key and token policy are server-only configuration. Hash passwords with Argon2id using a maintained library and documented parameters. Rate-limit authentication and ingestion. Validate authorization per object and socket subscription, enforce payload size/schema limits, and avoid logging tokens, passwords, or device secrets. TLS is required outside a trusted local-development setup.
+No API creates or dispatches physical commands. The command acknowledgement route only records an acknowledgement for a command already marked `sent`; no route in this milestone marks a command sent. Pumps, UV, dosing, and valves remain outside software control.
 
-### Required site-authorization rule
+## Health and runtime setup
 
-The schema grants no implicit site access. On every site-owned route, the backend must resolve the authenticated user's `site_memberships` and reject an unauthorized site before reading or writing data. Put the allowed-site predicate in the SQL query (including joins, counts, summaries, exports, predictions and alert lookups); never fetch a global result and filter it in application memory. Device ingestion must resolve the registered device to its site rather than trust a client-supplied site. WebSocket authorization must be checked before accept/subscription and revoked or revalidated when session/scope expires. Return a non-enumerating authorization error for inaccessible site IDs. These rules are requirements for the future backend; authentication endpoints are not implemented in this milestone.
-
+- `GET /health/live` and `/api/v1/health/live` indicate process liveness.
+- `GET /health/ready` and `/api/v1/health/ready` execute `SELECT 1` and verify Alembic revision `e4f8c4a2d1b7` through the configured runtime `DATABASE_URL`; unavailable or unmigrated SQL Server returns 503.
+- The backend runtime identity and migration identity are separate. Alembic refuses to run without `MIGRATION_DATABASE_URL`; see `SQLSERVER_SECURITY_SETUP.md`. TLS/certificate verification is required outside a specifically configured local-development instance.

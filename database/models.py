@@ -143,6 +143,7 @@ class Device(TimestampMixin, Base):
     __table_args__ = (
         UniqueConstraint("device_key_id", name="uq_devices_key_id"),
         UniqueConstraint("id", "site_id", name="uq_devices_id_site"),
+        CheckConstraint("status <> 'active' OR credential_hash IS NOT NULL", name="ck_devices_active_credential_required"),
         Index("ix_devices_site_status", "site_id", "status"),
     )
 
@@ -152,6 +153,8 @@ class Device(TimestampMixin, Base):
     display_name: Mapped[str] = mapped_column(String(160), nullable=False)
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="registered", server_default=text("'registered'"))
     firmware_version: Mapped[str | None] = mapped_column(String(64))
+    credential_hash: Mapped[str | None] = mapped_column(String(512))
+    credential_issued_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     site: Mapped[Site] = relationship(back_populates="devices")
     sensors: Mapped[list[DeviceSensor]] = relationship(back_populates="device", cascade="all, delete-orphan")
@@ -501,3 +504,23 @@ class UserPreference(Base):
     preference_key: Mapped[str] = mapped_column(String(96), nullable=False)
     preference_value: Mapped[str] = mapped_column(NVARCHAR(None), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now, server_default=utc_server_default())
+
+
+class AuthSession(Base):
+    """Revocable refresh-token session; only token digests are persisted."""
+
+    __tablename__ = "auth_sessions"
+    __table_args__ = (
+        CheckConstraint("expires_at > created_at", name="ck_auth_sessions_expiry"),
+        Index("ix_auth_sessions_user_expiry", "user_id", "expires_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    refresh_jti_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    csrf_token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, server_default=utc_server_default())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_rotated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoke_reason: Mapped[str | None] = mapped_column(String(64))

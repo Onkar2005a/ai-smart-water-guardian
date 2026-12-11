@@ -12,7 +12,7 @@ def test_expected_domain_tables_are_present() -> None:
         "water_readings", "training_datasets", "training_runs", "training_run_datasets",
         "model_versions", "predictions", "prediction_probabilities", "alerts", "notifications",
         "purification_cycles", "filter_assemblies", "filter_maintenance", "device_commands",
-        "device_command_acknowledgements", "audit_logs", "user_preferences",
+        "device_command_acknowledgements", "audit_logs", "user_preferences", "auth_sessions",
     }
     assert expected <= set(Base.metadata.tables)
 

@@ -6,15 +6,15 @@ Proceed milestone by milestone. Verify each milestone against its acceptance cri
 
 Workspace inspection, Git initialization, module directories, environment templates, and shared contracts. Approved by the user on 2026-12-11.
 
-## Milestone 1 — Database design and implementation (current)
+## Milestone 1 — Database design and implementation (approved)
 
 Design and implement the normalized SQL Server schema and SQLAlchemy 2.x models, Alembic configuration/revisions, safe database creation and verification helpers, dependency environment, and cross-module database/site-access contract. Verify against the dedicated SQL Server development database; exercise CRUD and migration upgrade/downgrade in an isolated project test database. Do not add authentication endpoints, frontend pages, ML training, or hardware control.
 
-**Exit evidence:** installed instance/service and ODBC inventory; successful connectivity and permission check; dedicated database only; applied migration with table/constraint/index verification; CRUD test; isolated upgrade/downgrade; no secret/venv/generated artifacts tracked; updated shared docs and Git commit. Any check that cannot run must retain its exact blocker and required user action.
+**Exit evidence:** installed instance/service and ODBC inventory; dedicated database only; applied existing migrations and table/constraint/index verification; CRUD test; isolated upgrade/downgrade; no secret/venv/generated artifacts tracked; updated shared docs and Git commit. Milestone 1 was approved by the user.
 
-## Milestone 2 — Backend foundation
+## Milestone 2 — Backend foundation (in progress)
 
-Implement FastAPI service configuration, authentication/authorization skeleton, site-scoped query boundary, validation/error conventions, REST/WebSocket contract endpoints, and connection through a least-privilege database principal. No physical control behavior. Verify access isolation and API contracts before approval.
+Implement FastAPI service configuration, authentication/authorization, site-scoped query boundary, validation/error conventions, REST/WebSocket endpoints, and connection through a least-privilege database principal. No physical control behavior. Verify access isolation, API contracts, and SQL Server integration before approval. Backend routes/tests/documentation are implemented, but live database migration/CRUD verification is blocked pending user approval of TCP/IP/Mixed Mode configuration on only the default instance and creation of separate SQL identities. See `SQLSERVER_SECURITY_SETUP.md`. Do not treat Milestone 2 as complete until these checks pass.
 
 ## Milestone 3 — ML data and evaluation pipeline
 
@@ -47,7 +47,7 @@ Four development chats may own frontend, backend, database, and AI/ML respective
 ## Open decisions / prerequisites
 
 1. Approved dashboard reference image is not present in the workspace/context; attach or locate it before UI build.
-2. Development SQL Server is verified and migrated, but the runtime/migration identity must be separated from the current sysadmin principal. The sandbox needed elevated execution for local shared-memory connectivity; verify the final application process context. TCP/IP is disabled and SQL Browser is stopped on the local instances.
+2. `AIWaterGuardian` is migrated through Milestone 1 revisions. For Milestone 2, the current non-elevated process failed to connect (`Named Pipes Provider ... [5]`); default instance TCP/IP is disabled and SQL authentication is off. Obtain approval before enabling TCP/IP/Mixed Mode and creating distinct runtime/migration logins. SQL Browser remains stopped and is not required for a static local port.
 3. The SQL Server installation is Enterprise Evaluation Edition; confirm the edition/licensing appropriate to the eventual project deployment.
 4. Supported physical sensor models, specifications, calibration references/schedule, accuracy and operating ranges remain unknown; current unit codes are storage conventions only.
 5. Target classification label, governing jurisdiction/standard, intended users and acceptable use are unknown; do not infer safety from model output.

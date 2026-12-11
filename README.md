@@ -1,58 +1,39 @@
 # AI Smart Water Guardian
 
-**Self-Adaptive Water Purification & Quality Prediction System** — final-year engineering project.
+**Self-Adaptive Water Purification & Quality Prediction System** — a final-year engineering project for domestic and industrial water-quality monitoring.
 
-The project is planned for domestic and industrial water-quality monitoring. It combines a React/TypeScript dashboard, a Python API, SQL Server persistence, reproducible local ML pipelines, and ESP32 sensor integration. The current milestone implements the database foundation only; it does not include frontend features, authentication endpoints, trained models, or hardware control.
+## Project map
 
-## Repository map
+- `frontend/` — React, TypeScript, Vite dashboard, client state/query and live status.
+- `backend/` — FastAPI, Pydantic, SQLAlchemy, JWT/Argon2, site authorization, REST/WebSockets and inference boundary.
+- `database/` — SQL Server models, Alembic migrations and database verification tools.
+- `ml/` — sourced dataset documentation, reproducible model training/evaluation and artifact contracts.
+- `hardware/` — ESP32 integration, telemetry and future actuator safety contracts.
+- `tests/` — API/security and database schema/integration verification.
+- `docs/` — cross-module architecture, contracts, milestone plan, and SQL Server setup instructions.
 
-- `frontend/` — React, TypeScript, Vite dashboard and client-side state/query integration.
-- `backend/` — FastAPI, Pydantic, SQLAlchemy, Alembic, JWT and Argon2 integration.
-- `database/` — SQL Server SQLAlchemy models, Alembic migrations, safe database setup and verification helpers.
-- `ml/` — dataset documentation, reproducible training/evaluation pipelines, model registry/artifact conventions, and inference adapter contract.
-- `hardware/` — ESP32 protocol, provisioning, telemetry, and actuator safety requirements.
-- `tests/` — shared contract, integration, and eventual module-level test plans.
-- `docs/` — cross-module architecture and milestone documentation.
+Read [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) and [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) before contributing. Each milestone is reviewed and explicitly approved before the next begins.
 
-## Read these first
+## Current state
 
-1. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-2. [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md)
-3. [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md)
-4. [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md), [`docs/DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md), [`docs/ML_CONTRACT.md`](docs/ML_CONTRACT.md), and [`docs/HARDWARE_INTEGRATION.md`](docs/HARDWARE_INTEGRATION.md)
-5. [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md)
+Milestones 0 and 1 are approved. Milestone 2 implements the FastAPI backend and auth/site-scoped contracts. Live SQL Server verification is blocked because the normal backend identity cannot connect to the local SQL Server instance, which currently has TCP/IP disabled and Windows-only authentication. The existing database remains `AIWaterGuardian`; no fallback database or unrelated DB changes are used. See [`docs/SQLSERVER_SECURITY_SETUP.md`](docs/SQLSERVER_SECURITY_SETUP.md) for the exact approval-gated remediation.
 
-## Prerequisites to confirm
+No frontend pages, trained ML models, deployments, or physical actuator control have been implemented.
 
-- Python 3.11 or 3.12 and Node.js LTS with npm. The development machine currently reports Python 3.12.10, Node.js 24.14.0, and npm 11.11.0; compatibility still needs to be checked when module manifests are introduced.
-- A reachable Microsoft SQL Server instance and a least-privilege development database identity. `sqlcmd` is installed, but server availability has not been verified.
-- ODBC Driver 18 for SQL Server (or a documented compatible driver), plus network/firewall access if SQL Server is remote.
-- ESP32 board, sensor models, calibration procedures, electrical interface details, and a safe test setup before hardware integration.
-- Approved, documented water-quality datasets and target domain/use case before training or safety interpretation.
+## Local setup
 
-No paid services, hardware, or cloud resources were installed or provisioned.
+- Python 3.12 with root `.venv`; compatible dependencies are in `database/requirements.txt` and `backend/requirements.txt`, with resolver lock files.
+- SQL Server, ODBC Driver 18, and separately scoped runtime/migration identities are required for live API/database use. Configuration and setup are documented in [`docs/DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md) and [`docs/SQLSERVER_SECURITY_SETUP.md`](docs/SQLSERVER_SECURITY_SETUP.md).
+- Copy root `.env.example` to the ignored `.env` and replace the runtime SQL password and JWT key placeholders. Copy `database/migration.env.example` to the ignored `.env.migration` for the separate migration/bootstrap identity; the API does not load it. Never commit secrets.
 
-## Configuration
-
-Copy the relevant `.env.example` to a local `.env` for each module and fill values locally. Never commit real secrets. Templates are placeholders, not working credentials or a promise that the corresponding service is configured.
-
-## Database development
-
-Python 3.12 virtual environment: `.venv`. Install the database toolchain with `python -m pip install -r database/requirements.txt`; resolved versions are recorded in [`database/requirements.lock.txt`](database/requirements.lock.txt). For local SQL Server, configure `SQLSERVER_ADMIN_URL` (master, database creation only) and `DATABASE_URL` (project database) using Windows integrated authentication or a URL-encoded SQLAlchemy URL supplied via the process environment. `database/.env.example` shows the local Driver 18 integrated-auth form. Do not use a sysadmin identity for the application runtime.
-
-After verifying SQL Server connectivity and permissions, create the dedicated database and apply the schema:
+After the SQL Server access prerequisite is authorized and configured:
 
 ```powershell
-python -m database.create_database
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r backend\requirements.txt
 python -m alembic -c database/alembic.ini upgrade head
-python -m database.verify_connection
-python -m database.verify_schema
-python -m alembic -c database/alembic.ini check
+python -m backend.app.cli bootstrap-admin
+uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-`pytest -q tests/test_database_models.py` runs dialect/model checks. The SQL Server CRUD smoke test runs with `AIWG_RUN_DB_INTEGRATION=1` and `DATABASE_URL`; fixture rows are rolled back. For migration rollback, use a new uniquely named `AIWaterGuardian_MigrationTest_<hex>` database and downgrade to `base` there.
-
-## Development status
-
-Milestone 0 is approved; Milestone 1 establishes the SQL Server database foundation and is awaiting review. Follow [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md); each milestone requires its own verification and explicit approval before work proceeds to the next milestone.
-
+Swagger UI is at `http://127.0.0.1:8000/api/v1/docs`; liveness and database readiness are `/health/live` and `/health/ready`. Read [`backend/README.md`](backend/README.md) for API/security behavior and verification commands.

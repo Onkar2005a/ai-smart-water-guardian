@@ -8,7 +8,7 @@ This document is the database contract for the current SQL Server implementation
 - Development database uses the default `MSSQLSERVER` instance: `AIWaterGuardian`, SQL Server product version `17.0.1000.7`, Enterprise Evaluation Edition (64-bit).
 - ODBC Driver 17 and ODBC Driver 18 for SQL Server are installed. The local environment uses Driver 18.
 - TCP/IP is disabled in the instance configuration. This workspace connected through local Windows integrated authentication only when the SQL command ran with elevated access. A normal sandbox attempt returned `Shared Memory Provider: Could not open a connection to SQL Server [5]`; the elevated SQLAlchemy connection succeeded. Application execution outside this sandbox must be checked under its actual process identity.
-- The database was confirmed absent before creation. The connected account reported `sysadmin`; only the dedicated `AIWaterGuardian` database was created. Runtime services must use a separate least-privilege SQL principal, not a sysadmin account.
+- The database was confirmed absent before creation. The connected account reported `sysadmin`; only the dedicated `AIWaterGuardian` database was created. Runtime services must use a separate least-privilege SQL principal, not a sysadmin account. In Milestone 2, the ordinary backend identity `onkar\\onkar` failed an integrated Driver 18 connection with `[08001] ... Named Pipes Provider: Could not open a connection to SQL Server [5]`.
 
 ## Conventions
 
@@ -24,9 +24,9 @@ This document is the database contract for the current SQL Server implementation
 
 | Tables | Purpose |
 | --- | --- |
-| `users`, `roles`, `user_roles` | User identity, Argon2id password hash, global role grants. `email_normalized` is unique. A check constraint accepts only the Argon2id hash prefix; there is no plaintext password column. |
+| `users`, `roles`, `user_roles`, `auth_sessions` | User identity, Argon2id password hash, global role grants, and hashed refresh-token/CSRF digests with expiry, rotation and revocation state. `email_normalized` is unique. A check constraint accepts only the Argon2id hash prefix; there is no plaintext password column. Seeded role codes are `admin`, `operator`, `viewer`; public registration grants no role. |
 | `sites`, `site_memberships` | Domestic/industrial site and explicit user-to-site role boundary. Site membership is unique by site/user. |
-| `devices`, `sensor_catalog`, `device_sensors`, `sensor_calibrations` | Multi-device/site inventory, five parameter types, physical sensor instances/slots and auditable calibration validity/method/reference. Device and site associations are constrained together for telemetry, commands and cycles. |
+| `devices`, `sensor_catalog`, `device_sensors`, `sensor_calibrations` | Multi-device/site inventory, five parameter types, physical sensor instances/slots and auditable calibration validity/method/reference. Device and site associations are constrained together for telemetry, commands and cycles. Device secrets are Argon2id hashed and have an issuance timestamp; the raw secret is returned only once during provisioning. |
 | `reading_batches`, `water_readings` | Timestamped raw/normalized measurement history, multiple parameters per device, source type, nullable missing measurements, quality status and provenance. Indexed by site/device/parameter and time. |
 | `training_datasets`, `training_runs`, `training_run_datasets`, `model_versions` | Dataset source/version/license/access/checksum, split roles, run code/runtime/schema/preprocessing versions, seed, hyperparameters, library versions and metrics, plus model artifact/version/checksum. No model is trained or registered in this milestone. |
 | `predictions`, `prediction_probabilities` | Site-scoped inference output, model version, input reading window, generated timestamp, numeric or labeled output, optional confidence/limitations, and one probability row per class where applicable. |
@@ -42,7 +42,7 @@ The schema stores a site ID on site-owned records and uses composite foreign key
 
 ## Migrations and commands
 
-The initial revision creates the 26 application tables and seeds the parameter catalog; a follow-up revision stores reproducible ML training metadata. Alembic uses `database/migrations/env.py`, reads `DATABASE_URL`, and checks SQLAlchemy metadata with `alembic check`.
+The initial revision creates 26 application tables and seeds the parameter catalog; `d9b272091395` adds reproducible ML training metadata; `e4f8c4a2d1b7` adds `auth_sessions`, device credential hashes and three application roles. The current ORM metadata therefore contains 27 application tables. Alembic uses `database/migrations/env.py` and strictly requires `MIGRATION_DATABASE_URL`; API processes use only `DATABASE_URL`. This prevents a migration from silently using the runtime identity.
 
 From the repository root with the root `.venv` active and environment variables set:
 
@@ -53,7 +53,7 @@ python -m alembic -c database/alembic.ini upgrade head
 python -m alembic -c database/alembic.ini check
 ```
 
-`database/create_database.py` requires a separate `SQLSERVER_ADMIN_URL` connected to `master`. It checks the target name, confirms the database does not already exist, checks server create permission, and creates only `AIWaterGuardian` or a uniquely named project migration-test database. If the target already exists, it stops for ownership confirmation rather than modifying it.
+`database/create_database.py` requires a separate `SQLSERVER_ADMIN_URL` connected to `master`. It checks the target name, confirms the database does not already exist, checks server create permission, and creates only `AIWaterGuardian` or a uniquely named project migration-test database. If the target already exists, it stops for ownership confirmation rather than modifying it. The local instance currently requires approved TCP/IP and Mixed Mode changes before the normal backend process can connect; see `SQLSERVER_SECURITY_SETUP.md`.
 
 ## Open operational decisions
 

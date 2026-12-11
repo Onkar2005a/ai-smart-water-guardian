@@ -20,10 +20,10 @@ The system is intended to monitor domestic and industrial water-quality signals,
 1. ESP32 samples configured sensors and sends timestamped, unit-bearing telemetry over an authenticated transport (candidate: HTTPS ingestion plus WebSocket for server-to-dashboard live updates; device transport/security details require board/network review).
 2. Backend validates device, payload, units, timestamps, ranges, and replay/idempotency metadata before persistence.
 3. Backend stores immutable raw observations and separately stores normalized/quality-flagged records where needed; the mapping is versioned and auditable.
-4. ML inference receives an explicit feature schema/version and returns a versioned result with provenance and uncertainty/limitations. Training stays in `ml/` and never happens implicitly in an API request.
+4. ML inference receives an explicit feature schema/version and returns a versioned result with provenance and uncertainty/limitations. The backend currently reports `model_unavailable`; training stays in `ml/` and never happens implicitly in an API request.
 5. Frontend consumes the versioned REST and WebSocket contracts and distinguishes missing, stale, invalid, predicted, and observed values.
 
-Every point above is a proposed boundary, not a claim of implemented behavior.
+The backend now implements the REST, SQLAlchemy persistence boundary, authentication/session lifecycle, site authorization, device credential verification, telemetry validation, and process-local WebSocket fan-out described below. SQL Server runtime/migration access setup and live migration verification remain blocked until least-privilege principals are configured. Hardware, trained ML artifacts, durable event delivery, and physical control are not implemented.
 
 ## Cross-module invariants
 
@@ -32,7 +32,7 @@ Every point above is a proposed boundary, not a claim of implemented behavior.
 - Sensor code and canonical unit are explicit. The catalog seeds pH (`pH`), TDS (`mg/L`), turbidity (`NTU`), temperature (`degC`) and water level (`m`). Never silently infer units or convert without a versioned conversion rule.
 - Persist observed and model-derived values with distinct provenance. Raw and normalized values are separate, simulated/hardware sources are distinguished, and missing observations remain NULL with a quality status.
 - Tenant/site authorization is enforced server-side on every read, write, and socket subscription using `site_memberships`; the database does not enable SQL Server Row-Level Security.
-- Schema changes use Alembic migrations; model artifacts have independent versioning and metadata.
+- Schema changes use Alembic migrations through the separate `MIGRATION_DATABASE_URL`; runtime uses `DATABASE_URL`. Model artifacts have independent versioning and metadata.
 - Secrets, access tokens, and raw credentials do not appear in logs, model artifacts, or frontend bundles.
 
 ## Proposed deployment shape
@@ -41,7 +41,11 @@ Local development first: Vite dev server, FastAPI process, local/reachable SQL S
 
 ## Database implementation
 
-The shared schema is implemented in SQLAlchemy 2.x with Alembic migrations under `database/`. It contains normalized identity/site/device/sensor/readings, ML provenance and prediction probabilities, alert/notification, treatment/filter/calibration, device-command/acknowledgement, audit, and preference tables. The SQL Server migration and site-scoping requirements are documented in `DATABASE_SCHEMA.md` and `API_CONTRACT.md`. Runtime connections must use a least-privilege principal; the local migration was run using an elevated Windows-integrated account only because this sandbox could not access local shared memory without elevation.
+The shared schema is implemented in SQLAlchemy 2.x with Alembic migrations under `database/`. It contains normalized identity/site/device/sensor/readings, ML provenance and prediction probabilities, alert/notification, treatment/filter/calibration, device-command/acknowledgement, audit, preferences, device credential hashes, and revocable authentication sessions. SQL Server connectivity as the current non-elevated process failed; the application does not fall back to another database. `SQLSERVER_SECURITY_SETUP.md` documents the approval-gated least-privilege setup.
+
+## Implemented backend boundary
+
+`backend/app/` separates configuration/security, DB sessions, API dependencies, REST/WebSocket routers, Pydantic schemas, auth/ML/event services, middleware, and the interactive admin bootstrap CLI. Access tokens are session-checked; refresh identifiers are hashed and rotated with a conditional update; passwords/device secrets use Argon2id. Site membership predicates are applied to scoped queries. Telemetry ingestion derives site ownership from the authenticated device and preserves payload provenance. Events are in-process only and require REST refetch after reconnect. The command path records acknowledgements only; it has no command creation or actuator dispatch.
 
 ## Decisions still needed
 

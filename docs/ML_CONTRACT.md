@@ -1,8 +1,8 @@
 # ML contract (proposal)
 
-Training and evaluation live in `ml/`; online inference is called through the backend. Models are trained in reproducible, explicit jobs, never inside an API request. No dataset, fit model, metric, or safety threshold is supplied by Milestone 1.
+Training and evaluation live in `ml/`; online inference is called through the backend. Models are trained in reproducible, explicit jobs, never inside an API request. No dataset, fit model, metric, or safety threshold is supplied by Milestone 2. The backend's current inference response is explicitly `model_unavailable`.
 
-The database supports this contract through `training_datasets` (source/version/license/checksum), `training_runs` (code/runtime/feature/preprocessing versions, split, seed, hyperparameters, library versions and metrics), `training_run_datasets` (dataset role/split reference), and `model_versions` (model/task/schema, artifact URI/checksum and training run). `predictions` link a model version to site/input time-window and output metadata; `prediction_probabilities` stores optional per-class probabilities. These are storage contracts only; this milestone trains no model and records no training result.
+The database supports this contract through `training_datasets` (source/version/license/checksum), `training_runs` (code/runtime/feature/preprocessing versions, split, seed, hyperparameters, library versions and metrics), `training_run_datasets` (dataset role/split reference), and `model_versions` (model/task/schema, artifact URI/checksum and training run). `predictions` link a model version to site/input time-window and output metadata; `prediction_probabilities` stores optional per-class probabilities. These are storage contracts only; the backend has an artifact-registry, output-validation, and prediction-persistence interface, but this milestone trains no model and records no training result.
 
 ## Problem tracks
 
@@ -27,9 +27,9 @@ These are candidates, not results or commitments. Select a model only after data
 
 Each run records code revision, Python and package versions, data identifiers/checksums/license, feature and target schema versions, preprocessing, split IDs/strategy, random seeds, hyperparameters, metrics, and training timestamp. Serialize with Joblib only trusted artifacts; loading untrusted pickle/joblib can execute code. Version and checksum artifacts; do not commit large/private datasets or credentials.
 
-## Inference interface (proposed)
+## Inference interface
 
-Input: `model_name`, exact `model_version`, `feature_schema_version`, and a validated feature object with source measurement IDs and observation window. Output: prediction value/class, output unit/label semantics, optional calibrated probability/interval only when validated, model version, `generated_at`, input window, quality/limitations flags, and status. Reject incompatible schemas and missing required features explicitly. Persist model-derived output separately from observed telemetry.
+Input: `model_name`, exact `model_version`, `feature_schema_version`, and a validated feature object with source measurement IDs and observation window. Output: prediction value/class, output unit/label semantics, optional calibrated probability/interval only when validated, model version, `generated_at`, input window, quality/limitations flags, and status. Reject incompatible schemas and missing required features explicitly. Persist model-derived output separately from observed telemetry. Backend `PredictionService` exposes registry and repository protocols, validates finite numeric outputs and class probability bounds/sums, and persists only when both a validated registry and repository are supplied. With neither available it returns `model_unavailable` and does not create a prediction row.
 
 ## Safety boundary
 
