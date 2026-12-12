@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { X, type LucideIcon } from 'lucide-react';
 import {
   useEffect,
@@ -127,13 +127,14 @@ export function Dialog({ open, title, onClose, children, actions }: {
 }
 
 export function PageTransition({ children }: { children: ReactNode }) {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.div
       className="page-transition"
-      initial={{ opacity: 0, y: 8 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -5 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      exit={reduceMotion ? undefined : { opacity: 0, y: -5 }}
+      transition={{ duration: reduceMotion ? 0.01 : 0.22, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>

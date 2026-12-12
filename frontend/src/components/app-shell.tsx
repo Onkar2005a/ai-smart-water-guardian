@@ -3,12 +3,15 @@ import {
   House, LogOut, Menu, Moon, PanelLeftClose, Search, Settings2, Sparkles, Sun, Waves, X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from './ui/primitives';
 import { Brand } from './brand';
 import { useAuthStore } from '../state/auth-store';
 import { useUiStore } from '../state/ui-store';
 import { useToast } from './toast-provider';
+import { waterGuardianApi } from '../api/water-guardian';
+import { useSiteStore } from '../state/site-store';
 
 const navigation = [
   { label: 'Overview', path: '/overview', icon: House },
@@ -31,6 +34,7 @@ export function AppShell() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const user = useAuthStore((state) => state.user);
+  const refreshUser = useAuthStore((state) => state.refreshUser);
   const onboarding = useAuthStore((state) => state.onboarding);
   const signOut = useAuthStore((state) => state.signOut);
   const navigate = useNavigate();
@@ -40,6 +44,26 @@ export function AppShell() {
   const toggleTheme = useUiStore((state) => state.toggleTheme);
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
+  const selectedSiteId = useSiteStore((state) => state.selectedSiteId);
+  const selectSite = useSiteStore((state) => state.selectSite);
+  const sites = useQuery({ queryKey: ['sites'], queryFn: waterGuardianApi.sites, staleTime: 30_000 });
+  const selectedSite = sites.data?.find((site) => site.id === selectedSiteId) || null;
+  const notifications = useQuery({
+    queryKey: ['notifications', selectedSiteId, true],
+    queryFn: () => waterGuardianApi.notifications(selectedSiteId || '', true),
+    enabled: Boolean(selectedSiteId),
+    refetchInterval: 60_000,
+  });
+  const selectedRole = user?.site_roles.find((membership) => membership.site_id === selectedSiteId)?.role_code;
+  const unreadCount = notifications.data?.length ?? 0;
+  useEffect(() => {
+    if (!sites.isSuccess) return;
+    if (selectedSiteId && sites.data.some((site) => site.id === selectedSiteId)) return;
+    selectSite(sites.data[0]?.id || null);
+  }, [sites.data, sites.isSuccess, selectedSiteId, selectSite]);
+  useEffect(() => {
+    if (sites.isSuccess) void refreshUser().catch(() => undefined);
+  }, [sites.dataUpdatedAt, sites.isSuccess, refreshUser]);
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
@@ -134,21 +158,35 @@ export function AppShell() {
               }} />
               <span className="search-shortcut" aria-hidden="true">Ctrl K</span>
               {results.length > 0 && (
-                <div className="search-results" aria-label="Matching sections">
+              <div className="search-results" aria-label="Matching sections">
                   {results.map((item) => <Link key={item.path} to={item.path} onClick={() => setSearch('')}>{item.label}</Link>)}
                 </div>
               )}
             </div>
           </div>
+          <label className="topbar-site-picker">
+            <span className="sr-only">Active site</span>
+            <Factory size={15} aria-hidden="true" />
+            <select
+              aria-label="Active site"
+              value={selectedSiteId || ''}
+              onChange={(event) => selectSite(event.target.value || null)}
+              disabled={!sites.data?.length}
+            >
+              {sites.data?.length ? sites.data.map((site) => (
+                <option key={site.id} value={site.id}>{site.name} · {site.site_type === 'industrial' ? 'Industrial' : 'Domestic'}</option>
+              )) : <option value="">{sites.isLoading ? 'Loading sites…' : 'No site assigned'}</option>}
+            </select>
+          </label>
           <div className="topbar__actions">
             <button type="button" className="icon-button topbar__theme" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} onClick={toggleTheme}>
               {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
             </button>
-            <Link className="icon-button topbar__notifications" aria-label="View alerts" to="/alerts"><Bell size={19} /></Link>
+            <Link className="icon-button topbar__notifications" aria-label={unreadCount ? `View alerts, ${unreadCount} unread notifications` : 'View alerts'} to="/alerts"><Bell size={19} />{Boolean(unreadCount) && <span className="notification-badge">{unreadCount}</span>}</Link>
             <span className="topbar__divider" aria-hidden="true" />
             <div className="user-chip">
               <span className="user-chip__avatar" aria-hidden="true">{initials(user?.display_name || '')}</span>
-              <span className="user-chip__text"><strong>{user?.display_name || 'Account'}</strong><small>{user?.global_roles.includes('admin') ? 'System administrator' : user?.site_roles[0]?.role_code || 'No site role'}</small></span>
+              <span className="user-chip__text"><strong>{user?.display_name || 'Account'}</strong><small>{user?.global_roles.includes('admin') ? 'System administrator' : selectedRole || (selectedSite ? 'No site role' : 'No site access')}</small></span>
             </div>
             <Button className="topbar__logout" variant="quiet" size="small" onClick={() => void handleSignOut()}><LogOut size={16} aria-hidden="true" /><span>Sign out</span></Button>
           </div>

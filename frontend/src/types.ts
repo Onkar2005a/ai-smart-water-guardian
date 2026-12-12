@@ -1,4 +1,4 @@
-export type SiteRole = { site_id: string; role_code: 'operator' | 'viewer' };
+export type SiteRole = { site_id: string; role_code: 'owner' | 'operator' | 'viewer' };
 
 export type CurrentUser = {
   id: string;
@@ -19,6 +19,23 @@ export type Site = {
   is_active: boolean;
 };
 
+export type SiteProvisioningRequest = {
+  id: string;
+  requester_user_id: string;
+  requester_email: string | null;
+  requester_display_name: string | null;
+  site_type: 'industrial';
+  site_name: string;
+  timezone_name: string;
+  connection_mode: 'hardware' | 'simulation';
+  status: 'pending' | 'approved' | 'rejected';
+  requested_at: string;
+  reviewed_at: string | null;
+  reviewed_by_user_id: string | null;
+  review_note: string | null;
+  approved_site_id: string | null;
+};
+
 export type OnboardingPreference = {
   schema_version: 1;
   completed: boolean;
@@ -26,6 +43,175 @@ export type OnboardingPreference = {
   connection_mode: 'hardware' | 'simulation';
   site_draft: { name: string; timezone_name: string };
   completed_at: string;
+  site_id?: string;
+  provisioning_status?: 'pending' | 'approved' | 'rejected';
+};
+
+export type SensorCode = 'ph' | 'tds' | 'turbidity' | 'temperature' | 'water_level';
+export type ReadingQuality = 'valid' | 'missing' | 'invalid' | 'out_of_range' | 'sensor_error' | 'uncalibrated';
+export type SourceKind = 'hardware' | 'manual' | 'simulated' | 'imported';
+export type Scalar = string | number | null;
+
+export type SensorValue = {
+  sensor_code: SensorCode;
+  value: Scalar;
+  unit: string;
+  quality_status: ReadingQuality;
+  observed_at: string;
+  source_kind: SourceKind;
+};
+
+export type DashboardSummary = {
+  site_id: string;
+  generated_at: string;
+  latest_observed_at: string | null;
+  readings: SensorValue[];
+  open_alert_count: number;
+  online_device_count: number;
+  total_device_count: number;
+  note: string;
+};
+
+export type WaterReading = {
+  id: string;
+  reading_batch_id: string;
+  device_sensor_id: string | null;
+  sensor_catalog_id: string;
+  observed_at: string;
+  raw_value: Scalar;
+  raw_unit: string | null;
+  normalized_value: Scalar;
+  normalized_unit: string | null;
+  quality_status: ReadingQuality;
+  sensor_code: SensorCode | null;
+  sensor_slot: string | null;
+};
+
+export type ReadingBatch = {
+  id: string;
+  site_id: string;
+  device_id: string | null;
+  source_kind: SourceKind;
+  observed_at: string;
+  received_at: string;
+  payload_schema_version: string;
+  readings: WaterReading[];
+};
+
+export type ReadingPage = { items: ReadingBatch[]; next_cursor: string | null };
+export type ReadingStatistics = {
+  sensor_code: SensorCode;
+  unit: string;
+  count: number;
+  minimum: Scalar;
+  maximum: Scalar;
+  mean: Scalar;
+};
+
+export type Device = {
+  id: string;
+  site_id: string;
+  device_key_id: string;
+  display_name: string;
+  status: string;
+  firmware_version: string | null;
+  last_seen_at: string | null;
+};
+
+export type DeviceSensor = {
+  id: string;
+  sensor_catalog_id: string;
+  sensor_code: SensorCode;
+  canonical_unit: string;
+  sensor_slot: string;
+  model: string | null;
+  serial_number: string | null;
+  installed_at: string;
+};
+
+export type DeviceProvisioned = Device & { device_secret: string };
+export type Membership = {
+  id: string;
+  site_id: string;
+  user_id: string;
+  role_id: string;
+  granted_at: string;
+  user_email: string;
+  display_name: string;
+  role_code: 'owner' | 'operator' | 'viewer';
+};
+
+export type AlertRecord = {
+  id: string;
+  site_id: string;
+  severity: 'info' | 'warning' | 'critical';
+  status: 'open' | 'acknowledged' | 'resolved';
+  alert_type: string;
+  title: string;
+  description: string | null;
+  created_at: string;
+  resolved_at: string | null;
+};
+
+export type NotificationRecord = {
+  id: string;
+  alert_id: string | null;
+  channel: string;
+  delivery_status: string;
+  created_at: string;
+  read_at: string | null;
+};
+
+export type PurificationCycle = {
+  id: string;
+  site_id: string;
+  device_id: string | null;
+  started_at: string;
+  ended_at: string | null;
+  status: 'planned' | 'running' | 'completed' | 'aborted';
+  treatment_method: string | null;
+  before_reading_batch_id: string | null;
+  after_reading_batch_id: string | null;
+};
+
+export type FilterMaintenance = {
+  id: string;
+  filter_assembly_id: string;
+  performed_at: string;
+  action: 'inspection' | 'replacement' | 'cleaning' | 'other';
+  notes: string | null;
+};
+
+export type FilterAssembly = {
+  id: string;
+  device_id: string;
+  device_name: string;
+  filter_type: string;
+  serial_number: string | null;
+  installed_at: string;
+  last_maintenance_at: string | null;
+  last_maintenance_action: string | null;
+};
+
+export type PredictionRecord = {
+  id: string;
+  model_name: string;
+  model_version: string;
+  output_kind: string;
+  predicted_value: Scalar;
+  predicted_unit: string | null;
+  predicted_label: string | null;
+  confidence: Scalar;
+  generated_at: string;
+  limitations: string | null;
+  probabilities: Record<string, Scalar>;
+};
+
+export type InferenceStatus = {
+  status: 'available' | 'model_unavailable';
+  model_name: string | null;
+  model_version: string | null;
+  message: string;
 };
 
 export type UserPreference = {

@@ -6,7 +6,6 @@ import {
   logoutRequest,
   registerRequest,
   restoreSession,
-  saveOnboardingPreference,
   setAccessToken,
 } from '../api/client';
 import type { CurrentUser, OnboardingPreference, UserPreference } from '../types';
@@ -18,6 +17,7 @@ type AuthState = {
   user: CurrentUser | null;
   onboarding: OnboardingPreference | null;
   initialize: () => Promise<void>;
+  refreshUser: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   register: (email: string, displayName: string, password: string) => Promise<void>;
   completeOnboarding: (preference: OnboardingPreference) => Promise<void>;
@@ -59,6 +59,10 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
     return initialization;
   },
+  refreshUser: async () => {
+    const user = await getCurrentUser<CurrentUser>();
+    set({ user });
+  },
   signIn: async (email, password) => {
     await loginRequest(email, password);
     try {
@@ -74,7 +78,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
   register: (email, displayName, password) => registerRequest({ email, display_name: displayName, password }),
   completeOnboarding: async (preference) => {
-    await saveOnboardingPreference(preference);
+    // Site creation/provisioning persists the onboarding preference in the same
+    // backend transaction; this only updates the in-memory session snapshot.
     set({ onboarding: preference });
   },
   signOut: async () => {
