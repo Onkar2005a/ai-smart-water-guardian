@@ -12,23 +12,31 @@ Design and implement the normalized SQL Server schema and SQLAlchemy 2.x models,
 
 **Exit evidence:** installed instance/service and ODBC inventory; dedicated database only; applied existing migrations and table/constraint/index verification; CRUD test; isolated upgrade/downgrade; no secret/venv/generated artifacts tracked; updated shared docs and Git commit. Milestone 1 was approved by the user.
 
-## Milestone 2 — Backend foundation (implemented; awaiting user acceptance)
+## Milestone 2 — Backend foundation (approved)
 
-FastAPI service configuration, authentication/authorization, site-scoped query boundary, validation/error conventions, REST/WebSocket endpoints, and least-privilege SQL Server connectivity are implemented. No physical control behavior is enabled. Full test and live SQL Server verification passed on 2026-12-12; review the recorded evidence in `PROJECT_STATUS.md`. Wait for user acceptance before beginning Milestone 3.
+FastAPI service configuration, authentication/authorization, site-scoped query boundary, validation/error conventions, REST/WebSocket endpoints, and least-privilege SQL Server connectivity are implemented. No physical control behavior is enabled. Full test and live SQL Server verification passed on 2026-12-12. The user approved Milestone 2 on 2026-12-12.
 
-## Milestone 3 — ML data and evaluation pipeline
+## Milestone 3 — Premium frontend design system and application foundation (implemented; visual approval pending)
+
+Build the React, TypeScript, Vite and Tailwind foundation, design tokens/themes, responsive navigation shell, reusable accessible components, authentication pages, first-login onboarding, routes, and backend integration. Follow `docs/design-references/approved-dashboard-reference.png` and its logo mark. Do not implement the complete dashboard in this milestone. Verify authentication against the live backend, type checking, linting, tests, production build, reduced motion, and responsive behavior at 360, 390, 768, 1024, 1440, and 1920 pixels. Capture review screenshots. Onboarding preferences may be saved, but site creation and device provisioning remain behind existing backend permissions; no readings or predictions may be fabricated.
+
+**Exit gate:** user reviews and approves the implemented design system and auth/application foundation before the complete dashboard starts.
+
+**Verification evidence (2026-12-13):** TypeScript, lint, frontend unit tests (3 files, 5 passed), and production build passed. Live SQL Server-backed registration, login, current-user/sites requests, onboarding preference round trip, refresh rotation, and logout/revoked-token behavior passed. Browser review covered the six requested CSS viewport widths with no document overflow or console warnings/errors. The review captures are in the browser conversation, not committed screenshot files. One no-role temporary QA account remains because the least-privilege migration identity cannot delete from `dbo.user_roles` (SQL Server error 229); no permissions were broadened. Waiting for the user's visual review and approval.
+
+## Milestone 4 — Complete dashboard
+
+Implement the full monitoring dashboard from the approved reference using the accepted design system. Integrate live readings, alerts, predictions and analytics only through the established API contracts; show empty/unavailable states without invented data or health claims. Verify accessibility, responsiveness and WebSocket reconnection.
+
+## Milestone 5 — ML data and evaluation pipeline
 
 Document sourced datasets/licenses; profile missingness, units, coverage, and label provenance; establish grouped/time-aware leakage-safe validation. Compare suitable classification, forecasting, and anomaly-detection baselines against documented metrics and operational constraints. Train only on approved data; save reproducible artifacts and metadata. Do not publish unsupported safety claims.
 
-## Milestone 4 — Hardware telemetry integration
+## Milestone 6 — Hardware telemetry integration
 
 Implement device identity/provisioning and sensor telemetry only after board, sensor, calibration, transport and security decisions. Exercise malformed, stale, disconnected, replayed and out-of-range payloads. Validate safe local behavior before considering any actuator path.
 
-## Milestone 5 — Frontend dashboard
-
-Implement responsive dashboard from the approved reference and `DESIGN_SYSTEM.md`. Integrate REST/query state and live socket status; include accessible loading, empty, stale, error, and connection states. Respect reduced motion and distinguish measured, estimated, and flagged values.
-
-## Milestone 6 — End-to-end verification and handoff
+## Milestone 7 — End-to-end verification and handoff
 
 Verify API/database/ML/hardware contracts together, security boundaries, failure modes and setup instructions. Record observed evidence and limitations. Do not deploy without a separately approved target and release plan.
 
@@ -46,7 +54,7 @@ Four development chats may own frontend, backend, database, and AI/ML respective
 
 ## Open decisions / prerequisites
 
-1. Approved dashboard reference image is not present in the workspace/context; attach or locate it before UI build.
+1. The approved dashboard reference and the mark crop are saved in `docs/design-references/`.
 2. Local SQL Server development configuration is complete: only the default `MSSQLSERVER` instance accepts TCP connections, bound to `127.0.0.1:1433`; no firewall rule was added. Runtime and migration SQL principals are separate and scoped to `AIWaterGuardian`. SQL Browser remains stopped and is not required for the static local port. See `SQLSERVER_SECURITY_SETUP.md` for verified state and backup details.
 3. The SQL Server installation is Enterprise Evaluation Edition; confirm the edition/licensing appropriate to the eventual project deployment.
 4. Supported physical sensor models, specifications, calibration references/schedule, accuracy and operating ranges remain unknown; current unit codes are storage conventions only.
@@ -55,4 +63,5 @@ Four development chats may own frontend, backend, database, and AI/ML respective
 7. Domestic/industrial organization tenancy, data retention, network topology, and deployment target need decisions.
 8. ESP32 board revision, firmware toolchain, sensor wiring, device authentication, transport, offline buffering, and actuator scope are unknown.
 9. Actual development chat owners are not yet assigned; shared documentation is the coordination baseline.
+10. Publicly registered users have no role or site access. Self-service site provisioning/request is not implemented; see the onboarding boundary in `API_CONTRACT.md`.
 

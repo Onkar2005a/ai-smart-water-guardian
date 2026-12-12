@@ -8,7 +8,7 @@ The system is intended to monitor domestic and industrial water-quality signals,
 
 | Module | Owns | Does not own |
 | --- | --- | --- |
-| `frontend/` | Responsive dashboard, accessible interaction, presentation, client cache/query lifecycle, connection state | Credential validation, authoritative thresholds, model fitting, direct hardware control |
+| `frontend/` | Responsive application shell, authentication UX, presentation, client cache/query lifecycle, connection state | Credential validation, role grants, authoritative thresholds, model fitting, direct hardware control |
 | `backend/` | Authentication/authorization, request validation, API, domain services, persistence boundary, WebSocket authorization and fan-out, inference orchestration | Model training, UI state, electrical safety interlocks |
 | `database/` | SQL Server schema, constraints/indexes, migration/data-retention conventions, data dictionary | Application business workflows or secrets |
 | `ml/` | Dataset provenance, leakage-safe splits, preprocessing, baselines, evaluation, model serialization and version metadata | Fabricated observations, undocumented dataset substitutions, direct actuator commands |
@@ -46,6 +46,10 @@ The shared schema is implemented in SQLAlchemy 2.x with Alembic migrations under
 ## Implemented backend boundary
 
 `backend/app/` separates configuration/security, DB sessions, API dependencies, REST/WebSocket routers, Pydantic schemas, auth/ML/event services, middleware, and the interactive admin bootstrap CLI. Access tokens are session-checked; refresh identifiers are hashed and rotated with a conditional update; passwords/device secrets use Argon2id. Site membership predicates are applied to scoped queries. Telemetry ingestion derives site ownership from the authenticated device and preserves payload provenance. Events are in-process only and require REST refetch after reconnect. The command path records acknowledgements only; it has no command creation or actuator dispatch.
+
+## Frontend foundation
+
+`frontend/` uses the approved dashboard reference and logo mark, with responsive navigation, light/dark tokens, self-hosted Inter and Cormorant Garamond fonts, accessible login/registration, and a first-login flow. Access tokens stay in memory; the client uses the existing CSRF-protected cookie refresh contract. Onboarding saves a private user preference draft but does not create a site or grant authorization. The Overview route shows only sites returned by `/api/v1/sites` and explicit no-site/no-reading states. Other monitoring routes remain foundation placeholders except the prediction status view, which reports the backend's actual `model_unavailable` or registered model state. No sample readings, score, prediction, or safety assertion is added.
 
 ## Decisions still needed
 

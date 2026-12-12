@@ -16,9 +16,9 @@ Read [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) and [`docs/PROJECT_S
 
 ## Current state
 
-Milestones 0 and 1 are approved. Milestone 2 implements the FastAPI backend and auth/site-scoped contracts; the local SQL Server migration, CRUD integration, API health, and authentication flow have passed. The API connects to the existing `AIWaterGuardian` database through a least-privilege runtime login over a loopback-only listener. See [`docs/SQLSERVER_SECURITY_SETUP.md`](docs/SQLSERVER_SECURITY_SETUP.md) for the verified setup.
+Milestones 0, 1 and 2 are approved. The FastAPI backend, local SQL Server migration, CRUD integration, API health, and authentication flow have passed. The API connects to the existing `AIWaterGuardian` database through a least-privilege runtime login over a loopback-only listener. Milestone 3 provides the responsive frontend foundation, authentication, onboarding and route shell; the approved visual references are in [`docs/design-references/`](docs/design-references/). See [`docs/SQLSERVER_SECURITY_SETUP.md`](docs/SQLSERVER_SECURITY_SETUP.md) for the verified backend setup.
 
-No frontend pages, trained ML models, deployments, or physical actuator control have been implemented.
+The complete monitoring dashboard, trained ML models, deployments, and physical actuator control remain out of scope until their respective approved milestones.
 
 ## Local setup
 
@@ -37,3 +37,5 @@ uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Swagger UI is at `http://127.0.0.1:8000/api/v1/docs`; liveness and database readiness are `/health/live` and `/health/ready`. Read [`backend/README.md`](backend/README.md) for API/security behavior and verification commands.
+
+For the frontend, see [`frontend/README.md`](frontend/README.md); the Vite development server uses `http://localhost:5173` and the API base is `http://localhost:8000/api/v1`.

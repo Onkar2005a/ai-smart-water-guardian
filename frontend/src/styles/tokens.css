@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-teal-deep: var(--teal-deep);
+  --color-teal: var(--teal);
+  --color-aqua: var(--aqua);
+  --color-glacier: var(--glacier);
+  --color-line: var(--line);
+  --color-champagne: var(--champagne);
+  --font-interface: "Inter Variable", Inter, sans-serif;
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
+}
+
+:root {
+  color-scheme: light;
+  font-family: "Inter Variable", Inter, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --canvas: #edf4f6;
+  --surface: #f9fcfc;
+  --surface-raised: #ffffff;
+  --ink: #102d35;
+  --muted: #4b656d;
+  --teal-deep: #07373d;
+  --teal: #0b5860;
+  --aqua: #078d80;
+  --glacier: #dceef3;
+  --line: #cfdee2;
+  --champagne: #ad8751;
+  --success: #126e56;
+  --warning: #805c20;
+  --critical: #a03232;
+  --focus: #ad8751;
+  --shadow-soft: 0 9px 26px rgb(20 59 68 / 7%);
+  --sidebar-width: 246px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0d2024;
+  --surface: #11282d;
+  --surface-raised: #173238;
+  --ink: #eef7f7;
+  --muted: #b8cbce;
+  --teal-deep: #06191d;
+  --teal: #74b9b7;
+  --aqua: #4ec3b3;
+  --glacier: #1d3a40;
+  --line: #315057;
+  --champagne: #d6b37d;
+  --success: #75c9a9;
+  --warning: #e4bf74;
+  --critical: #f28a83;
+  --focus: #e6bd7e;
+  --shadow-soft: 0 10px 28px rgb(0 0 0 / 22%);
+}
+
+* { box-sizing: border-box; }
+
+html { min-width: 320px; background: var(--canvas); scroll-behavior: smooth; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: "Inter Variable", Inter, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-underline-offset: 3px; }
+::selection { color: var(--ink); background: #a9d8d9; }
+*:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

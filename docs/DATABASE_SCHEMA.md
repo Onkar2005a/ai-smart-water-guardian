@@ -53,12 +53,12 @@ python -m alembic -c database/alembic.ini upgrade head
 python -m alembic -c database/alembic.ini check
 ```
 
-`database/create_database.py` requires a separate `SQLSERVER_ADMIN_URL` connected to `master`. It checks the target name, confirms the database does not already exist, checks server create permission, and creates only `AIWaterGuardian` or a uniquely named project migration-test database. If the target already exists, it stops for ownership confirmation rather than modifying it. The local instance currently requires approved TCP/IP and Mixed Mode changes before the normal backend process can connect; see `SQLSERVER_SECURITY_SETUP.md`.
+`database/create_database.py` requires a separate `SQLSERVER_ADMIN_URL` connected to `master`. It checks the target name, confirms the database does not already exist, checks server create permission, and creates only `AIWaterGuardian` or a uniquely named project migration-test database. If the target already exists, it stops for ownership confirmation rather than modifying it. Local non-elevated access is configured through a loopback-only TCP listener and separate SQL runtime/migration identities; see `SQLSERVER_SECURITY_SETUP.md`.
 
 ## Open operational decisions
 
-- Create a least-privilege SQL Server principal for the backend and a separate migration identity; do not use the development sysadmin account at runtime.
-- Configure/approve the intended connection protocol and certificate handling for non-elevated local development and future deployment.
+- Keep separate least-privilege SQL Server runtime and migration identities; do not use the development sysadmin account at runtime.
+- Configure and verify certificate handling for non-elevated local development and future deployment; local `TrustServerCertificate=yes` is development-only.
 - Define retention, backup/restore, deletion/audit, SQL Server edition/licensing, and query-volume partition strategy before collecting field data.
 - Enforce site access in the backend; revisit SQL Server Row-Level Security only if a reviewed deployment design needs a database-enforced tenant boundary.
 

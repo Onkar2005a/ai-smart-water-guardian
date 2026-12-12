@@ -1,14 +1,15 @@
 # Project status
 
-**As of:** 2026-12-12 (Asia/Calcutta)
-**Current milestone:** 2 — Python FastAPI backend and authentication
-**State:** Milestone 2 implementation and verification are complete; awaiting user acceptance. Milestone 3 has not started.
+**As of:** 2026-12-13 (Asia/Calcutta)
+**Current milestone:** 3 — Premium frontend design system and application foundation
+**State:** Milestone 2 is approved. Milestone 3 foundation is implemented and verified, pending visual review and user approval.
 
 ## Milestones
 
 - Milestone 0 scaffold is approved.
 - Milestone 1 database design and implementation is approved.
-- Milestone 2 backend, SQL Server connectivity, migration, live integration, API verification, and documentation are complete. Await approval before beginning Milestone 3.
+- Milestone 2 backend, SQL Server connectivity, migration, live integration, API verification, and documentation are complete and approved by the user on 2026-12-12.
+- Milestone 3 uses the approved dashboard image and logo crop in `docs/design-references/`; its frontend foundation and authentication/onboarding flows are implemented against the reviewed OpenAPI contract. The user review gate remains open.
 
 ## SQL Server configuration and database
 
@@ -41,15 +42,27 @@
 - SQL Server schema: 28 user tables, 45 foreign keys, 23 check constraints, and 66 indexes; Alembic head and role seed were confirmed.
 - The previous offline checks covered Python compilation, dependency consistency, SQLAlchemy metadata, and migration SQL rendering. Full current test results are the live suite above.
 
+## Milestone 3 — Frontend foundation
+
+- Implemented the Vite React/TypeScript foundation with the agreed Tailwind, Framer Motion, Lucide, Recharts, Zustand, TanStack Query, and React Router stack. `frontend/package-lock.json` pins the resolved dependency tree.
+- Added a premium authentication shell, login and registration, session restoration, refresh/logout handling, protected routes, current-user profile state, and first-login domestic/industrial onboarding. Onboarding saves only the user's preference draft; it grants no role and does not create sites, devices, readings, or predictions.
+- Added the responsive navigation shell and prepared routes for Overview, Live Monitoring, AI Predictions, Purification, Devices, Reports, Alerts, and Settings. Full dashboard functionality and physical control remain out of scope.
+- Overview and prediction availability states are API-backed. No sensor values, model outputs, quality scores, or safety claims are fabricated. Simulation mode is an explicit provenance choice with no seeded telemetry.
+- Saved the supplied dashboard reference and its logo mark under `docs/design-references/`. The responsive sign-in review captured 360, 390, 768, 1024, 1440, and 1920 CSS-pixel layouts; document overflow measured zero at each width. The browser console reported no warnings or errors. Captures were shown in the review session; no screenshot binaries are committed.
+- Impeccable Codex hooks were installed from the package registry. Codex may require enabling the proposed hooks through its `/hooks` review before they run.
+- Frontend checks: `npm run typecheck`, `npm run lint`, `npm test -- --run` (3 files, 5 tests passed), and `npm run build` all passed.
+- Against the running FastAPI service and SQL Server database, registration (201), login (200), authenticated profile and sites reads (200), onboarding preference save/read (200), token refresh/rotation (200), logout (204), and rejection of the revoked access token (401) all passed. The newly created temporary QA account could not be removed: SQL Server returned `DELETE permission was denied on dbo.user_roles` for database `AIWaterGuardian` (error 229). It has no roles or site access; permissions were not expanded to force cleanup.
+- The frontend process used Node 24.14.1/npm 11.11.0; the selected lockfile resolves Vite 8.4.1 and TypeScript 5.9.3. Production assets are ignored under `frontend/dist/`.
+
 ## Security and version control
 
 - Populated credentials remain outside the repository in ACL-restricted local environment files. The backend loads the runtime file; Alembic and bootstrap load the separate migration file. .gitignore excludes environment files, virtual environments, caches, logs, and generated artifacts.
 - The local development SQL Server listener is loopback-only; no firewall rules were created. TrustServerCertificate=yes is limited to this local development connection and must be replaced with verified certificate validation outside local development.
 - The scaffold, database foundation, backend implementation, and backend verification are separated into logical commits. The live-connectivity/security/doc update is its own Milestone 2 completion commit.
-- No frontend pages, ML training, deployment, or hardware control were done in this milestone.
+- Milestone 2 did not include frontend pages, ML training, deployment, or hardware control. Milestone 3 adds only the foundation, authentication, onboarding, and route shells; ML training, deployment, the full dashboard, and physical hardware control remain out of scope.
 
 ## Remaining prerequisites
 
-- Milestone 2 awaits the user's acceptance before any Milestone 3 work.
+- New public accounts do not receive site membership. Onboarding preferences can be saved, but site provisioning, membership assignment and device provisioning require an administrator under current backend rules. See `API_CONTRACT.md`.
 - SQL Server is Enterprise Evaluation Edition; confirm the appropriate edition for eventual deployment.
-- Dashboard reference, dataset/license, target prediction labels/horizons, sensor models/calibration references, retention policy, and deployment topology remain open as recorded in DEVELOPMENT_PLAN.md.
+- Dataset/license, target prediction labels/horizons, sensor models/calibration references, retention policy, and deployment topology remain open as recorded in DEVELOPMENT_PLAN.md.

@@ -4,15 +4,15 @@
 
 **Mode:** Operate dashboard. Users need to scan facility status, inspect readings/trends, and understand freshness and model provenance quickly.
 
-Follow the approved reference when provided: premium glacier-blue and pearl-white surfaces, deep teal navigation, refined typography, and restrained water-inspired cues. The reference image was not available in the inspected workspace, so its exact layout, colors, typefaces, spacing, and component treatment remain to be confirmed before implementation.
+Follow the approved reference at `docs/design-references/approved-dashboard-reference.png`: premium glacier-blue and pearl-white surfaces, a deep teal navigation rail, refined editorial heading, top search/profile bar, generous monitoring workspace, restrained water-inspired imagery and subtle champagne-gold detail. Preserve the image's left navigation / upper hero / reading strip / trend region / operational summaries composition as the future dashboard layout. Treat numeric examples in the reference as visual-only; never reproduce them as application readings or claims.
 
 Avoid generic dashboard templates, gratuitous gradients/glass panels, excessive rounded cards, and decorative motion that competes with status data. Use clear hierarchy, intentional whitespace, aligned data tables/charts, and purposeful color semantics. Keep measured observations visually distinct from forecasts, classifications, stale data, and quality flags.
 
 ## Proposed token direction (subject to reference)
 
-Use semantic CSS variables rather than hard-coded component colors. Palette names are roles, not final hex values: `glacier-50..900`, `pearl-50..900`, `teal-700..950`, `info`, `success`, `caution`, `critical`, and `neutral`. Choose contrast-compliant values after reference inspection and verify normal text, large text, controls, focus indicators, and chart series against WCAG 2.2 AA targets.
+Use semantic CSS variables rather than hard-coded component colors. Palette roles: `glacier-50..900`, `pearl-50..900`, `teal-700..950`, restrained `champagne`, `info`, `success`, `caution`, `critical`, and `neutral`. The approved reference is the visual authority; use contrast-compliant tints for text and controls and verify normal text, large text, focus indicators, and chart series against WCAG 2.2 AA targets.
 
-Typography should use a highly legible UI sans-serif for navigation/body and tabular numerals for measurements; final family/scale should follow the reference and browser availability. Reserve condensed or display styles for rare headings only.
+Use Inter for interface typography and Cormorant Garamond for selected editorial headings, as specified by the user. Use tabular numerals for measurements. Keep body copy readable and reserve the display serif for rare headings.
 
 ## Responsive and interaction requirements
 
@@ -29,5 +29,13 @@ Use Framer Motion only for purposeful transitions (navigation drawer, panel reve
 
 ## Reference and approval gate
 
-Attach or locate the approved dashboard image before UI build. Record reference source, final semantic tokens, type scale, density, responsive behavior, and any deliberate deviations here before implementing screens.
+The user supplied the approved dashboard image; it is preserved at `docs/design-references/approved-dashboard-reference.png`. `approved-logo-mark.png` is an exact crop of the mark shown there. The reference is the approved visual direction for the foundation and subsequent dashboard. Responsive behavior: persistent sidebar and wide content at desktop; compact/collapsible navigation on smaller screens; stack content at mobile widths with no horizontal overflow. The login and first-run onboarding are new supporting screens and should use the same palette, type and photographic water cues without inventing dashboard data. Do not introduce trees or leaves. The approved reference contains example values and an incidental leaf; neither is to be reproduced as product data or visual content.
+
+## Foundation implementation decisions
+
+- Semantic tokens are defined in `frontend/src/styles/tokens.css`; light and dark themes use the same roles and accessible contrast.
+- Interface font: Inter. Editorial font: Cormorant Garamond. Font files are self-hosted by frontend dependencies.
+- Sidebar width and placement follow the approved desktop image; tablet/mobile use an accessible animated drawer and explicit menu trigger.
+- Empty, loading, error, no-site-access, unavailable-model, and simulated-mode states must describe actual API/client state. Simulation mode is a provenance label, never a seed-data switch.
+- All animation uses reduced-motion-aware Framer Motion variants. Core layout/navigation remains usable without motion.
 

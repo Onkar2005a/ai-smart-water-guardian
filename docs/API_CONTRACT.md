@@ -25,6 +25,12 @@ Access tokens are short-lived (default 15 minutes); refresh sessions default to 
 
 Authentication routes are limited to five requests per minute per client IP; device telemetry/heartbeat/acknowledgement routes are limited to 120 requests per minute per client IP. The sliding-window limiter runs before route dependencies and is in-process; production multi-worker deployments need a shared rate-limit store before scale-out. Configure explicit browser origins in `CORS_ORIGINS`; wildcard origins are rejected when credentials are enabled. Payloads are bounded by `MAX_PAYLOAD_BYTES`.
 
+### Frontend onboarding preferences and provisioning boundary
+
+The frontend may persist an `onboarding` user preference through `PUT /api/v1/me/preferences/onboarding`. It records only the signed-in user's chosen experience (`domestic` or `industrial`), their declared connection mode (`hardware` or `simulation`), an optional site setup draft, and completion state. This preference is not a site, membership, role grant, device registration, or telemetry source. Returning users can use the saved completion state to skip the welcome flow. Usage type must never grant `admin`, `operator`, or `viewer` permissions.
+
+Current backend gap: `POST /api/v1/sites` and membership management are administrator-only; there is no self-service site request/provisioning endpoint. Device registration also requires authorized site access. A newly registered user has no site access and cannot complete real device provisioning without an administrator assigning site membership. The frontend must preserve the draft, explain that an administrator must provision the site, and provide a dashboard empty state. Simulation mode may be offered as a clearly labelled onboarding choice, but it must not invent readings; actual simulated observations still require an operator-authorized site API call and explicit source provenance. Do not change backend authorization to make onboarding appear complete.
+
 ## Sites, devices, telemetry, analytics, operations
 
 `/sites` is canonical. The first frontend contract used `/facilities`; read aliases for that vocabulary are retained.
