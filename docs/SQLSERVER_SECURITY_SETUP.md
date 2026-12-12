@@ -16,12 +16,18 @@ A copy-only backup with checksums was created immediately before the Alembic mig
 C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\AIWaterGuardian_pre_Milestone2_migration_20261212T044651Z_aca175dc.bak
 ```
 
-The main database is at Alembic revision e4f8c4a2d1b7. Complete catalog verification reported 28 user tables (27 application tables plus alembic_version), 45 foreign keys, 23 check constraints, 66 indexes, and roles admin, operator, and viewer.
+The main database is at Alembic revision `c6043e1b497f`. Complete catalog verification reported 29 user tables (28 application tables plus `alembic_version`), 48 foreign keys, 26 check constraints, 69 indexes, and global/site role seeds including admin, owner, operator, and viewer.
+
+Before the Milestone 4 Alembic migration, a checksummed copy-only backup was created and verified with `RESTORE VERIFYONLY WITH CHECKSUM`:
+
+```text
+C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\AIWaterGuardian_pre_Milestone4_20261212T193635Z_5b961e6f.bak
+```
 
 ## Database identities and permissions
 
-- AIWG_RuntimeLogin maps to AIWG_RuntimeUser and AIWG_RuntimeRole. It has no DDL permission and is not sysadmin, db_owner, or db_ddladmin. It can read API data tables; insert and update only where needed; insert audit events but cannot read the audit log; and cannot delete water readings or auth sessions. It has SELECT/INSERT/UPDATE on dbo.auth_sessions. It has no access to training tables. Site authorization is enforced by backend SQL predicates.
-- AIWG_MigrationLogin maps to AIWG_MigrationUser and AIWG_MigrationRole. It has CREATE TABLE and ALTER on schema dbo, plus DML on Alembic's version row and role/bootstrap tables. It has SELECT on dbo.devices for migration check-constraint validation and REFERENCES on dbo.users for the auth-session foreign key. It is not sysadmin or db_owner.
+- AIWG_RuntimeLogin maps to AIWG_RuntimeUser and AIWG_RuntimeRole. It has no DDL permission and is not sysadmin, db_owner, or db_ddladmin. It can read API data tables; insert and update only where needed; insert audit events but cannot read the audit log; and cannot delete water readings or auth sessions. It has SELECT/INSERT/UPDATE on `dbo.auth_sessions` and SELECT/INSERT/UPDATE on the site-provisioning request data needed by the API, with no DELETE or ALTER. It has no access to training tables. Site authorization is enforced by backend SQL predicates.
+- AIWG_MigrationLogin maps to AIWG_MigrationUser and AIWG_MigrationRole. It has CREATE TABLE and ALTER on schema dbo, plus DML on Alembic's version row and role/bootstrap tables. It has SELECT on dbo.devices for migration check-constraint validation and REFERENCES on dbo.users and dbo.sites for foreign keys. It is not sysadmin or db_owner.
 - Runtime and migration passwords are independently generated and stored only in the protected local environment files. The API loads DATABASE_URL from AIWG_ENV_FILE; Alembic and the one-time admin bootstrap require MIGRATION_DATABASE_URL from AIWG_MIGRATION_ENV_FILE.
 
 The user and role grants on AIWaterGuardian were created without changing any unrelated database or existing login. The reference URL formats are:
@@ -48,6 +54,6 @@ python -m pytest tests -q
 uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-The live suite was run with AIWG_RUN_DB_INTEGRATION=1 and completed with 25 passed, including the SQL Server CRUD integration. FastAPI returned 200 for /health/live, /health/ready (revision e4f8c4a2d1b7), /api/v1/docs, and /api/v1/openapi.json. Registration, login, refresh rotation, authenticated profile/site requests, logout revocation, and Argon2id persistence were verified against the actual database. A temporary verification account was removed afterward.
+The live suite was run with `AIWG_RUN_DB_INTEGRATION=1` and completed with 28 passed, including SQL Server CRUD and site-provisioning integration; two Starlette deprecation warnings are non-failing. `alembic check` reported no pending operations. FastAPI returned 200 for `/health/live`, `/health/ready` (revision `c6043e1b497f`), `/api/v1/docs`, and `/api/v1/openapi.json`. The browser flow verified registration, login, domestic site provisioning, site-scoped ownership, profile update, password change, logout, and returning-user login against the actual database. The disposable review account, empty site, and sessions were removed afterward by the existing Windows maintenance identity. Runtime grants were not broadened.
 
-No Milestone 3 work has begun.
+The runtime-only `database.verify_schema` command cannot read the three training-provenance tables because those grants are intentionally absent. Complete table/constraint/index verification was run through the authorized maintenance identity. Runtime readiness remains verified by `SELECT 1` and the Alembic revision.

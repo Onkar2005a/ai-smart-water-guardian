@@ -23,7 +23,7 @@ The system is intended to monitor domestic and industrial water-quality signals,
 4. ML inference receives an explicit feature schema/version and returns a versioned result with provenance and uncertainty/limitations. The backend currently reports `model_unavailable`; training stays in `ml/` and never happens implicitly in an API request.
 5. Frontend consumes the versioned REST and WebSocket contracts and distinguishes missing, stale, invalid, predicted, and observed values.
 
-The backend implements the REST, SQLAlchemy persistence boundary, authentication/session lifecycle, site authorization, device credential verification, telemetry validation, and process-local WebSocket fan-out described below. The default local SQL Server instance now listens only on loopback, with separate least-privilege runtime and migration principals. The API and Alembic migration were verified against `AIWaterGuardian`. Hardware, trained ML artifacts, durable event delivery, and physical control are not implemented.
+The backend implements the REST, SQLAlchemy persistence boundary, authentication/session lifecycle, site authorization, device credential verification, telemetry validation, and process-local WebSocket fan-out described below. The default local SQL Server instance listens only on loopback, with separate least-privilege runtime and migration principals. The API and Alembic migration were verified against `AIWaterGuardian`. Hardware firmware, trained ML artifacts, durable event delivery, and physical control are not implemented.
 
 ## Cross-module invariants
 
@@ -47,9 +47,11 @@ The shared schema is implemented in SQLAlchemy 2.x with Alembic migrations under
 
 `backend/app/` separates configuration/security, DB sessions, API dependencies, REST/WebSocket routers, Pydantic schemas, auth/ML/event services, middleware, and the interactive admin bootstrap CLI. Access tokens are session-checked; refresh identifiers are hashed and rotated with a conditional update; passwords/device secrets use Argon2id. Site membership predicates are applied to scoped queries. Telemetry ingestion derives site ownership from the authenticated device and preserves payload provenance. Events are in-process only and require REST refetch after reconnect. The command path records acknowledgements only; it has no command creation or actuator dispatch.
 
-## Frontend foundation
+## Frontend application
 
-`frontend/` uses the approved dashboard reference and logo mark, with responsive navigation, light/dark tokens, self-hosted Inter and Cormorant Garamond fonts, accessible login/registration, and a first-login flow. Access tokens stay in memory; the client uses the existing CSRF-protected cookie refresh contract. Onboarding saves a private user preference draft but does not create a site or grant authorization. The Overview route shows only sites returned by `/api/v1/sites` and explicit no-site/no-reading states. Other monitoring routes remain foundation placeholders except the prediction status view, which reports the backend's actual `model_unavailable` or registered model state. No sample readings, score, prediction, or safety assertion is added.
+`frontend/` follows the approved dashboard reference and logo with responsive navigation, light/dark tokens, self-hosted Inter and Cormorant Garamond fonts, reduced-motion-aware transitions, accessible login/registration, and a first-login flow. Access tokens stay in memory; refresh uses the existing CSRF-protected cookie contract. Domestic onboarding creates a site with owner scope restricted to that site; industrial onboarding submits a request for administrator approval. Neither usage type grants a global role.
+
+The overview, monitoring, predictions, purification/history, devices/sensors, reports, alerts/notifications, and settings routes use the established versioned API and TanStack Query. The dashboard displays observed values and provenance from the site API, missing/null readings, device state, alerts, recorded maintenance, and explicit model-unavailable state. Industrial dashboards add site operations and multi-device analytics context. The live connection indicator describes the authenticated WebSocket update channel, not hardware presence. No sample readings, model outputs, score, or safety assertion is added. Treatment records do not dispatch commands; physical actuators stay disabled.
 
 ## Decisions still needed
 

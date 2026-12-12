@@ -16,9 +16,9 @@ Read [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) and [`docs/PROJECT_S
 
 ## Current state
 
-Milestones 0, 1 and 2 are approved. The FastAPI backend, local SQL Server migration, CRUD integration, API health, and authentication flow have passed. The API connects to the existing `AIWaterGuardian` database through a least-privilege runtime login over a loopback-only listener. Milestone 3 provides the responsive frontend foundation, authentication, onboarding and route shell; the approved visual references are in [`docs/design-references/`](docs/design-references/). See [`docs/SQLSERVER_SECURITY_SETUP.md`](docs/SQLSERVER_SECURITY_SETUP.md) for the verified backend setup.
+Milestones 0–3 are approved. Milestone 4 implements the complete API-backed monitoring dashboard and frontend workflows; final responsive review and regression tests passed, and the milestone is awaiting user approval. Domestic self-service provisioning creates one site-scoped owner membership. Industrial sites require administrator approval. The approved visual references are in [`docs/design-references/`](docs/design-references/). See [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) and [`docs/SQLSERVER_SECURITY_SETUP.md`](docs/SQLSERVER_SECURITY_SETUP.md) for verified state.
 
-The complete monitoring dashboard, trained ML models, deployments, and physical actuator control remain out of scope until their respective approved milestones.
+ML training, deployment, and physical actuator control remain out of scope. The prediction API explicitly returns model unavailable until a validated project model is registered; no sensor examples or safety claims are fabricated.
 
 ## Local setup
 
@@ -26,7 +26,7 @@ The complete monitoring dashboard, trained ML models, deployments, and physical 
 - SQL Server, ODBC Driver 18, and separately scoped runtime/migration identities are required for live API/database use. Configuration and setup are documented in [`docs/DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md) and [`docs/SQLSERVER_SECURITY_SETUP.md`](docs/SQLSERVER_SECURITY_SETUP.md).
 - Keep populated environment files outside the OneDrive-synced workspace: copy `.env.example` to `%LOCALAPPDATA%\AIWaterGuardian\.env` and `database/migration.env.example` to `%LOCALAPPDATA%\AIWaterGuardian\.env.migration`. Set `AIWG_ENV_FILE` and `AIWG_MIGRATION_ENV_FILE` to those paths in the shell that runs the backend or Alembic. The API does not load the migration identity. Never commit or sync populated secrets.
 
-After the SQL Server access prerequisite is authorized and configured:
+With the protected runtime/migration environment variables configured:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1

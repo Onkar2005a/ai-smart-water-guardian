@@ -39,3 +39,11 @@ The user supplied the approved dashboard image; it is preserved at `docs/design-
 - Empty, loading, error, no-site-access, unavailable-model, and simulated-mode states must describe actual API/client state. Simulation mode is a provenance label, never a seed-data switch.
 - All animation uses reduced-motion-aware Framer Motion variants. Core layout/navigation remains usable without motion.
 
+## Milestone 4 application surface
+
+- The Overview now follows the reference composition: deep-teal navigation, pearl/glacier water hero, five reading summaries, a selectable historical sensor chart, device/alert snapshot, prediction and treatment summaries, filter maintenance and recent alerts. Displayed values and chart points come only from the active site's API records.
+- Domestic and industrial sites share the approved visual system. Industrial sites use operations-specific headings and a device/model status panel; the model state comes from the inference API, and anomaly detection remains explicitly unavailable until an anomaly-specific validated artifact exists.
+- The authenticated update badge describes WebSocket update-channel state, never sensor/device presence. Per-reading source tags distinguish hardware, simulated, imported, and manual observations. Missing values, no-history states, and unavailable predictions remain explicit.
+- Responsive browser review at 360, 390, 768, 1024, 1440, and 1920 CSS pixels found no horizontal document overflow. A 7px mobile topbar overflow detected at 390px was fixed by constraining and truncating the active-site selector; the drawer remains keyboard accessible.
+- Login, registration, onboarding, and desktop/mobile dashboard captures were shown during browser review. Captures are not versioned in the repository; the two approved reference images remain in `docs/design-references/`.
+

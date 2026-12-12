@@ -10,17 +10,17 @@ AI Smart Water Guardian is a domestic and industrial water-quality monitoring an
 - Industrial operators need multi-device monitoring, sensor history, operational alerts and, after validated project models exist, clearly qualified model outputs.
 - Both audiences use the same authentication and server authorization boundary. Choosing a usage type affects presentation preferences only and never grants a role.
 
-After first successful login, users choose Domestic or Industrial, enter a site setup draft, and choose actual ESP32 connection or clearly labelled simulation mode. Returning users skip onboarding when their preference says it is complete. The UI checks assigned sites from the backend before showing site data.
+After first successful login, users choose Domestic or Industrial, set up a site, and choose an ESP32 connection path or clearly labelled simulation mode. Domestic onboarding creates a domestic site and grants the user `owner` within that site only. Industrial onboarding submits a request for system-administrator review; approval creates the industrial site and scoped owner membership. No onboarding choice grants a global administrator role. Returning users skip onboarding when their preference says setup is complete.
 
-## First-milestone constraints
+## Behavior and safety boundaries
 
-- Public registration creates a user without global roles or site membership.
-- Site creation and membership assignment are administrator-only in the current API. Real device provisioning requires authorized site access.
-- The frontend may persist an onboarding draft and presentation choice in the signed-in user's preference record. That is not a provisioned site.
-- If there are no assigned sites, explain that site access must be provisioned by an administrator. Do not display made-up readings, chart histories, predictions, water-quality scores, or hardware state.
-- Simulation mode labels provenance. It does not seed or fabricate observations.
+- Public registration creates a user without global or site roles. Domestic users can provision a site through the restricted self-service endpoint; industrial requests require administrator review.
+- Site owners can manage only operator/viewer memberships on their owned site. Device provisioning and data access remain site-scoped and server-authorized.
+- Onboarding preferences describe presentation and connection mode; they do not themselves create readings, devices, or permissions.
+- If a site has no observations or no access, show an explicit empty/permission state. Do not display made-up readings, chart histories, predictions, water-quality scores, filter health, or hardware state.
+- Simulation mode labels submitted data provenance. It does not seed or fabricate observations.
 - Prediction status stays `model_unavailable` until the ML module provides a validated trained artifact.
-- No automatic pump, UV, dosing, or valve control.
+- Treatment views store history only. No pump, UV, dosing, valve, or other actuator control is available.
 
 ## Visual reference
 
@@ -28,7 +28,6 @@ The approved dashboard reference is `docs/design-references/approved-dashboard-r
 
 ## Open product decisions
 
-- Site request/approval workflow for users without existing site membership.
-- Domain-specific dashboard details beyond the agreed domestic/industrial distinction.
 - Industry type, regulatory jurisdiction, retention needs, notification channels and deployment context.
 - Target ML labels, prediction horizon, data sources and approved use of outputs.
+- Hardware models, calibration workflow, operational safety rules, and whether any future actuator use is appropriate.

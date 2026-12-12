@@ -16,17 +16,17 @@ Design and implement the normalized SQL Server schema and SQLAlchemy 2.x models,
 
 FastAPI service configuration, authentication/authorization, site-scoped query boundary, validation/error conventions, REST/WebSocket endpoints, and least-privilege SQL Server connectivity are implemented. No physical control behavior is enabled. Full test and live SQL Server verification passed on 2026-12-12. The user approved Milestone 2 on 2026-12-12.
 
-## Milestone 3 — Premium frontend design system and application foundation (implemented; visual approval pending)
+## Milestone 3 — Premium frontend design system and application foundation (approved)
 
-Build the React, TypeScript, Vite and Tailwind foundation, design tokens/themes, responsive navigation shell, reusable accessible components, authentication pages, first-login onboarding, routes, and backend integration. Follow `docs/design-references/approved-dashboard-reference.png` and its logo mark. Do not implement the complete dashboard in this milestone. Verify authentication against the live backend, type checking, linting, tests, production build, reduced motion, and responsive behavior at 360, 390, 768, 1024, 1440, and 1920 pixels. Capture review screenshots. Onboarding preferences may be saved, but site creation and device provisioning remain behind existing backend permissions; no readings or predictions may be fabricated.
+The React/TypeScript/Vite foundation, shared design system, responsive shell, reusable accessible components, authentication, protected routes, session restoration, and first-run flow were implemented against the approved dashboard and logo references. The user accepted the technical implementation and directed the project to continue with visual review and Milestone 4.
 
-**Exit gate:** user reviews and approves the implemented design system and auth/application foundation before the complete dashboard starts.
+## Milestone 4 — Complete dashboard (implemented; approval pending)
 
-**Verification evidence (2026-12-13):** TypeScript, lint, frontend unit tests (3 files, 5 passed), and production build passed. Live SQL Server-backed registration, login, current-user/sites requests, onboarding preference round trip, refresh rotation, and logout/revoked-token behavior passed. Browser review covered the six requested CSS viewport widths with no document overflow or console warnings/errors. The review captures are in the browser conversation, not committed screenshot files. One no-role temporary QA account remains because the least-privilege migration identity cannot delete from `dbo.user_roles` (SQL Server error 229); no permissions were broadened. Waiting for the user's visual review and approval.
+The responsive Overview and working pages for live monitoring, predictions, purification/treatment history, devices/sensors, analytics/reports, alerts/notifications, and settings are integrated with the real FastAPI contracts. Domestic onboarding creates a site and grants owner membership only within that site. Industrial onboarding submits an administrator-reviewed request; approval creates the industrial site and site-scoped owner membership. Neither path grants global administrator permissions.
 
-## Milestone 4 — Complete dashboard
+The Overview follows the approved composition, adds an industrial operations variant, and consumes only site-scoped API records. No readings, predictions, scores, device states, filter-health claims, or safety conclusions are fabricated. No trained ML model exists; prediction state is `model_unavailable`. Physical actuator control remains disabled. A 7px 390px header overflow found during browser review was corrected.
 
-Implement the full monitoring dashboard from the approved reference using the accepted design system. Integrate live readings, alerts, predictions and analytics only through the established API contracts; show empty/unavailable states without invented data or health claims. Verify accessibility, responsiveness and WebSocket reconnection.
+**Verification evidence (2026-12-13):** live UI review completed registration, login, domestic site provisioning, profile update, password change, logout, and returning-user login against the local FastAPI/SQL Server service. The disposable account and empty test site were removed using the existing maintenance identity. The route smoke review opened all eight sections. Viewports at 360, 390, 768, 1024, 1440, and 1920 CSS pixels had no horizontal overflow after the fix. Frontend typecheck, lint, tests (3 files/5 passed), and production build passed. Backend live suite including SQL Server integration passed (28 passed, two non-failing Starlette deprecation warnings); Alembic reported no pending operations. Desktop/mobile dashboard and login/registration/onboarding captures were shown during browser review; captures are not versioned. Awaiting user approval before Milestone 5.
 
 ## Milestone 5 — ML data and evaluation pipeline
 
@@ -63,5 +63,5 @@ Four development chats may own frontend, backend, database, and AI/ML respective
 7. Domestic/industrial organization tenancy, data retention, network topology, and deployment target need decisions.
 8. ESP32 board revision, firmware toolchain, sensor wiring, device authentication, transport, offline buffering, and actuator scope are unknown.
 9. Actual development chat owners are not yet assigned; shared documentation is the coordination baseline.
-10. Publicly registered users have no role or site access. Self-service site provisioning/request is not implemented; see the onboarding boundary in `API_CONTRACT.md`.
+10. Publicly registered users start without roles or site access. Domestic self-service creates one site-scoped owner membership; industrial requests require an administrator decision. See `API_CONTRACT.md`.
 

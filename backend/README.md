@@ -35,7 +35,7 @@ The bootstrap command prompts for an administrator account and password. It uses
 
 - Browser sign-in returns a short-lived access JWT and sets HttpOnly access/refresh cookies plus a readable CSRF cookie. Refresh rotates a one-time JWT identifier and validates matching CSRF cookie/header values. Logout and password change revoke server-side sessions; every bearer request checks that its session remains active.
 - Authentication attempts are limited to five per minute per IP; device ingestion/heartbeat/acknowledgements are limited to 120 per minute per IP. Limits run before route dependencies in an in-process sliding window; use a shared store before multi-worker deployment.
-- Authenticated users only see sites granted by `site_memberships`; global `admin` is an explicit bootstrap-only role. Site endpoints include the site predicate in SQL. Inaccessible site IDs return a non-enumerating 404.
+- Authenticated users only see sites granted by `site_memberships`; global `admin` is an explicit bootstrap-only role. Domestic self-service provisioning grants `owner` only for the new site. Industrial provisioning requests require administrator approval before creating the site and scoped owner membership. Site owners may manage only operator/viewer membership on their site. Inaccessible site IDs return a non-enumerating 404.
 - Site operators can record telemetry-related configuration and operational history; viewers are read-only. Device registration returns a random device key once and stores only its Argon2id hash. Device ingestion derives site scope from that registered device and rejects unconfigured sensors or non-canonical units.
 - Sensor values use pH=`pH`, TDS=`mg/L`, turbidity=`NTU`, temperature=`degC`, and water level=`m`. Missing configured sensors are persisted with NULL values and `missing` status. Hardware and simulated provenance are kept distinct.
 - WebSockets authenticate from the HttpOnly access cookie, authorize the site before accept, revalidate session/scope during a connection, and close on revocation. Events are process-local fan-out without replay; reconnecting clients must refetch REST state.
@@ -49,6 +49,8 @@ python -m pytest tests\test_backend_security.py tests\test_database_models.py -q
 python -m pytest tests -q
 ```
 
-The live SQL Server CRUD test requires `AIWG_RUN_DB_INTEGRATION=1` and `DATABASE_URL`; it passed using the non-sysadmin runtime principal. Migration upgrade/downgrade verification used only `MIGRATION_DATABASE_URL` and the existing isolated, project-owned test database. On 2026-12-12, the full suite completed with 25 passed, including live SQL Server integration, and the started API returned 200 for Swagger, OpenAPI, liveness, and database readiness.
+The live SQL Server CRUD test requires `AIWG_RUN_DB_INTEGRATION=1` and `DATABASE_URL`; it passed using the non-sysadmin runtime principal. Migration upgrade/downgrade verification used only `MIGRATION_DATABASE_URL` and the existing isolated, project-owned test database. On 2026-12-13, the full suite completed with 28 passed, including live SQL Server integration. `alembic check` reported no pending operations. The API returned 200 for Swagger, OpenAPI, liveness, and database readiness at revision `c6043e1b497f`.
+
+The local desktop UI is served at `http://localhost:5173`; FastAPI listens on `http://127.0.0.1:8000`. Use `localhost` for the browser origin because `CORS_ORIGINS` is an explicit allowlist. The runtime service uses the protected `AIWG_ENV_FILE`; Alembic and bootstrap use `AIWG_MIGRATION_ENV_FILE`.
 
 Compatible dependency ranges are in `requirements.txt`; `requirements.lock.txt` records the resolved Python 3.12 set.
