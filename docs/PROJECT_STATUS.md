@@ -1,14 +1,15 @@
 # Project status
 
 **As of:** 2026-12-13 (Asia/Calcutta)
-**Current milestone:** 4 — Complete premium dashboard and functional frontend
-**State:** Milestone 4 implementation and verification are complete; awaiting user approval before the next milestone.
+**Current milestone:** 5 — Dataset collection, EDA and ML preparation
+**State:** Milestone 5 implementation and verification are complete; awaiting user approval before Milestone 6 model training and evaluation.
 
 ## Milestones
 
 - Milestone 0 scaffold, Milestone 1 database design, and Milestone 2 backend/security implementation are approved.
 - Milestone 3 design system and application foundation are accepted.
-- Milestone 4 adds the completed dashboard, functional application pages, live backend integration, and domestic/industrial site onboarding. It is ready for user review; Milestone 5 has not started.
+- Milestone 4 adds the completed dashboard, functional application pages, live backend integration, and domestic/industrial site onboarding. Its technical implementation is approved.
+- Milestone 5 acquired and profiled two official NWDP datasets, added source-preserving preprocessing, an EDA script/notebook and charts, feasibility analysis, an evaluation plan, and preprocessing integrity tests. It is complete pending user approval; no ML model was trained.
 
 ## SQL Server and database
 
@@ -47,9 +48,17 @@
 - Runtime and migration credentials remain in ACL-restricted files under `%LOCALAPPDATA%\AIWaterGuardian`, outside the OneDrive workspace. Git ignores environment files, virtual environments, caches, and generated build artifacts.
 - Physical actuator control, ML model training, and deployment are out of scope and have not started.
 
+## Milestone 5 — ML data preparation (2026-12-13)
+
+- Installed the requested ML/EDA stack in the existing isolated Python 3.12.10 `.venv`. Resolved direct versions: NumPy 2.5.5, Pandas 3.1.2, SciPy 1.18.1, scikit-learn 1.10.0, Matplotlib 3.11.2, Seaborn 0.13.2, Joblib 1.6.0, Jupyter 1.1.1. `pip check` reported no broken requirements. Exact resolved dependency closure is in `ml/requirements.lock.txt`.
+- Acquired official NWDP CWC Andhra Pradesh manual chemical CSV (1,434 × 52; 22 stations; 1,432 pH and 1,414 direct TDS observations, through 2025-04-21) and CPCB Andhra Pradesh physical CSV (1,393 × 25; 214 stations; 66 turbidity observations, temperature empty; actual data through 2021-12-27). Source links, portal-reported “Other (Open)” license metadata, checksums, methods, units, and limitations are documented in `ml/DATASETS.md`. Raw data are excluded from Git while exact reuse terms remain unclear.
+- Reproducible code in `ml/src/preprocess.py` retains source fields/provenance, uses source-specific canonical mappings, preserves nulls and duplicate rows, and does not impute, join unrelated sources, convert conductivity or total solids to TDS, or remove outliers. Coarse pH/nonnegative-value domain flags retain the readings and are not safety limits. `ml/src/eda.py` generates actual dimensions, missingness, station coverage, summary statistics, domain and IQR screening, and five charts; a notebook reproduces and displays these results.
+- Feasibility: no accepted class labels; no synchronized five-sensor data; no water-level data. Supervised classification is blocked. CWC pH/TDS permits only cautious exploratory site/time forecasting and unlabeled anomaly screening; this does not establish real-time ESP32 performance or anomaly accuracy. CPCB turbidity is too sparse to represent broad coverage. No model was trained and no drinking-water safety claim is made.
+- Verification: ML preprocessing tests passed (5 passed); EDA run regenerated reports and charts from original files; notebook execution completed; `pip check` clean; source raw data ignored by Git. See the Milestone 5 completion report/commit for final verification and repository state.
+
 ## Remaining prerequisites
 
-- Select and license review of real ML datasets, task labels/horizons, and validation groupings before model training.
+- Confirm reusable license terms for NWDP extracts; obtain traceable classification labels and/or calibrated, synchronized ESP32 data; choose forecast targets/horizons and validation groupings before model training.
 - Confirm ESP32 board/sensor models, calibration policy, physical ranges, device transport, and field safety review.
 - Approve operating jurisdiction, evidence, and qualified policy before making any water-safety interpretation.
 - Decide retention, deployment topology, SQL Server edition/licensing, and production certificate validation before deployment.

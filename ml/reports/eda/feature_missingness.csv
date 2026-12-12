@@ -1,0 +1,11 @@
+dataset_key,feature,display_name,source_field,rows,non_missing,missing,missing_pct
+cwc_ap_chemical_2021_2025,feature_ph,pH (unitless),Potential of Hydrogen (pH),1434,1432,2,0.1394700139470014
+cwc_ap_chemical_2021_2025,feature_tds_mg_l,TDS (mg/L),Total Dissolved Solids (mg/L),1434,1414,20,1.394700139470014
+cwc_ap_chemical_2021_2025,feature_turbidity_ntu,Turbidity (NTU),not provided by this dataset,1434,0,1434,100.0
+cwc_ap_chemical_2021_2025,feature_temperature_c,Temperature (°C),not provided by this dataset,1434,0,1434,100.0
+cwc_ap_chemical_2021_2025,feature_water_level_m,Water level (m),not provided by this dataset,1434,0,1434,100.0
+cpcb_ap_physical_2021_2025,feature_ph,pH (unitless),not provided by this dataset,1393,0,1393,100.0
+cpcb_ap_physical_2021_2025,feature_tds_mg_l,TDS (mg/L),not provided by this dataset,1393,0,1393,100.0
+cpcb_ap_physical_2021_2025,feature_turbidity_ntu,Turbidity (NTU),Turbidity (NTU),1393,66,1327,95.26202440775306
+cpcb_ap_physical_2021_2025,feature_temperature_c,Temperature (°C),Temperature (ºC),1393,0,1393,100.0
+cpcb_ap_physical_2021_2025,feature_water_level_m,Water level (m),not provided by this dataset,1393,0,1393,100.0

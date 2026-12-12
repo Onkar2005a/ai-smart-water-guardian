@@ -1,0 +1,11 @@
+dataset_key,feature,display_name,n,mean,std,min,q25,median,q75,max
+cwc_ap_chemical_2021_2025,feature_ph,pH (unitless),1432,7.972569832402235,0.4953522227767783,0.14,7.75,8.035,8.27,8.98
+cwc_ap_chemical_2021_2025,feature_tds_mg_l,TDS (mg/L),1414,421.33461810466764,249.24969404620302,1.0,214.0,407.85,560.0,2301.0
+cwc_ap_chemical_2021_2025,feature_turbidity_ntu,Turbidity (NTU),0,,,,,,,
+cwc_ap_chemical_2021_2025,feature_temperature_c,Temperature (°C),0,,,,,,,
+cwc_ap_chemical_2021_2025,feature_water_level_m,Water level (m),0,,,,,,,
+cpcb_ap_physical_2021_2025,feature_ph,pH (unitless),0,,,,,,,
+cpcb_ap_physical_2021_2025,feature_tds_mg_l,TDS (mg/L),0,,,,,,,
+cpcb_ap_physical_2021_2025,feature_turbidity_ntu,Turbidity (NTU),66,4.803030303030303,4.342271638633743,1.2,2.0,4.0,5.26,28.6
+cpcb_ap_physical_2021_2025,feature_temperature_c,Temperature (°C),0,,,,,,,
+cpcb_ap_physical_2021_2025,feature_water_level_m,Water level (m),0,,,,,,,

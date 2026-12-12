@@ -1,0 +1,11 @@
+dataset_key,feature,display_name,minimum_screening_bound,maximum_screening_bound,screenable_observed,flagged_out_of_domain,interpretation
+cwc_ap_chemical_2021_2025,feature_ph,pH (unitless),0.0,14.0,1432,0,coarse measurement-domain screen only; flagged values retained; not a safety/regulatory threshold
+cwc_ap_chemical_2021_2025,feature_tds_mg_l,TDS (mg/L),0.0,,1414,0,coarse measurement-domain screen only; flagged values retained; not a safety/regulatory threshold
+cwc_ap_chemical_2021_2025,feature_turbidity_ntu,Turbidity (NTU),0.0,,0,0,coarse measurement-domain screen only; flagged values retained; not a safety/regulatory threshold
+cwc_ap_chemical_2021_2025,feature_temperature_c,Temperature (°C),,,0,0,coarse measurement-domain screen only; flagged values retained; not a safety/regulatory threshold
+cwc_ap_chemical_2021_2025,feature_water_level_m,Water level (m),,,0,0,coarse measurement-domain screen only; flagged values retained; not a safety/regulatory threshold
+cpcb_ap_physical_2021_2025,feature_ph,pH (unitless),0.0,14.0,0,0,coarse measurement-domain screen only; flagged values retained; not a safety/regulatory threshold
+cpcb_ap_physical_2021_2025,feature_tds_mg_l,TDS (mg/L),0.0,,0,0,coarse measurement-domain screen only; flagged values retained; not a safety/regulatory threshold
+cpcb_ap_physical_2021_2025,feature_turbidity_ntu,Turbidity (NTU),0.0,,66,0,coarse measurement-domain screen only; flagged values retained; not a safety/regulatory threshold
+cpcb_ap_physical_2021_2025,feature_temperature_c,Temperature (°C),,,0,0,coarse measurement-domain screen only; flagged values retained; not a safety/regulatory threshold
+cpcb_ap_physical_2021_2025,feature_water_level_m,Water level (m),,,0,0,coarse measurement-domain screen only; flagged values retained; not a safety/regulatory threshold

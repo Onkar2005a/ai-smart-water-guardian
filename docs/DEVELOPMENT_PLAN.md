@@ -20,17 +20,17 @@ FastAPI service configuration, authentication/authorization, site-scoped query b
 
 The React/TypeScript/Vite foundation, shared design system, responsive shell, reusable accessible components, authentication, protected routes, session restoration, and first-run flow were implemented against the approved dashboard and logo references. The user accepted the technical implementation and directed the project to continue with visual review and Milestone 4.
 
-## Milestone 4 — Complete dashboard (implemented; approval pending)
+## Milestone 4 — Complete dashboard (approved)
 
 The responsive Overview and working pages for live monitoring, predictions, purification/treatment history, devices/sensors, analytics/reports, alerts/notifications, and settings are integrated with the real FastAPI contracts. Domestic onboarding creates a site and grants owner membership only within that site. Industrial onboarding submits an administrator-reviewed request; approval creates the industrial site and site-scoped owner membership. Neither path grants global administrator permissions.
 
 The Overview follows the approved composition, adds an industrial operations variant, and consumes only site-scoped API records. No readings, predictions, scores, device states, filter-health claims, or safety conclusions are fabricated. No trained ML model exists; prediction state is `model_unavailable`. Physical actuator control remains disabled. A 7px 390px header overflow found during browser review was corrected.
 
-**Verification evidence (2026-12-13):** live UI review completed registration, login, domestic site provisioning, profile update, password change, logout, and returning-user login against the local FastAPI/SQL Server service. The disposable account and empty test site were removed using the existing maintenance identity. The route smoke review opened all eight sections. Viewports at 360, 390, 768, 1024, 1440, and 1920 CSS pixels had no horizontal overflow after the fix. Frontend typecheck, lint, tests (3 files/5 passed), and production build passed. Backend live suite including SQL Server integration passed (28 passed, two non-failing Starlette deprecation warnings); Alembic reported no pending operations. Desktop/mobile dashboard and login/registration/onboarding captures were shown during browser review; captures are not versioned. Awaiting user approval before Milestone 5.
+**Verification evidence (2026-12-13):** live UI review completed registration, login, domestic site provisioning, profile update, password change, logout, and returning-user login against the local FastAPI/SQL Server service. The disposable account and empty test site were removed using the existing maintenance identity. The route smoke review opened all eight sections. Viewports at 360, 390, 768, 1024, 1440, and 1920 CSS pixels had no horizontal overflow after the fix. Frontend typecheck, lint, tests (3 files/5 passed), and production build passed. Backend live suite including SQL Server integration passed (28 passed, two non-failing Starlette deprecation warnings); Alembic reported no pending operations. Desktop/mobile dashboard and login/registration/onboarding captures were shown during browser review; captures are not versioned. The user approved the technical implementation.
 
-## Milestone 5 — ML data and evaluation pipeline
+## Milestone 5 — Dataset collection, EDA and ML preparation (implemented; approval pending)
 
-Document sourced datasets/licenses; profile missingness, units, coverage, and label provenance; establish grouped/time-aware leakage-safe validation. Compare suitable classification, forecasting, and anomaly-detection baselines against documented metrics and operational constraints. Train only on approved data; save reproducible artifacts and metadata. Do not publish unsupported safety claims.
+Read all shared contracts; installed the ML/EDA stack in the existing Python 3.12 environment; acquired CWC and CPCB NWDP source CSVs; recorded URLs, metadata, license caveats, dimensions, checksums, units, provenance and limitations; created source-preserving preprocessing, a reproducible EDA script and notebook, charts, data dictionary, feasibility report, evaluation configuration, and parser tests. The two raw sources remain separate and Git-ignored. Preprocessing tests pass (5 passed); EDA artifacts regenerate from actual source files; all notebook cells execute. No model is trained. Classification is blocked for lack of verified labels; CWC pH/TDS only allows cautious manual-sample exploratory research, not validation of the ESP32 real-time stream; anomaly screening has no ground truth. See `ml/FEASIBILITY_REPORT.md`. Await user approval before Milestone 6.
 
 ## Milestone 6 — Hardware telemetry integration
 
@@ -59,7 +59,7 @@ Four development chats may own frontend, backend, database, and AI/ML respective
 3. The SQL Server installation is Enterprise Evaluation Edition; confirm the edition/licensing appropriate to the eventual project deployment.
 4. Supported physical sensor models, specifications, calibration references/schedule, accuracy and operating ranges remain unknown; current unit codes are storage conventions only.
 5. Target classification label, governing jurisdiction/standard, intended users and acceptable use are unknown; do not infer safety from model output.
-6. No approved ML dataset, source, license, provenance, or prediction horizon has been selected.
+6. Public NWDP sources and checksums are documented in `ml/DATASETS.md`; clarify their portal “Other (Open)” reuse terms before redistribution/training decisions. Verified classification labels, task-specific prediction horizons, and ESP32 data equivalence have not been selected.
 7. Domestic/industrial organization tenancy, data retention, network topology, and deployment target need decisions.
 8. ESP32 board revision, firmware toolchain, sensor wiring, device authentication, transport, offline buffering, and actuator scope are unknown.
 9. Actual development chat owners are not yet assigned; shared documentation is the coordination baseline.

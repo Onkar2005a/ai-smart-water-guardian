@@ -28,6 +28,13 @@ data/processed/
 *.log
 ml/artifacts/*
 !ml/artifacts/.gitkeep
+ml/data/raw/*
+!ml/data/raw/README.md
+ml/data/processed/*
+!ml/data/processed/README.md
+ml/models/*
+!ml/models/README.md
+ml/notebooks/.ipynb_checkpoints/
 
 # Editors and operating systems
 .vscode/

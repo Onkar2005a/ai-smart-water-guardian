@@ -1,0 +1,67 @@
+schema_version: 1
+status: plan_only_no_model_training
+
+classification:
+  status: blocked_no_verified_labels
+  candidates:
+    - logistic_regression
+    - decision_tree
+    - random_forest
+    - gradient_boosting
+    - support_vector_machine
+  split:
+    primary: grouped_site_or_device_and_time_aware
+    final_holdout: untouched_latest_period_or_group
+    random_row_split_allowed: false
+  preprocessing:
+    fit_within_training_fold_only: true
+    scaling_for_logistic_regression_and_svm: true
+    imputation: compare_fold_fitted_with_missingness_baseline
+  metrics:
+    - macro_f1
+    - balanced_accuracy
+    - per_class_precision_recall
+    - confusion_matrix
+    - pr_auc_when_class_support_allows
+    - brier_score_only_after_nested_calibration
+
+forecasting:
+  status: exploratory_cwc_ph_tds_only_after_horizon_review
+  targets:
+    - feature_ph
+    - feature_tds_mg_l
+  candidates:
+    - persistence
+    - seasonal_naive_only_if_period_is_supported
+    - linear_or_autoregressive_baseline
+  split:
+    primary: rolling_origin_or_forward_chaining_within_site
+    secondary: held_out_site_only_if_group_count_supports_it
+    overlapping_windows_across_splits: false
+  metrics:
+    - mae_by_horizon_and_site
+    - rmse_by_horizon_and_site
+    - naive_baseline_skill
+    - coverage
+
+anomaly_detection:
+  status: exploratory_only_no_event_labels
+  candidates:
+    - robust_univariate_screen
+    - isolation_forest
+    - one_class_svm
+  metrics_if_review_labels_become_available:
+    - precision_at_reviewed_k
+    - false_alerts_per_site_day
+    - detection_delay
+    - site_and_time_drift
+  no_ground_truth_claim: true
+
+integrity:
+  random_seed_required_per_run: true
+  data_checksums_required: true
+  synthetic_data_is_environmental_evidence: false
+  sources_must_not_be_joined_without_sample_identity: true
+  conductivity_to_tds_conversion_allowed: false
+  total_solids_as_tds_allowed: false
+  drinking_water_safety_claim_allowed: false

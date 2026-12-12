@@ -1,0 +1,90 @@
+{
+  "datasets": [
+    {
+      "dataset_key": "cwc_ap_chemical_2021_2025",
+      "publisher": "Central Water Commission (CWC)",
+      "source_page_url": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+      "source_data_url": "https://nwdp.nwic.gov.in/dataset/4e4c6fcc-6f5a-4a7f-822c-a101581e4767/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf/download/swq_chemical_parameter_manual_cwc_ap_2021_2025.csv",
+      "license_metadata": "Other (Open); standard license text/terms not identified",
+      "collection_method": "Manual acquisition as described by NWDP/CWC; exact sample protocol not provided in this file",
+      "source_acquired_on": "2026-12-13",
+      "raw_filename": "swq_chemical_parameter_manual_cwc_ap_2021_2025.csv",
+      "sha256": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+      "rows": 1434,
+      "source_columns": 52,
+      "stations": 22,
+      "distinct_timestamps": 757,
+      "unique_station_timestamp_pairs": 1434,
+      "duplicate_station_timestamp_rows": 0,
+      "exact_duplicate_rows_flagged": 0,
+      "timestamp_parsed_rows": 1434,
+      "timestamp_min_naive": "2021-01-01T08:00:00",
+      "timestamp_max_naive": "2025-04-21T08:41:00",
+      "time_zone": "not declared by source; retained as naive local/source time",
+      "usable_class_label": false,
+      "domain_screening_flagged_counts": {
+        "feature_ph": 0,
+        "feature_tds_mg_l": 0,
+        "feature_turbidity_ntu": 0,
+        "feature_temperature_c": 0,
+        "feature_water_level_m": 0
+      },
+      "source_columns_not_inferred_as_sensor_features": []
+    },
+    {
+      "dataset_key": "cpcb_ap_physical_2021_2025",
+      "publisher": "Central Pollution Control Board (CPCB)",
+      "source_page_url": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-physical-parameters-cpcb/resource/5b6b9c20-0af6-4af4-bb0c-16cb7d40b10e",
+      "source_data_url": "https://nwdp.nwic.gov.in/dataset/c547abaa-fbdc-4f46-b152-dc023be0c75c/resource/5b6b9c20-0af6-4af4-bb0c-16cb7d40b10e/download/swq_physical_parameter_manual_cpcb_ap_2021_2025.csv",
+      "license_metadata": "Other (Open); standard license text/terms not identified",
+      "collection_method": "Manual monthly acquisition as described by NWDP/CPCB; exact measurement protocol not provided in this file",
+      "source_acquired_on": "2026-12-13",
+      "raw_filename": "swq_physical_parameter_manual_cpcb_ap_2021_2025.csv",
+      "sha256": "4b8d352b5e6633f6d0d84d55e63c6c00409e452112077415202bd2d0d6d17dce",
+      "rows": 1393,
+      "source_columns": 25,
+      "stations": 214,
+      "distinct_timestamps": 202,
+      "unique_station_timestamp_pairs": 1393,
+      "duplicate_station_timestamp_rows": 0,
+      "exact_duplicate_rows_flagged": 0,
+      "timestamp_parsed_rows": 1393,
+      "timestamp_min_naive": "2021-01-01T08:30:00",
+      "timestamp_max_naive": "2021-12-27T08:30:00",
+      "time_zone": "not declared by source; retained as naive local/source time",
+      "usable_class_label": false,
+      "domain_screening_flagged_counts": {
+        "feature_ph": 0,
+        "feature_tds_mg_l": 0,
+        "feature_turbidity_ntu": 0,
+        "feature_temperature_c": 0,
+        "feature_water_level_m": 0
+      },
+      "source_columns_not_inferred_as_sensor_features": [
+        "Electric Conductivity (μS/cm)",
+        "Total Solids (mg/L)"
+      ]
+    }
+  ],
+  "charts": [
+    "feature_coverage.png",
+    "cwc_ph_tds_distributions.png",
+    "cwc_station_year_coverage.png",
+    "cpcb_turbidity_sparse_coverage.png",
+    "cwc_pairwise_correlations.png"
+  ],
+  "reports": [
+    "dataset_summary.csv",
+    "feature_missingness.csv",
+    "canonical_feature_summary.csv",
+    "iqr_outlier_screen.csv",
+    "measurement_domain_screening.csv",
+    "station_coverage.csv",
+    "preprocessing_provenance.json"
+  ],
+  "class_label_columns_found": [],
+  "labels_fabricated": false,
+  "cross_dataset_join_performed": false,
+  "imputation_performed": false,
+  "outlier_rows_removed": false
+}

@@ -1,0 +1,132 @@
+[
+  {
+    "dataset_key": "cwc_ap_chemical_2021_2025",
+    "source_file": "swq_chemical_parameter_manual_cwc_ap_2021_2025.csv",
+    "source_sha256": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+    "source_page_url": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+    "source_data_url": "https://nwdp.nwic.gov.in/dataset/4e4c6fcc-6f5a-4a7f-822c-a101581e4767/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf/download/swq_chemical_parameter_manual_cwc_ap_2021_2025.csv",
+    "source_license_metadata": "Other (Open); standard license text/terms not identified",
+    "source_collection_method": "Manual acquisition as described by NWDP/CWC; exact sample protocol not provided in this file",
+    "source_acquired_on": "2026-12-13",
+    "rows": 1434,
+    "source_columns": 52,
+    "processed_columns": 79,
+    "unique_sites": 22,
+    "exact_duplicate_rows_flagged": 0,
+    "timestamp_parse_errors": 0,
+    "timestamp_min_naive": "2021-01-01T08:00:00",
+    "timestamp_max_naive": "2025-04-21T08:41:00",
+    "canonical_feature_non_missing": {
+      "feature_ph": 1432,
+      "feature_tds_mg_l": 1414,
+      "feature_turbidity_ntu": 0,
+      "feature_temperature_c": 0,
+      "feature_water_level_m": 0
+    },
+    "canonical_feature_parse_errors": {
+      "feature_ph": 0,
+      "feature_tds_mg_l": 0,
+      "feature_turbidity_ntu": 0,
+      "feature_temperature_c": 0,
+      "feature_water_level_m": 0
+    },
+    "domain_screening_bounds": {
+      "feature_ph": {
+        "minimum": 0.0,
+        "maximum": 14.0
+      },
+      "feature_tds_mg_l": {
+        "minimum": 0.0,
+        "maximum": null
+      },
+      "feature_turbidity_ntu": {
+        "minimum": 0.0,
+        "maximum": null
+      },
+      "feature_temperature_c": {
+        "minimum": null,
+        "maximum": null
+      },
+      "feature_water_level_m": {
+        "minimum": null,
+        "maximum": null
+      }
+    },
+    "domain_screening_flagged_counts": {
+      "feature_ph": 0,
+      "feature_tds_mg_l": 0,
+      "feature_turbidity_ntu": 0,
+      "feature_temperature_c": 0,
+      "feature_water_level_m": 0
+    },
+    "timezone_assumption": "none; source timezone not specified",
+    "rows_removed": 0,
+    "imputation_performed": false,
+    "processed_file": "cwc_ap_chemical_2021_2025.csv"
+  },
+  {
+    "dataset_key": "cpcb_ap_physical_2021_2025",
+    "source_file": "swq_physical_parameter_manual_cpcb_ap_2021_2025.csv",
+    "source_sha256": "4b8d352b5e6633f6d0d84d55e63c6c00409e452112077415202bd2d0d6d17dce",
+    "source_page_url": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-physical-parameters-cpcb/resource/5b6b9c20-0af6-4af4-bb0c-16cb7d40b10e",
+    "source_data_url": "https://nwdp.nwic.gov.in/dataset/c547abaa-fbdc-4f46-b152-dc023be0c75c/resource/5b6b9c20-0af6-4af4-bb0c-16cb7d40b10e/download/swq_physical_parameter_manual_cpcb_ap_2021_2025.csv",
+    "source_license_metadata": "Other (Open); standard license text/terms not identified",
+    "source_collection_method": "Manual monthly acquisition as described by NWDP/CPCB; exact measurement protocol not provided in this file",
+    "source_acquired_on": "2026-12-13",
+    "rows": 1393,
+    "source_columns": 25,
+    "processed_columns": 52,
+    "unique_sites": 214,
+    "exact_duplicate_rows_flagged": 0,
+    "timestamp_parse_errors": 0,
+    "timestamp_min_naive": "2021-01-01T08:30:00",
+    "timestamp_max_naive": "2021-12-27T08:30:00",
+    "canonical_feature_non_missing": {
+      "feature_ph": 0,
+      "feature_tds_mg_l": 0,
+      "feature_turbidity_ntu": 66,
+      "feature_temperature_c": 0,
+      "feature_water_level_m": 0
+    },
+    "canonical_feature_parse_errors": {
+      "feature_ph": 0,
+      "feature_tds_mg_l": 0,
+      "feature_turbidity_ntu": 0,
+      "feature_temperature_c": 0,
+      "feature_water_level_m": 0
+    },
+    "domain_screening_bounds": {
+      "feature_ph": {
+        "minimum": 0.0,
+        "maximum": 14.0
+      },
+      "feature_tds_mg_l": {
+        "minimum": 0.0,
+        "maximum": null
+      },
+      "feature_turbidity_ntu": {
+        "minimum": 0.0,
+        "maximum": null
+      },
+      "feature_temperature_c": {
+        "minimum": null,
+        "maximum": null
+      },
+      "feature_water_level_m": {
+        "minimum": null,
+        "maximum": null
+      }
+    },
+    "domain_screening_flagged_counts": {
+      "feature_ph": 0,
+      "feature_tds_mg_l": 0,
+      "feature_turbidity_ntu": 0,
+      "feature_temperature_c": 0,
+      "feature_water_level_m": 0
+    },
+    "timezone_assumption": "none; source timezone not specified",
+    "rows_removed": 0,
+    "imputation_performed": false,
+    "processed_file": "cpcb_ap_physical_2021_2025.csv"
+  }
+]

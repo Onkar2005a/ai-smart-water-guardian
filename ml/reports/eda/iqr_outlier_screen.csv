@@ -1,0 +1,11 @@
+dataset_key,feature,display_name,n,q1,median,q3,iqr,low_fence,high_fence,iqr_flagged_n,interpretation
+cwc_ap_chemical_2021_2025,feature_ph,pH (unitless),1432,7.75,8.035,8.27,0.5199999999999996,6.970000000000001,9.049999999999999,20,IQR screening only; flagged values are retained and require source/sensor review
+cwc_ap_chemical_2021_2025,feature_tds_mg_l,TDS (mg/L),1414,214.0,407.85,560.0,346.0,-305.0,1079.0,26,IQR screening only; flagged values are retained and require source/sensor review
+cwc_ap_chemical_2021_2025,feature_turbidity_ntu,Turbidity (NTU),0,,,,,,,0,IQR screening only; flagged values are retained and require source/sensor review
+cwc_ap_chemical_2021_2025,feature_temperature_c,Temperature (°C),0,,,,,,,0,IQR screening only; flagged values are retained and require source/sensor review
+cwc_ap_chemical_2021_2025,feature_water_level_m,Water level (m),0,,,,,,,0,IQR screening only; flagged values are retained and require source/sensor review
+cpcb_ap_physical_2021_2025,feature_ph,pH (unitless),0,,,,,,,0,IQR screening only; flagged values are retained and require source/sensor review
+cpcb_ap_physical_2021_2025,feature_tds_mg_l,TDS (mg/L),0,,,,,,,0,IQR screening only; flagged values are retained and require source/sensor review
+cpcb_ap_physical_2021_2025,feature_turbidity_ntu,Turbidity (NTU),66,2.0,4.0,5.26,3.26,-2.8899999999999997,10.149999999999999,4,IQR screening only; flagged values are retained and require source/sensor review
+cpcb_ap_physical_2021_2025,feature_temperature_c,Temperature (°C),0,,,,,,,0,IQR screening only; flagged values are retained and require source/sensor review
+cpcb_ap_physical_2021_2025,feature_water_level_m,Water level (m),0,,,,,,,0,IQR screening only; flagged values are retained and require source/sensor review
