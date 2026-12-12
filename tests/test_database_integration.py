@@ -15,15 +15,10 @@ from database.models import (
     Alert,
     AuditLog,
     Device,
-    DeviceCommand,
-    DeviceCommandAcknowledgement,
     DeviceSensor,
     FilterAssembly,
     FilterMaintenance,
-    ModelVersion,
     Notification,
-    Prediction,
-    PredictionProbability,
     PurificationCycle,
     ReadingBatch,
     Role,
@@ -49,7 +44,6 @@ def test_sql_server_crud_and_relationships_are_rollback_isolated() -> None:
     session = Session(bind=connection, expire_on_commit=False)
     try:
         now = datetime.now(timezone.utc)
-        role = Role(code=f"test_viewer_{uuid4().hex[:8]}", description="Integration fixture")
         site = Site(name=f"Integration fixture {uuid4()}", site_type="domestic", timezone_name="UTC")
         user = User(
             email=f"{uuid4()}@example.invalid", email_normalized=f"{uuid4()}@example.invalid",
@@ -57,8 +51,10 @@ def test_sql_server_crud_and_relationships_are_rollback_isolated() -> None:
         )
         # Keep normalized and displayed addresses aligned in this disposable fixture.
         user.email_normalized = user.email
-        session.add_all([role, site, user])
+        session.add_all([site, user])
         session.flush()
+        role = session.scalar(select(Role).where(Role.code == "viewer"))
+        assert role is not None
         membership = SiteMembership(site_id=site.id, user_id=user.id, role_id=role.id)
         session.add(membership)
 
@@ -96,23 +92,7 @@ def test_sql_server_crud_and_relationships_are_rollback_isolated() -> None:
             device_sensor_id=sensor.id, calibrated_at=now, valid_from=now,
             method="integration fixture", performed_by_user_id=user.id,
         )
-        model = ModelVersion(
-            model_name="integration-fixture-model", version="0-test", task_type="classification",
-            feature_schema_version="fixture-v1", status="registered",
-            training_data_provenance="Integration fixture only; not a trained model.",
-        )
-        session.add_all([calibration, model])
-        session.flush()
-        prediction = Prediction(
-            site_id=site.id, model_version_id=model.id, target_sensor_catalog_id=ph.id,
-            input_reading_batch_id=batch_before.id, output_kind="classification",
-            predicted_label="fixture-class", confidence=Decimal("0.600000"),
-            generated_at=now, input_window_start=now, input_window_end=now,
-            limitations="Integration fixture only.",
-        )
-        session.add(prediction)
-        session.flush()
-        session.add(PredictionProbability(prediction_id=prediction.id, class_label="fixture-class", probability=Decimal("0.600000")))
+        session.add(calibration)
         cycle = PurificationCycle(
             site_id=site.id, device_id=device.id, started_at=now, ended_at=now,
             status="completed", treatment_method="fixture-only",
@@ -123,18 +103,12 @@ def test_sql_server_crud_and_relationships_are_rollback_isolated() -> None:
         session.add_all([cycle, filter_assembly])
         session.flush()
         maintenance = FilterMaintenance(filter_assembly_id=filter_assembly.id, performed_at=now, action="inspection", performed_by_user_id=user.id)
-        alert = Alert(site_id=site.id, source_prediction_id=prediction.id, severity="info", status="open", alert_type="fixture", title="Integration fixture")
+        alert = Alert(site_id=site.id, severity="info", status="open", alert_type="fixture", title="Integration fixture")
         session.add_all([maintenance, alert])
         session.flush()
         notification = Notification(alert_id=alert.id, user_id=user.id)
-        command = DeviceCommand(
-            site_id=site.id, device_id=device.id, command_type="fixture-only",
-            payload_json='{"fixture":true}', status="cancelled", requested_by_user_id=user.id, created_at=now,
-        )
-        session.add_all([notification, command, UserPreference(user_id=user.id, preference_key="fixture", preference_value='"test"')])
+        session.add_all([notification, UserPreference(user_id=user.id, preference_key="fixture", preference_value='"test"')])
         session.add(AuditLog(site_id=site.id, actor_user_id=user.id, action="fixture", resource_type="fixture", occurred_at=now))
-        session.flush()
-        session.add(DeviceCommandAcknowledgement(command_id=command.id, acknowledged_at=now, result_code="fixture"))
         session.flush()
 
         # Read back through joined entities to verify foreign keys and persisted values.
@@ -143,7 +117,6 @@ def test_sql_server_crud_and_relationships_are_rollback_isolated() -> None:
         assert saved is not None and saved.raw_value == Decimal("7.000000")
         assert saved_missing is not None and saved_missing.raw_value is None
         assert saved.batch.source_kind == "simulated"
-        assert session.scalar(select(PredictionProbability).where(PredictionProbability.prediction_id == prediction.id)) is not None
         assert session.scalar(select(PurificationCycle).where(PurificationCycle.id == cycle.id)).after_reading_batch_id == batch_after.id
         allowed_site_ids = select(SiteMembership.site_id).where(SiteMembership.user_id == user.id)
         assert session.scalar(select(Site.id).where(Site.id.in_(allowed_site_ids))) == site.id

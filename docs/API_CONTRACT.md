@@ -90,3 +90,4 @@ No API creates or dispatches physical commands. The command acknowledgement rout
 - `GET /health/live` and `/api/v1/health/live` indicate process liveness.
 - `GET /health/ready` and `/api/v1/health/ready` execute `SELECT 1` and verify Alembic revision `e4f8c4a2d1b7` through the configured runtime `DATABASE_URL`; unavailable or unmigrated SQL Server returns 503.
 - The backend runtime identity and migration identity are separate. Alembic refuses to run without `MIGRATION_DATABASE_URL`; see `SQLSERVER_SECURITY_SETUP.md`. TLS/certificate verification is required outside a specifically configured local-development instance.
+- Live verification on 2026-12-12 used the non-elevated FastAPI process and the `AIWG_RuntimeLogin` against the migrated SQL Server database. Registration, login, CSRF-protected refresh rotation, profile/site reads, logout revocation, Swagger, and readiness passed; the refresh session was revoked and the temporary verification account was removed.

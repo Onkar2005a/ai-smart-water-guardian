@@ -8,7 +8,7 @@ This document is the database contract for the current SQL Server implementation
 - Development database uses the default `MSSQLSERVER` instance: `AIWaterGuardian`, SQL Server product version `17.0.1000.7`, Enterprise Evaluation Edition (64-bit).
 - ODBC Driver 17 and ODBC Driver 18 for SQL Server are installed. The local environment uses Driver 18.
 - TCP/IP is disabled in the instance configuration. This workspace connected through local Windows integrated authentication only when the SQL command ran with elevated access. A normal sandbox attempt returned `Shared Memory Provider: Could not open a connection to SQL Server [5]`; the elevated SQLAlchemy connection succeeded. Application execution outside this sandbox must be checked under its actual process identity.
-- The database was confirmed absent before creation. The connected account reported `sysadmin`; only the dedicated `AIWaterGuardian` database was created. Runtime services must use a separate least-privilege SQL principal, not a sysadmin account. In Milestone 2, the ordinary backend identity `onkar\\onkar` failed an integrated Driver 18 connection with `[08001] ... Named Pipes Provider: Could not open a connection to SQL Server [5]`.
+- The database was confirmed absent before Milestone 1 creation. Milestone 2 confirmed it is hosted on the default `MSSQLSERVER` instance and completed a loopback-only SQL Server configuration. The normal non-elevated FastAPI process uses the separate least-privilege `AIWG_RuntimeLogin`; it does not use the existing Windows sysadmin mapping.
 
 ## Conventions
 
@@ -42,7 +42,7 @@ The schema stores a site ID on site-owned records and uses composite foreign key
 
 ## Migrations and commands
 
-The initial revision creates 26 application tables and seeds the parameter catalog; `d9b272091395` adds reproducible ML training metadata; `e4f8c4a2d1b7` adds `auth_sessions`, device credential hashes and three application roles. The current ORM metadata therefore contains 27 application tables. Alembic uses `database/migrations/env.py` and strictly requires `MIGRATION_DATABASE_URL`; API processes use only `DATABASE_URL`. This prevents a migration from silently using the runtime identity.
+The initial revision creates 26 application tables and seeds the parameter catalog; `d9b272091395` adds reproducible ML training metadata; `e4f8c4a2d1b7` adds `auth_sessions`, device credential hashes and three application roles. The ORM metadata contains 27 application tables. The live database is at `e4f8c4a2d1b7` with 28 user tables including `alembic_version`, 45 foreign keys, 23 check constraints and 66 indexes. Alembic uses `database/migrations/env.py` and strictly requires `MIGRATION_DATABASE_URL`; API processes use only `DATABASE_URL`. This prevents a migration from silently using the runtime identity. Full schema verification used the authorized local setup identity; runtime access is restricted and does not include the training provenance tables.
 
 From the repository root with the root `.venv` active and environment variables set:
 

@@ -7,7 +7,8 @@ from uuid import uuid4
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select, true
+from sqlalchemy.dialects import mssql
 from starlette.requests import Request
 
 from backend.app.api.dependencies import get_db, get_device, require_site_role
@@ -17,7 +18,7 @@ from backend.app.main import create_app
 from backend.app.schemas.readings import ReadingInput
 from backend.app.services.auth import AuthService
 from backend.app.services.predictions import PredictionRequest, PredictionService, RegisteredModel, validate_prediction_output
-from database.models import AuthSession, Device, DeviceSensor, ReadingBatch, SensorCatalog, User, UserRole
+from database.models import AuthSession, Device, DeviceSensor, ReadingBatch, SensorCatalog, Site, User, UserRole
 
 
 class FakeDB:
@@ -154,6 +155,13 @@ def test_site_scope_rejects_unassigned_site_with_non_enumerating_404():
     assert denied.value.status_code == 404
     statements = "\n".join(str(statement) for statement in db.statements)
     assert "site_memberships.site_id" in statements and "site_memberships.user_id" in statements
+
+
+def test_active_site_predicate_compiles_for_sql_server():
+    statement = select(Site).where(Site.is_active == true())
+    compiled = str(statement.compile(dialect=mssql.dialect()))
+    assert "sites.is_active = 1" in compiled
+    assert "sites.is_active IS 1" not in compiled
 
 
 def test_viewer_operator_and_admin_permissions_are_distinct():

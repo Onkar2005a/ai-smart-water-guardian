@@ -23,7 +23,7 @@ The system is intended to monitor domestic and industrial water-quality signals,
 4. ML inference receives an explicit feature schema/version and returns a versioned result with provenance and uncertainty/limitations. The backend currently reports `model_unavailable`; training stays in `ml/` and never happens implicitly in an API request.
 5. Frontend consumes the versioned REST and WebSocket contracts and distinguishes missing, stale, invalid, predicted, and observed values.
 
-The backend now implements the REST, SQLAlchemy persistence boundary, authentication/session lifecycle, site authorization, device credential verification, telemetry validation, and process-local WebSocket fan-out described below. SQL Server runtime/migration access setup and live migration verification remain blocked until least-privilege principals are configured. Hardware, trained ML artifacts, durable event delivery, and physical control are not implemented.
+The backend implements the REST, SQLAlchemy persistence boundary, authentication/session lifecycle, site authorization, device credential verification, telemetry validation, and process-local WebSocket fan-out described below. The default local SQL Server instance now listens only on loopback, with separate least-privilege runtime and migration principals. The API and Alembic migration were verified against `AIWaterGuardian`. Hardware, trained ML artifacts, durable event delivery, and physical control are not implemented.
 
 ## Cross-module invariants
 
@@ -41,7 +41,7 @@ Local development first: Vite dev server, FastAPI process, local/reachable SQL S
 
 ## Database implementation
 
-The shared schema is implemented in SQLAlchemy 2.x with Alembic migrations under `database/`. It contains normalized identity/site/device/sensor/readings, ML provenance and prediction probabilities, alert/notification, treatment/filter/calibration, device-command/acknowledgement, audit, preferences, device credential hashes, and revocable authentication sessions. SQL Server connectivity as the current non-elevated process failed; the application does not fall back to another database. `SQLSERVER_SECURITY_SETUP.md` documents the approval-gated least-privilege setup.
+The shared schema is implemented in SQLAlchemy 2.x with Alembic migrations under `database/`. It contains normalized identity/site/device/sensor/readings, ML provenance and prediction probabilities, alert/notification, treatment/filter/calibration, device-command/acknowledgement, audit, preferences, device credential hashes, and revocable authentication sessions. The normal non-elevated FastAPI process connects to SQL Server as `AIWG_RuntimeLogin`; Alembic uses `AIWG_MigrationLogin`. The API does not fall back to another database. `SQLSERVER_SECURITY_SETUP.md` records the local loopback-only configuration and scoped permissions.
 
 ## Implemented backend boundary
 

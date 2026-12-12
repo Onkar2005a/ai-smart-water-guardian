@@ -10,8 +10,7 @@ from sqlalchemy import engine_from_config, pool
 from database.models import Base
 
 config = context.config
-load_dotenv()
-load_dotenv(".env.migration", override=False)
+load_dotenv(os.environ.get("AIWG_MIGRATION_ENV_FILE", ".env.migration"), override=False)
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 

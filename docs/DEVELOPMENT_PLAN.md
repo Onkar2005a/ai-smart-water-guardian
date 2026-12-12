@@ -12,9 +12,9 @@ Design and implement the normalized SQL Server schema and SQLAlchemy 2.x models,
 
 **Exit evidence:** installed instance/service and ODBC inventory; dedicated database only; applied existing migrations and table/constraint/index verification; CRUD test; isolated upgrade/downgrade; no secret/venv/generated artifacts tracked; updated shared docs and Git commit. Milestone 1 was approved by the user.
 
-## Milestone 2 — Backend foundation (in progress)
+## Milestone 2 — Backend foundation (implemented; awaiting user acceptance)
 
-Implement FastAPI service configuration, authentication/authorization, site-scoped query boundary, validation/error conventions, REST/WebSocket endpoints, and connection through a least-privilege database principal. No physical control behavior. Verify access isolation, API contracts, and SQL Server integration before approval. Backend routes/tests/documentation are implemented, but live database migration/CRUD verification is blocked pending user approval of TCP/IP/Mixed Mode configuration on only the default instance and creation of separate SQL identities. See `SQLSERVER_SECURITY_SETUP.md`. Do not treat Milestone 2 as complete until these checks pass.
+FastAPI service configuration, authentication/authorization, site-scoped query boundary, validation/error conventions, REST/WebSocket endpoints, and least-privilege SQL Server connectivity are implemented. No physical control behavior is enabled. Full test and live SQL Server verification passed on 2026-12-12; review the recorded evidence in `PROJECT_STATUS.md`. Wait for user acceptance before beginning Milestone 3.
 
 ## Milestone 3 — ML data and evaluation pipeline
 
@@ -47,7 +47,7 @@ Four development chats may own frontend, backend, database, and AI/ML respective
 ## Open decisions / prerequisites
 
 1. Approved dashboard reference image is not present in the workspace/context; attach or locate it before UI build.
-2. `AIWaterGuardian` is migrated through Milestone 1 revisions. For Milestone 2, the current non-elevated process failed to connect (`Named Pipes Provider ... [5]`); default instance TCP/IP is disabled and SQL authentication is off. Obtain approval before enabling TCP/IP/Mixed Mode and creating distinct runtime/migration logins. SQL Browser remains stopped and is not required for a static local port.
+2. Local SQL Server development configuration is complete: only the default `MSSQLSERVER` instance accepts TCP connections, bound to `127.0.0.1:1433`; no firewall rule was added. Runtime and migration SQL principals are separate and scoped to `AIWaterGuardian`. SQL Browser remains stopped and is not required for the static local port. See `SQLSERVER_SECURITY_SETUP.md` for verified state and backup details.
 3. The SQL Server installation is Enterprise Evaluation Edition; confirm the edition/licensing appropriate to the eventual project deployment.
 4. Supported physical sensor models, specifications, calibration references/schedule, accuracy and operating ranges remain unknown; current unit codes are storage conventions only.
 5. Target classification label, governing jurisdiction/standard, intended users and acceptable use are unknown; do not infer safety from model output.

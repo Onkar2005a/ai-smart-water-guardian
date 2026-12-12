@@ -16,7 +16,7 @@ Read [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) and [`docs/PROJECT_S
 
 ## Current state
 
-Milestones 0 and 1 are approved. Milestone 2 implements the FastAPI backend and auth/site-scoped contracts. Live SQL Server verification is blocked because the normal backend identity cannot connect to the local SQL Server instance, which currently has TCP/IP disabled and Windows-only authentication. The existing database remains `AIWaterGuardian`; no fallback database or unrelated DB changes are used. See [`docs/SQLSERVER_SECURITY_SETUP.md`](docs/SQLSERVER_SECURITY_SETUP.md) for the exact approval-gated remediation.
+Milestones 0 and 1 are approved. Milestone 2 implements the FastAPI backend and auth/site-scoped contracts; the local SQL Server migration, CRUD integration, API health, and authentication flow have passed. The API connects to the existing `AIWaterGuardian` database through a least-privilege runtime login over a loopback-only listener. See [`docs/SQLSERVER_SECURITY_SETUP.md`](docs/SQLSERVER_SECURITY_SETUP.md) for the verified setup.
 
 No frontend pages, trained ML models, deployments, or physical actuator control have been implemented.
 
@@ -24,7 +24,7 @@ No frontend pages, trained ML models, deployments, or physical actuator control 
 
 - Python 3.12 with root `.venv`; compatible dependencies are in `database/requirements.txt` and `backend/requirements.txt`, with resolver lock files.
 - SQL Server, ODBC Driver 18, and separately scoped runtime/migration identities are required for live API/database use. Configuration and setup are documented in [`docs/DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md) and [`docs/SQLSERVER_SECURITY_SETUP.md`](docs/SQLSERVER_SECURITY_SETUP.md).
-- Copy root `.env.example` to the ignored `.env` and replace the runtime SQL password and JWT key placeholders. Copy `database/migration.env.example` to the ignored `.env.migration` for the separate migration/bootstrap identity; the API does not load it. Never commit secrets.
+- Keep populated environment files outside the OneDrive-synced workspace: copy `.env.example` to `%LOCALAPPDATA%\AIWaterGuardian\.env` and `database/migration.env.example` to `%LOCALAPPDATA%\AIWaterGuardian\.env.migration`. Set `AIWG_ENV_FILE` and `AIWG_MIGRATION_ENV_FILE` to those paths in the shell that runs the backend or Alembic. The API does not load the migration identity. Never commit or sync populated secrets.
 
 After the SQL Server access prerequisite is authorized and configured:
 

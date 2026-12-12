@@ -3,7 +3,7 @@ from __future__ import annotations
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, true
 from sqlalchemy.orm import Session
 
 from backend.app.api.dependencies import Principal, get_current_principal, get_db, global_roles, require_admin, require_site_role
@@ -27,7 +27,7 @@ def list_sites(principal: Principal = Depends(get_current_principal), db: Sessio
     if "admin" in global_roles(db, principal.user.id):
         return list(db.scalars(select(Site).order_by(Site.name)))
     return list(db.scalars(select(Site).join(SiteMembership, SiteMembership.site_id == Site.id)
-                           .where(SiteMembership.user_id == principal.user.id, Site.is_active.is_(True)).order_by(Site.name)))
+                           .where(SiteMembership.user_id == principal.user.id, Site.is_active == true()).order_by(Site.name)))
 
 
 @router.post("", response_model=SiteOut, status_code=status.HTTP_201_CREATED)

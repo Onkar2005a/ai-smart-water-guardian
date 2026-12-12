@@ -15,8 +15,7 @@ from database.models import AuditLog, Role, User, UserRole
 
 
 def bootstrap_admin() -> None:
-    load_dotenv()
-    load_dotenv(".env.migration", override=False)
+    load_dotenv(os.environ.get("AIWG_MIGRATION_ENV_FILE", ".env.migration"), override=False)
     migration_url = os.environ.get("MIGRATION_DATABASE_URL")
     if not migration_url:
         raise SystemExit("MIGRATION_DATABASE_URL is required for one-time administrator bootstrap.")

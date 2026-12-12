@@ -1,4 +1,5 @@
 from functools import lru_cache
+import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -7,7 +8,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    # Keep real credentials outside the project tree (the workspace may be OneDrive-synced).
+    model_config = SettingsConfigDict(env_file=os.environ.get("AIWG_ENV_FILE", ".env"), env_file_encoding="utf-8", extra="ignore")
 
     app_env: str = "development"
     app_name: str = "AI Smart Water Guardian API"

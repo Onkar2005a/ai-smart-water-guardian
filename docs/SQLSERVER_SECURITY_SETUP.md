@@ -1,120 +1,53 @@
-# Local SQL Server access setup — approval required
+# Local SQL Server access — verified configuration
 
-## Observed blocker
+## Resolution completed on 2026-12-12
 
-The target is the default local instance `MSSQLSERVER` and dedicated database `AIWaterGuardian`. It is currently in Windows-integrated-only mode (`SERVERPROPERTY('IsIntegratedSecurityOnly') = 1`) and TCP/IP is disabled. The normal backend process identity was observed as `onkar\\onkar`; Driver 18 connection using Windows integrated authentication failed with:
+The dedicated development database AIWaterGuardian was confirmed hosted on the default MSSQLSERVER instance and ONLINE. Before configuration, non-elevated Windows-integrated Driver 18 access failed with [08001] Named Pipes Provider: Could not open a connection to SQL Server [5] and a login timeout. The existing Windows SQL sysadmin mapping cannot serve as the API identity, so the approved localhost-only TCP and SQL-authentication configuration was applied.
 
-```text
-[08001] [Microsoft][ODBC Driver 18 for SQL Server]Named Pipes Provider: Could not open a connection to SQL Server [5].
-Login timeout expired.
-```
+- Port 1433 was free before the service restart. The dependency check found no QueueMate service, process, installed application entry, or SQL session. Only MSSQLSERVER was restarted; SQLEXPRESS and MSSQLSERVER01 were not changed.
+- Instance inventory found MSSQLSERVER, SQLEXPRESS, and MSSQLSERVER01; all three services were running at inspection, and SQL Browser was stopped.
+- MSSQLSERVER is in Mixed Mode. TCP/IP has ListenOnAllIPs=0; only 127.0.0.1:1433 listens. The previous IPAll value and non-loopback IP entries were preserved. Named Pipes and SQL Browser were not enabled; no firewall rule was added.
+- Existing databases and logins were preserved. The application does not use a sysadmin or db_owner principal.
+- The runtime and migration environment files live at %LOCALAPPDATA%\AIWaterGuardian\.env and %LOCALAPPDATA%\AIWaterGuardian\.env.migration. ACLs are restricted to the current user, SYSTEM, and local Administrators. Their contents are not stored in this repository.
 
-The current Windows account reports `sysadmin=1` only in the prior elevated setup context. It must not be used by the API. No SQL Server configuration or login changes have been applied in Milestone 2.
-
-## Required approval and operator steps
-
-These are local system-wide changes and require explicit approval before execution:
-
-1. Confirm port `1433` is unused. If another process is listening, select an unused local port and use that same port in the connection URLs below.
-2. Open **SQL Server Configuration Manager** → **SQL Server Network Configuration** → **Protocols for MSSQLSERVER**. Enable **TCP/IP**. In TCP/IP properties, under **IPAll**, clear **TCP Dynamic Ports** and set **TCP Port** to the approved unused port (normally `1433`). Do not change `SQLEXPRESS` or `MSSQLSERVER01`.
-3. In SSMS, connect to the default instance using the authorized setup administrator. Open server **Properties → Security** and select **SQL Server and Windows Authentication mode** (Mixed Mode). Apply the change.
-4. Restart only the `SQL Server (MSSQLSERVER)` service. Do not restart or reconfigure the other instances.
-5. Run the following SQL once as a SQL Server administrator. Replace the two password placeholders with separately generated, different base64url secrets. Do not save the completed script in Git or put these values in chat.
-6. Apply the new Alembic head using `MIGRATION_DATABASE_URL`, then run the follow-up runtime grant for `auth_sessions` below.
-7. Store the runtime URL only in the ignored repository-root `.env`. Store the migration URL separately in ignored `.env.migration` (copied from `database/migration.env.example`) or inject it only into Alembic/bootstrap from a secret manager. The API does not load `.env.migration`. Use a base64url password alphabet so the SQL literal needs no escaping; URL-encode it when building the connection URL.
-
-## SQL principal and database-role script
-
-Run only after the user approves the instance changes. The script stops if either login already exists; it does not overwrite an existing login or modify any other database.
-
-```sql
-USE [master];
-GO
-IF SERVERPROPERTY('IsIntegratedSecurityOnly') <> 0
-    THROW 51000, 'Mixed Mode is not enabled; stop without creating logins.', 1;
-IF DB_ID(N'AIWaterGuardian') IS NULL
-    THROW 51001, 'AIWaterGuardian does not exist; stop without creating users.', 1;
-IF SUSER_ID(N'AIWG_RuntimeLogin') IS NOT NULL OR SUSER_ID(N'AIWG_MigrationLogin') IS NOT NULL
-    THROW 51002, 'An AIWG login already exists; review it manually before proceeding.', 1;
-IF EXISTS (SELECT 1 FROM AIWaterGuardian.sys.database_principals WHERE name IN
-           (N'AIWG_RuntimeUser', N'AIWG_MigrationUser', N'AIWG_RuntimeRole'))
-    THROW 51003, 'An AIWG database principal already exists; review it manually before proceeding.', 1;
-
-CREATE LOGIN [AIWG_RuntimeLogin]
-    WITH PASSWORD = N'REPLACE_WITH_RANDOM_RUNTIME_PASSWORD', CHECK_POLICY = ON, CHECK_EXPIRATION = ON;
-CREATE LOGIN [AIWG_MigrationLogin]
-    WITH PASSWORD = N'REPLACE_WITH_DIFFERENT_RANDOM_MIGRATION_PASSWORD', CHECK_POLICY = ON, CHECK_EXPIRATION = ON;
-GO
-
-USE [AIWaterGuardian];
-GO
-CREATE USER [AIWG_RuntimeUser] FOR LOGIN [AIWG_RuntimeLogin];
-CREATE USER [AIWG_MigrationUser] FOR LOGIN [AIWG_MigrationLogin];
-CREATE ROLE [AIWG_RuntimeRole];
-ALTER ROLE [AIWG_RuntimeRole] ADD MEMBER [AIWG_RuntimeUser];
-ALTER ROLE [db_ddladmin] ADD MEMBER [AIWG_MigrationUser];
-
--- Runtime can read project schema objects; all tenant-owned API queries still apply a site predicate.
-GRANT SELECT ON SCHEMA::dbo TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.users TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.audit_logs TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.sites TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.site_memberships TO [AIWG_RuntimeRole];
-GRANT DELETE ON OBJECT::dbo.site_memberships TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.devices TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.device_sensors TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.reading_batches TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.water_readings TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.sensor_calibrations TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.alerts TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.notifications TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.purification_cycles TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.filter_assemblies TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.filter_maintenance TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.device_command_acknowledgements TO [AIWG_RuntimeRole];
-GRANT INSERT ON OBJECT::dbo.user_preferences TO [AIWG_RuntimeRole];
-GRANT UPDATE ON OBJECT::dbo.users TO [AIWG_RuntimeRole];
-GRANT UPDATE ON OBJECT::dbo.sites TO [AIWG_RuntimeRole];
-GRANT UPDATE ON OBJECT::dbo.devices TO [AIWG_RuntimeRole];
-GRANT UPDATE ON OBJECT::dbo.alerts TO [AIWG_RuntimeRole];
-GRANT UPDATE ON OBJECT::dbo.filter_assemblies TO [AIWG_RuntimeRole];
-GRANT UPDATE ON OBJECT::dbo.device_commands TO [AIWG_RuntimeRole];
-GRANT UPDATE ON OBJECT::dbo.notifications TO [AIWG_RuntimeRole];
-GRANT UPDATE ON OBJECT::dbo.user_preferences TO [AIWG_RuntimeRole];
-
--- Alembic requires migration DDL plus DML to maintain its version and seed tables.
-GRANT SELECT, INSERT, UPDATE, DELETE ON SCHEMA::dbo TO [AIWG_MigrationUser];
-GO
-```
-
-The setup SQL above is applied before the new `auth_sessions` table exists. After Alembic has upgraded the schema, grant the runtime role access to that table:
-
-```sql
-USE [AIWaterGuardian];
-GRANT INSERT, UPDATE ON OBJECT::dbo.auth_sessions TO [AIWG_RuntimeRole];
-```
-
-The migration user belongs to SQL Server's database-scoped `db_ddladmin` role only; it is not `db_owner` or `sysadmin`. The runtime user has no DDL permission and no delete permission on readings or audit history. Review and adjust object grants in the same PR if a future backend operation changes.
-
-## Connection URLs
-
-After configuring an unused port and creating the principals, set these locally (URL-encode each password):
+A copy-only backup with checksums was created immediately before the Alembic migration and passed RESTORE VERIFYONLY WITH CHECKSUM:
 
 ```text
-DATABASE_URL=mssql+pyodbc://AIWG_RuntimeLogin:<encoded-runtime-password>@localhost:1433/AIWaterGuardian?driver=ODBC+Driver+18+for+SQL+Server&Encrypt=yes&TrustServerCertificate=yes
-MIGRATION_DATABASE_URL=mssql+pyodbc://AIWG_MigrationLogin:<encoded-migration-password>@localhost:1433/AIWaterGuardian?driver=ODBC+Driver+18+for+SQL+Server&Encrypt=yes&TrustServerCertificate=yes
+C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\AIWaterGuardian_pre_Milestone2_migration_20261212T044651Z_aca175dc.bak
 ```
 
-`TrustServerCertificate=yes` is only for local development with an untrusted local certificate. Use a verifiable SQL Server certificate and `TrustServerCertificate=no` outside that setup. Do not add a fallback to SQLite or PostgreSQL.
+The main database is at Alembic revision e4f8c4a2d1b7. Complete catalog verification reported 28 user tables (27 application tables plus alembic_version), 45 foreign keys, 23 check constraints, 66 indexes, and roles admin, operator, and viewer.
 
-## Verify before use
+## Database identities and permissions
 
-Run the backend and migration verification from a normal, non-elevated terminal under the intended process identity:
+- AIWG_RuntimeLogin maps to AIWG_RuntimeUser and AIWG_RuntimeRole. It has no DDL permission and is not sysadmin, db_owner, or db_ddladmin. It can read API data tables; insert and update only where needed; insert audit events but cannot read the audit log; and cannot delete water readings or auth sessions. It has SELECT/INSERT/UPDATE on dbo.auth_sessions. It has no access to training tables. Site authorization is enforced by backend SQL predicates.
+- AIWG_MigrationLogin maps to AIWG_MigrationUser and AIWG_MigrationRole. It has CREATE TABLE and ALTER on schema dbo, plus DML on Alembic's version row and role/bootstrap tables. It has SELECT on dbo.devices for migration check-constraint validation and REFERENCES on dbo.users for the auth-session foreign key. It is not sysadmin or db_owner.
+- Runtime and migration passwords are independently generated and stored only in the protected local environment files. The API loads DATABASE_URL from AIWG_ENV_FILE; Alembic and the one-time admin bootstrap require MIGRATION_DATABASE_URL from AIWG_MIGRATION_ENV_FILE.
+
+The user and role grants on AIWaterGuardian were created without changing any unrelated database or existing login. The reference URL formats are:
+
+```text
+DATABASE_URL=mssql+pyodbc://AIWG_RuntimeLogin:<encoded-runtime-password>@127.0.0.1:1433/AIWaterGuardian?driver=ODBC+Driver+18+for+SQL+Server&Encrypt=yes&TrustServerCertificate=yes
+MIGRATION_DATABASE_URL=mssql+pyodbc://AIWG_MigrationLogin:<encoded-migration-password>@127.0.0.1:1433/AIWaterGuardian?driver=ODBC+Driver+18+for+SQL+Server&Encrypt=yes&TrustServerCertificate=yes
+```
+
+TrustServerCertificate=yes is for this local development instance only. Use a verifiable SQL Server certificate and TrustServerCertificate=no outside local development. Never add a SQLite or PostgreSQL fallback.
+
+## Verification record
+
+From a normal, non-elevated backend process, SQL Server connected as AIWG_RuntimeLogin. SQL privilege checks returned sysadmin=0, db_owner=0, db_ddladmin=0, and CREATE TABLE=0. Permission checks confirmed SELECT on water_readings and INSERT on audit_logs, with no DELETE on water_readings and no SELECT on audit_logs. Auth-session SELECT/INSERT/UPDATE are granted; DELETE is not granted.
+
+The project-owned migration-test database AIWaterGuardian_MigrationTest_3A36B45FCD0B was confirmed ONLINE and empty before use. A test-only role scoped to that database was created. Alembic upgrade to head and downgrade to base both passed; it now contains only an empty alembic_version table. It was not dropped.
 
 ```powershell
+$env:AIWG_ENV_FILE = Join-Path $env:LOCALAPPDATA 'AIWaterGuardian\.env'
+$env:AIWG_MIGRATION_ENV_FILE = Join-Path $env:LOCALAPPDATA 'AIWaterGuardian\.env.migration'
 python -m database.verify_connection
 python -m alembic -c database/alembic.ini current
+python -m pytest tests -q
 uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-To verify permissions, connect as `AIWG_RuntimeLogin`, confirm `SELECT 1` succeeds, then confirm an attempted DDL statement and deletion from `water_readings` are denied. Apply migrations only via `MIGRATION_DATABASE_URL`. Create an isolated `AIWaterGuardian_MigrationTest_<random>` database only after separately confirming that test database is safe and project-owned.
+The live suite was run with AIWG_RUN_DB_INTEGRATION=1 and completed with 25 passed, including the SQL Server CRUD integration. FastAPI returned 200 for /health/live, /health/ready (revision e4f8c4a2d1b7), /api/v1/docs, and /api/v1/openapi.json. Registration, login, refresh rotation, authenticated profile/site requests, logout revocation, and Argon2id persistence were verified against the actual database. A temporary verification account was removed afterward.
+
+No Milestone 3 work has begun.

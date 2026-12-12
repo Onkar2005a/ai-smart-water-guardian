@@ -1,19 +1,27 @@
 # FastAPI backend
 
-The service is mounted at `/api/v1`; interactive Swagger UI is served at `/api/v1/docs`, OpenAPI JSON at `/api/v1/openapi.json`, and ReDoc at `/api/v1/redoc`. Run commands from the repository root so the common `.env` and Python module paths resolve consistently.
+The service is mounted at `/api/v1`; interactive Swagger UI is served at `/api/v1/docs`, OpenAPI JSON at `/api/v1/openapi.json`, and ReDoc at `/api/v1/redoc`. Run commands from the repository root so Python module paths resolve consistently. Store populated credentials in `%LOCALAPPDATA%\AIWaterGuardian`, outside this OneDrive-synced workspace.
 
 ## Setup
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r backend\requirements.txt
-Copy-Item .env.example .env
-Copy-Item database\migration.env.example .env.migration
+$localConfig = Join-Path $env:LOCALAPPDATA 'AIWaterGuardian'
+New-Item -ItemType Directory -Force $localConfig | Out-Null
+Copy-Item .env.example (Join-Path $localConfig '.env')
+Copy-Item database\migration.env.example (Join-Path $localConfig '.env.migration')
+$env:AIWG_ENV_FILE = Join-Path $localConfig '.env'
+$env:AIWG_MIGRATION_ENV_FILE = Join-Path $localConfig '.env.migration'
+$aclUser = "$($env:USERDOMAIN)\$($env:USERNAME):(OI)(CI)F"
+icacls $localConfig /inheritance:r /grant:r $aclUser 'NT AUTHORITY\SYSTEM:(OI)(CI)F' 'BUILTIN\Administrators:(OI)(CI)F'
+icacls (Join-Path $localConfig '.env') /inheritance:r /grant:r $aclUser 'NT AUTHORITY\SYSTEM:F' 'BUILTIN\Administrators:F'
+icacls (Join-Path $localConfig '.env.migration') /inheritance:r /grant:r $aclUser 'NT AUTHORITY\SYSTEM:F' 'BUILTIN\Administrators:F'
 ```
 
-Replace the runtime SQL URL and JWT key in the ignored local `.env`. Copy `database/migration.env.example` to the ignored root `.env.migration` and set its distinct migration URL. Alembic and one-time administrator bootstrap load that file; the API settings do not. The API refuses wildcard CORS origins and pins JWT validation to HS256 with configured issuer/audience.
+Replace the runtime SQL URL and JWT key in the local `.env`; set the separate migration URL in `.env.migration`. Restrict these local files to the current Windows user with `icacls`; do not place populated files in the project or frontend environment. Alembic and one-time administrator bootstrap load only the configured migration file; the API settings load only `AIWG_ENV_FILE`. The API refuses wildcard CORS origins and pins JWT validation to HS256 with configured issuer/audience.
 
-Once the SQL Server steps in `docs/SQLSERVER_SECURITY_SETUP.md` are authorized and complete:
+The local SQL Server setup is complete. From the repository root, with the protected environment paths set:
 
 ```powershell
 python -m alembic -c database/alembic.ini upgrade head
@@ -41,6 +49,6 @@ python -m pytest tests\test_backend_security.py tests\test_database_models.py -q
 python -m pytest tests -q
 ```
 
-The live SQL Server CRUD test requires `AIWG_RUN_DB_INTEGRATION=1` and `DATABASE_URL`. It must be run using the non-sysadmin runtime principal after SQL Server connectivity is configured. Migration upgrade/downgrade verification uses only `MIGRATION_DATABASE_URL` and a separately isolated, project-owned test database.
+The live SQL Server CRUD test requires `AIWG_RUN_DB_INTEGRATION=1` and `DATABASE_URL`; it passed using the non-sysadmin runtime principal. Migration upgrade/downgrade verification used only `MIGRATION_DATABASE_URL` and the existing isolated, project-owned test database. On 2026-12-12, the full suite completed with 25 passed, including live SQL Server integration, and the started API returned 200 for Swagger, OpenAPI, liveness, and database readiness.
 
 Compatible dependency ranges are in `requirements.txt`; `requirements.lock.txt` records the resolved Python 3.12 set.
