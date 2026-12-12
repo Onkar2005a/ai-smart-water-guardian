@@ -26,6 +26,7 @@ from database.models import (
     SensorCatalog,
     Site,
     SiteMembership,
+    SiteProvisioningRequest,
     User,
     UserPreference,
     WaterReading,
@@ -52,6 +53,14 @@ def test_sql_server_crud_and_relationships_are_rollback_isolated() -> None:
         # Keep normalized and displayed addresses aligned in this disposable fixture.
         user.email_normalized = user.email
         session.add_all([site, user])
+        session.flush()
+        provisioning_request = SiteProvisioningRequest(
+            requester_user_id=user.id,
+            site_name=f"Industrial request fixture {uuid4()}",
+            timezone_name="UTC",
+            connection_mode="simulation",
+        )
+        session.add(provisioning_request)
         session.flush()
         role = session.scalar(select(Role).where(Role.code == "viewer"))
         assert role is not None
@@ -117,6 +126,8 @@ def test_sql_server_crud_and_relationships_are_rollback_isolated() -> None:
         assert saved is not None and saved.raw_value == Decimal("7.000000")
         assert saved_missing is not None and saved_missing.raw_value is None
         assert saved.batch.source_kind == "simulated"
+        saved_request = session.scalar(select(SiteProvisioningRequest).where(SiteProvisioningRequest.id == provisioning_request.id))
+        assert saved_request is not None and saved_request.status == "pending" and saved_request.site_type == "industrial"
         assert session.scalar(select(PurificationCycle).where(PurificationCycle.id == cycle.id)).after_reading_batch_id == batch_after.id
         allowed_site_ids = select(SiteMembership.site_id).where(SiteMembership.user_id == user.id)
         assert session.scalar(select(Site.id).where(Site.id.in_(allowed_site_ids))) == site.id

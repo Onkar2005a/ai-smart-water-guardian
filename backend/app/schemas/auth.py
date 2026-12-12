@@ -59,7 +59,7 @@ class PasswordChange(BaseModel):
 
 class SiteRole(BaseModel):
     site_id: UUID
-    role_code: Literal["operator", "viewer"]
+    role_code: Literal["owner", "operator", "viewer"]
 
 
 class CurrentUser(UserProfile):

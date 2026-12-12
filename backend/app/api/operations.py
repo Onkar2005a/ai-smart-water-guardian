@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from backend.app.api.dependencies import Principal, get_current_principal, get_db, get_device, require_site_role
 from backend.app.schemas.devices import DeviceCommandAcknowledgementInput, DeviceCommandOut
 from backend.app.schemas.operations import (AlertCreate, AlertOut, CalibrationCreate, CalibrationOut, CycleCreate,
-                                            CycleOut, FilterMaintenanceCreate, FilterMaintenanceOut,
+                                            CycleOut, FilterAssemblyOut, FilterMaintenanceCreate, FilterMaintenanceOut,
                                             PreferenceOut, PreferenceUpdate)
 from database.models import (Alert, AuditLog, Device, DeviceCommand, DeviceCommandAcknowledgement,
                              DeviceSensor, FilterAssembly, FilterMaintenance, Notification, PurificationCycle,
@@ -135,6 +135,36 @@ def list_filter_maintenance(site_id: UUID, limit: int = 100, principal: Principa
     return list(db.scalars(select(FilterMaintenance).join(FilterAssembly, FilterAssembly.id == FilterMaintenance.filter_assembly_id)
                            .join(Device, Device.id == FilterAssembly.device_id).where(Device.site_id == site_id)
                            .order_by(FilterMaintenance.performed_at.desc()).limit(limit)))
+
+
+@router.get("/sites/{site_id}/filters", response_model=list[FilterAssemblyOut])
+def list_active_filters(site_id: UUID, principal: Principal = Depends(get_current_principal), db: Session = Depends(get_db)):
+    require_site_role(db, principal, site_id, {"operator", "viewer"})
+    last_at = select(FilterMaintenance.performed_at).where(
+        FilterMaintenance.filter_assembly_id == FilterAssembly.id
+    ).order_by(FilterMaintenance.performed_at.desc()).limit(1).scalar_subquery()
+    last_action = select(FilterMaintenance.action).where(
+        FilterMaintenance.filter_assembly_id == FilterAssembly.id
+    ).order_by(FilterMaintenance.performed_at.desc()).limit(1).scalar_subquery()
+    rows = db.execute(
+        select(FilterAssembly, Device.display_name, last_at, last_action)
+        .join(Device, Device.id == FilterAssembly.device_id)
+        .where(Device.site_id == site_id, FilterAssembly.retired_at.is_(None))
+        .order_by(FilterAssembly.installed_at.desc())
+    ).all()
+    return [
+        FilterAssemblyOut(
+            id=assembly.id,
+            device_id=assembly.device_id,
+            device_name=device_name,
+            filter_type=assembly.filter_type,
+            serial_number=assembly.serial_number,
+            installed_at=assembly.installed_at,
+            last_maintenance_at=maintained_at,
+            last_maintenance_action=action,
+        )
+        for assembly, device_name, maintained_at, action in rows
+    ]
 
 
 @router.post("/sites/{site_id}/filter-maintenance", response_model=FilterMaintenanceOut, status_code=status.HTTP_201_CREATED)

@@ -64,7 +64,7 @@ def site_role(db: Session, principal: Principal, site_id: UUID) -> str | None:
         select(Role.code)
         .join(SiteMembership, SiteMembership.role_id == Role.id)
         .where(SiteMembership.user_id == principal.user.id, SiteMembership.site_id == site_id,
-               Role.code.in_(("operator", "viewer")))
+               Role.code.in_(("owner", "operator", "viewer")))
     )
 
 
@@ -73,7 +73,9 @@ def require_site_role(db: Session, principal: Principal, site_id: UUID, allowed:
     if role is None:
         # A 404 avoids disclosing whether another tenant's site exists.
         raise HTTPException(status.HTTP_404_NOT_FOUND, "site_not_found")
-    if role != "admin" and role not in allowed:
+    # Site owners inherit site-scoped operator access. They never enter user_roles
+    # and therefore never receive global administrator privileges.
+    if role not in {"admin", "owner"} and role not in allowed:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "insufficient_site_role")
     return role
 

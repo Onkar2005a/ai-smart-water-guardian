@@ -75,7 +75,7 @@ def create_app(settings: Settings | None = None, engine=None) -> FastAPI:
             with request.app.state.engine.connect() as connection:
                 connection.execute(text("SELECT 1"))
                 revision = connection.execute(text("SELECT version_num FROM dbo.alembic_version")).scalar_one_or_none()
-            if revision != "e4f8c4a2d1b7":
+            if revision != "c6043e1b497f":
                 return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                                     content=error_payload(request, "DATABASE_SCHEMA_NOT_READY", "Database migrations are not at the backend's expected revision"))
             return {"status": "ready", "database": "connected", "schema_revision": revision}

@@ -85,6 +85,17 @@ class FilterMaintenanceOut(ORMModel):
     notes: str | None
 
 
+class FilterAssemblyOut(BaseModel):
+    id: UUID
+    device_id: UUID
+    device_name: str
+    filter_type: str
+    serial_number: str | None
+    installed_at: datetime
+    last_maintenance_at: datetime | None
+    last_maintenance_action: str | None
+
+
 class CalibrationCreate(BaseModel):
     calibrated_at: AwareDatetime
     valid_from: AwareDatetime

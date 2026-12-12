@@ -25,11 +25,15 @@ Access tokens are short-lived (default 15 minutes); refresh sessions default to 
 
 Authentication routes are limited to five requests per minute per client IP; device telemetry/heartbeat/acknowledgement routes are limited to 120 requests per minute per client IP. The sliding-window limiter runs before route dependencies and is in-process; production multi-worker deployments need a shared rate-limit store before scale-out. Configure explicit browser origins in `CORS_ORIGINS`; wildcard origins are rejected when credentials are enabled. Payloads are bounded by `MAX_PAYLOAD_BYTES`.
 
-### Frontend onboarding preferences and provisioning boundary
+### First-run onboarding and site provisioning
 
-The frontend may persist an `onboarding` user preference through `PUT /api/v1/me/preferences/onboarding`. It records only the signed-in user's chosen experience (`domestic` or `industrial`), their declared connection mode (`hardware` or `simulation`), an optional site setup draft, and completion state. This preference is not a site, membership, role grant, device registration, or telemetry source. Returning users can use the saved completion state to skip the welcome flow. Usage type must never grant `admin`, `operator`, or `viewer` permissions.
+The frontend may persist an `onboarding` user preference through `PUT /api/v1/me/preferences/onboarding`. It records only the user's chosen experience, connection mode, site draft, and completion state. A preference is not an authorization grant, device, or telemetry source. Returning users use the saved completion state to skip first-run onboarding.
 
-Current backend gap: `POST /api/v1/sites` and membership management are administrator-only; there is no self-service site request/provisioning endpoint. Device registration also requires authorized site access. A newly registered user has no site access and cannot complete real device provisioning without an administrator assigning site membership. The frontend must preserve the draft, explain that an administrator must provision the site, and provide a dashboard empty state. Simulation mode may be offered as a clearly labelled onboarding choice, but it must not invent readings; actual simulated observations still require an operator-authorized site API call and explicit source provenance. Do not change backend authorization to make onboarding appear complete.
+Domestic users may create one site using `POST /api/v1/sites/domestic` with `{name, timezone_name, connection_mode}`. The authenticated user receives the `owner` site role for that new site only. The endpoint does not grant any global role. Owners may grant or remove `operator` and `viewer` memberships for existing users, but only on sites they own; they cannot grant `owner` or global administrator privileges.
+
+Industrial users submit `{site_name, timezone_name, connection_mode}` to `POST /api/v1/sites/provisioning-requests`. The request creates no site access until a global administrator reviews it. The requesting user can read their own requests from `GET /api/v1/sites/me/provisioning-requests`. Administrators review pending requests with `GET /api/v1/sites/admin/provisioning-requests` and approve or reject them through the corresponding `/.../{request_id}/approve` and `/.../{request_id}/reject` routes. Approval creates the industrial site and grants the requester `owner` within that site only.
+
+Device registration and telemetry still require authorized site membership. Choosing hardware during onboarding does not create a device or enable actuators. Choosing simulation creates no observations; submitted simulated records must use the operator-authorized site ingestion endpoint and explicit `source_kind='simulated'` provenance. Usage type never grants authorization.
 
 ## Sites, devices, telemetry, analytics, operations
 
@@ -39,8 +43,13 @@ Current backend gap: `POST /api/v1/sites` and membership management are administ
 | --- | --- |
 | `GET /sites` (`GET /facilities`) | List only sites the user can access (global administrators see all) |
 | `POST /sites` | Global administrator creates a domestic/industrial site |
+| `POST /sites/domestic` | Signed-in user creates a domestic site and receives owner membership on that site only |
+| `POST /sites/provisioning-requests` | User requests industrial-site provisioning pending administrator review |
+| `GET /sites/me/provisioning-requests` | List only the current user's industrial requests |
+| `GET /sites/admin/provisioning-requests` | Global administrator lists pending industrial requests |
+| `POST /sites/admin/provisioning-requests/{request_id}/approve`, `/reject` | Administrator reviews a request; approval creates a site and site-scoped owner membership |
 | `GET/PATCH /sites/{site_id}` | Read or update site metadata with viewer/operator permission |
-| `GET/POST /sites/{site_id}/memberships`, `DELETE .../{user_id}` | Global admin manages operator/viewer site membership |
+| `GET/POST /sites/{site_id}/memberships`, `DELETE .../{user_id}` | Global admin or site owner manages only operator/viewer membership within the authorized site |
 | `GET/POST /sites/{site_id}/devices` (`GET /facilities/{site_id}/devices`) | Site-scoped device inventory and provisioning |
 | `PATCH /sites/{site_id}/devices/{device_id}` | Rename or disable/enable a device |
 | `GET/POST /devices/{device_id}/sensors?site_id=...` | Read/configure supported sensor slots |
@@ -54,13 +63,14 @@ Current backend gap: `POST /api/v1/sites` and membership management are administ
 | `GET /sites/{site_id}/predictions`, `GET .../predictions/status` | Site-scoped persisted predictions and explicit model status |
 | `GET/POST /sites/{site_id}/alerts`, `POST .../{alert_id}/acknowledge`, `POST .../resolve` | Site-scoped alert record, acknowledgement and resolution |
 | `GET/POST /sites/{site_id}/purification-cycles` | Record treatment history and before/after batch references; never actuates equipment |
+| `GET /sites/{site_id}/filters` | List active filter assemblies and their latest recorded service event |
 | `GET/POST /sites/{site_id}/filter-maintenance` | Record inspection, cleaning, replacement or other maintenance |
 | `GET/POST /devices/{device_id}/sensors/{sensor_id}/calibrations` | Site-scoped calibration history |
 | `GET /sites/{site_id}/notifications`, `POST /notifications/{id}/read` | Read only notifications belonging to the signed-in user and authorized site |
 | `GET /sites/{site_id}/devices/{device_id}/commands` | Read-only command history |
 | `POST /devices/commands/{command_id}/acknowledgement` | Device acknowledgement for an already-sent command; command creation/actuator dispatch are disabled |
 
-`admin` is a global role. Operators/viewers require an explicit `site_memberships` row. Operator routes may mutate only their site; viewers are read-only. Admin bypass is explicit. An inaccessible site returns 404 to avoid tenant enumeration. Device ingestion resolves device and site from its credentials; a client cannot assign a site ID. No self-service role assignment or user management endpoint exists.
+`admin` is a global role. `owner`, `operator`, and `viewer` are site-scoped roles in `site_memberships`; the `owner` role is limited to domestic self-service creation or administrator-approved industrial provisioning. Owners can manage operator/viewer membership within their owned site only. Operators can mutate only authorized sites; viewers are read-only. Admin bypass is explicit. An inaccessible site returns 404 to avoid tenant enumeration. Device ingestion resolves device and site from its credentials; a client cannot assign a site ID. Public registration cannot grant roles.
 
 ## Telemetry contract
 
@@ -94,6 +104,6 @@ No API creates or dispatches physical commands. The command acknowledgement rout
 ## Health and runtime setup
 
 - `GET /health/live` and `/api/v1/health/live` indicate process liveness.
-- `GET /health/ready` and `/api/v1/health/ready` execute `SELECT 1` and verify Alembic revision `e4f8c4a2d1b7` through the configured runtime `DATABASE_URL`; unavailable or unmigrated SQL Server returns 503.
+- `GET /health/ready` and `/api/v1/health/ready` execute `SELECT 1` and verify Alembic revision `c6043e1b497f` through the configured runtime `DATABASE_URL`; unavailable or unmigrated SQL Server returns 503.
 - The backend runtime identity and migration identity are separate. Alembic refuses to run without `MIGRATION_DATABASE_URL`; see `SQLSERVER_SECURITY_SETUP.md`. TLS/certificate verification is required outside a specifically configured local-development instance.
-- Live verification on 2026-12-12 used the non-elevated FastAPI process and the `AIWG_RuntimeLogin` against the migrated SQL Server database. Registration, login, CSRF-protected refresh rotation, profile/site reads, logout revocation, Swagger, and readiness passed; the refresh session was revoked and the temporary verification account was removed.
+- Live verification on 2026-12-13 used the normal FastAPI process with `AIWG_RuntimeLogin` against SQL Server. The M4 UI flow covered registration, login, domestic site creation, scoped owner role, profile update, password change, logout, and returning-user login; the disposable account/site and sessions were then removed by the existing maintenance identity. The full backend suite, including SQL Server integration, passed at 28 tests. Alembic reports no pending model operations.

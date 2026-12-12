@@ -122,6 +122,45 @@ class SiteMembership(Base):
     user: Mapped[User] = relationship(back_populates="site_memberships")
 
 
+class SiteProvisioningRequest(TimestampMixin, Base):
+    """User-requested industrial site, reviewed by a global administrator."""
+
+    __tablename__ = "site_provisioning_requests"
+    __table_args__ = (
+        CheckConstraint("site_type = 'industrial'", name="ck_site_provisioning_request_industrial_only"),
+        CheckConstraint("status IN ('pending', 'approved', 'rejected')", name="ck_site_provisioning_request_status"),
+        CheckConstraint("connection_mode IN ('hardware', 'simulation')", name="ck_site_provisioning_request_connection_mode"),
+        Index("ix_site_provisioning_requests_status_requested", "status", "requested_at"),
+        Index(
+            "uq_site_provisioning_pending_requester",
+            "requester_user_id",
+            unique=True,
+            mssql_where=text("status = 'pending'"),
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    requester_user_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", name="fk_site_provisioning_request_requester_user"),
+        nullable=False,
+    )
+    site_type: Mapped[str] = mapped_column(String(16), nullable=False, default="industrial", server_default=text("'industrial'"))
+    site_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    timezone_name: Mapped[str] = mapped_column(String(64), nullable=False, default="UTC", server_default=text("'UTC'"))
+    connection_mode: Mapped[str] = mapped_column(String(16), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending", server_default=text("'pending'"))
+    requested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, server_default=utc_server_default())
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewed_by_user_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id", name="fk_site_provisioning_request_reviewer", ondelete="SET NULL")
+    )
+    review_note: Mapped[str | None] = mapped_column(String(1000))
+    approved_site_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("sites.id", name="fk_site_provisioning_request_approved_site", ondelete="SET NULL")
+    )
+
+
 class SensorCatalog(Base):
     __tablename__ = "sensor_catalog"
     __table_args__ = (
