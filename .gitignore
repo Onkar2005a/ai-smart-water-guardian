@@ -43,3 +43,5 @@ ml/notebooks/.ipynb_checkpoints/
 Thumbs.db
 desktop.ini
 
+# Local review captures and disposable verification artifacts
+/docs/reviews/

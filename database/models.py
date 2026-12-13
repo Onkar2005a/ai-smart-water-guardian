@@ -563,3 +563,65 @@ class AuthSession(Base):
     last_rotated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoke_reason: Mapped[str | None] = mapped_column(String(64))
+
+class TreatmentProfile(TimestampMixin, Base):
+    __tablename__ = 'treatment_profiles'
+    __table_args__ = (UniqueConstraint('id','site_id',name='uq_treatment_profile_site'), UniqueConstraint('site_id','version',name='uq_treatment_profile_version'))
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    site_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey('sites.id'), nullable=False)
+    version: Mapped[str] = mapped_column(String(64), nullable=False)
+    reviewed_by_user_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey('users.id'), nullable=False)
+    policy_json: Mapped[str] = mapped_column(NVARCHAR(None), nullable=False)
+
+
+class TreatmentSession(TimestampMixin, Base):
+    __tablename__ = 'treatment_sessions'
+    __table_args__ = (
+        UniqueConstraint('id','site_id',name='uq_treatment_session_site'),
+        UniqueConstraint('site_id','request_key',name='uq_treatment_session_request'),
+        ForeignKeyConstraint(['input_batch_id','site_id'],['reading_batches.id','reading_batches.site_id'],name='fk_treatment_input_site'),
+        ForeignKeyConstraint(['profile_id','site_id'],['treatment_profiles.id','treatment_profiles.site_id'],name='fk_treatment_profile_site'),
+        CheckConstraint("mode IN ('observation','simulation')",name='ck_treatment_mode'),
+        CheckConstraint("state IN ('idle','monitoring','assessment','treatment_recommended','awaiting_authorization','treatment_simulated','post_treatment_verification','completed','fault','emergency_stop')",name='ck_treatment_state'),
+        CheckConstraint('version >= 0',name='ck_treatment_version'),
+        CheckConstraint("(mode='simulation' AND input_batch_id IS NULL AND scenario IS NOT NULL) OR (mode='observation' AND scenario IS NULL)",name='ck_treatment_simulation_isolation'),
+        Index('ix_treatment_site_created','site_id','created_at'),
+        Index('uq_treatment_active_site_mode','site_id','mode',unique=True,mssql_where=text('is_terminal = 0')),
+    )
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    site_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey('sites.id'), nullable=False)
+    profile_id: Mapped[UUID | None] = mapped_column(Uuid)
+    input_batch_id: Mapped[UUID | None] = mapped_column(Uuid)
+    initiated_by_user_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey('users.id'), nullable=False)
+    request_key: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    mode: Mapped[str] = mapped_column(String(16), nullable=False)
+    scenario: Mapped[str | None] = mapped_column(String(32))
+    state: Mapped[str] = mapped_column(String(40), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    is_terminal: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    snapshot_json: Mapped[str] = mapped_column(NVARCHAR(None), nullable=False)
+    decision_json: Mapped[str] = mapped_column(NVARCHAR(None), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class TreatmentTransition(Base):
+    __tablename__ = 'treatment_transitions'
+    __table_args__ = (
+        ForeignKeyConstraint(['session_id','site_id'],['treatment_sessions.id','treatment_sessions.site_id'],name='fk_treatment_transition_site'),
+        UniqueConstraint('session_id','sequence',name='uq_treatment_transition_sequence'),
+        UniqueConstraint('session_id','request_key',name='uq_treatment_transition_request'),
+        Index('ix_treatment_transition_session','site_id','session_id','sequence'),
+    )
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    session_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    site_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    sequence: Mapped[int] = mapped_column(Integer, nullable=False)
+    from_state: Mapped[str | None] = mapped_column(String(40))
+    to_state: Mapped[str] = mapped_column(String(40), nullable=False)
+    reason: Mapped[str] = mapped_column(String(1000), nullable=False)
+    actor_user_id: Mapped[UUID | None] = mapped_column(Uuid, ForeignKey('users.id'))
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, server_default=utc_server_default())
+    request_key: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    safety_json: Mapped[str] = mapped_column(NVARCHAR(None), nullable=False)

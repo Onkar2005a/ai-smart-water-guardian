@@ -26,3 +26,11 @@ Monitoring-only remains the implemented scope. There is no command creation or d
 - Transport/device identity, provisioning, revocation, offline/replay behavior, and backend schema version agreed.
 - Bench test fixture and independent reference measurements available before system-level claims.
 
+
+## Milestone 8 extension — no physical dispatch
+
+The application now evaluates reviewed treatment recommendations and demonstrates a simulation-only state machine. See `TREATMENT_SAFETY_POLICY.md` and `TREATMENT_CAPABILITIES.md`. No API writes a physical DeviceCommand or marks one sent. Proposed pump/relay/UV/valve buttons stay disabled. Session emergency stop is a terminal software review/simulation state and does not transmit an electrical stop signal.
+
+Simulation uses isolated synthetic session snapshots and never creates hardware telemetry or measured after-values. Sediment/carbon/UV cannot be assumed to correct TDS/pH. UV needs independent dose/transmittance/flow and microbiological evidence not present in the five sensor stream. Domestic teaching level/freshness/service values are not approved equipment settings. Industrial and actual-hardware profiles require named, reviewed site-specific rules and minimum-water-level datum/range.
+
+Before any ESP32 actuation milestone: approve a device-specific hazard analysis, independent low-level/dry-run interlock, local latching emergency stop, watchdog/max-runtime timers, sensor disconnection and calibration checks, safe power/communications-loss states, pressure/flow/UV/electrical protections, relay/valve feedback and manual override. Those safeguards must operate locally without backend or ML availability. Current server timeout reconciliation is not a replacement for local safety. Milestone 8 does not implement firmware, wiring, physical interlocks or validated treatment effectiveness.

@@ -1,8 +1,8 @@
 # Project status
 
 **As of:** 2026-12-14 (Asia/Calcutta)
-**Current milestone:** 7 — ML, backend and frontend integration
-**State:** Milestone 6 approved; Milestone 7 integration complete, verification recorded below; awaiting approval.
+**Current milestone:** 8 — Self-adaptive purification decision engine
+**State:** Milestone 7 technical implementation approved; Milestone 8 complete with verification below, awaiting approval before ESP32 integration.
 
 ## Milestones
 
@@ -83,3 +83,15 @@
 - Research and calibrated ESP32/reference-laboratory/retraining workflow are in `ESP32_DATA_AND_RETRAINING.md`. Independent hardware-compatible classification labels and CWC reuse scope remain unresolved.
 
 - Verification: all backend and ML tests with live SQL Server integration **48 passed**, two existing non-failing Starlette deprecation warnings. Frontend **4 files / 8 tests passed**; TypeScript, ESLint and production build passed. Dependency consistency and Git whitespace checks passed. SQL integration used existing protected runtime credentials; no secrets were printed or tracked. No browser screenshot review was performed for this milestone; frontend states were verified through component tests and production compilation.
+
+## Milestone 8 — adaptive recommendations and isolated simulation (2026-12-14)
+
+- Added a pure decision engine combining same-batch valid canonical readings, source/freshness/calibration, reviewed parameter/level rules, device heartbeat, maintenance status, configured historical-rate thresholds, proposed stage capabilities and optional validated ML advisory references. Missing ML is supported; it never bypasses safety.
+- Explicit Idle/Monitoring/Assessment/Recommended/Awaiting authorization/Simulated/Verification/Completed/Fault/Emergency stop states reject invalid transitions. All transitions preserve reason/time/identity and sensor/decision evidence. Unique request hashes, active-session constraints and atomic expected-version updates protect duplicates and competing writes. Timeout reconciliation and per-action expiry fail to Fault; emergency stop is terminal with interlocked stage labels.
+- Eight labelled synthetic scenarios are stored only in treatment sessions. Demonstrations create no water-reading batches, device commands, physical cycles or model predictions. Unsupported TDS/pH needs produce qualified-treatment review rather than inappropriate filtration/UV actions. Physical control remains disabled; local ESP32 interlocks are prerequisites.
+- Migration f8014a7d2001 is applied to AIWaterGuardian after copy-only backup/checksum verification. Three new entities: reviewed site profiles, sessions, transition evidence. Existing maintenance/calibration/cycle/audit entities are reused. Runtime grants remain object-scoped with no DDL or DELETE; separate migration identity performed DDL. Main catalog: 32 user tables, 56 foreign keys. Temporary migration-only schema REFERENCES was revoked after migration. Full isolated upgrade/downgrade and Alembic drift check passed.
+- Premium Purification UI adds stage flow/capability labels, state/safety/decision panels, sensor evidence, scenario controls, audit/session history and existing maintenance records. Physical buttons remain disabled with explanations. Industrial profiles require admin review and an independent approver; domestic reference limits are not applied to industrial sites.
+- Browser review covered AI Predictions metrics/registry disclosure, empty forecast/measurement states, mobile navigation, the turbidity authorization → simulated → verification → completed workflow, low-level fault, conflict feedback and emergency stop. Desktop 1440, tablet 768 and mobile 390 viewport overrides were used; tablet/mobile document widths were 753/375 CSS pixels after scrollbar, with no horizontal overflow. Captures reside locally in docs/reviews/milestone8 (Git-ignored). Animation is demonstration-only and respects reduced-motion preferences.
+- Verification: 62 backend/ML tests passed, including live SQL Server treatment isolation, retry, competing version-conflict, audit, timeout and scenario checks; two existing deprecation warnings. Frontend 11 tests across 5 files passed; TypeScript, ESLint and production build passed. Full migration upgrade/downgrade passed in the existing empty project test database; main Alembic check reported no operations. Final readiness/Swagger and object privilege verification are recorded in the completion report.
+- The disposable browser review account/site and five synthetic sessions were removed with the existing maintenance identity after verifying zero readings, physical cycles, device commands or devices in that site. Credentials were stored only in the existing protected local directory and removed. Runtime permissions were not weakened for cleanup. Backup, isolation and screenshot evidence remain local; no secrets, bulk data or model binaries are committed.
+- Remaining gates: review actual board/sensors/actuators, local electrical/hydraulic safety design, equipment-specific capabilities/interlocks, calibrated operational thresholds and reference treatment testing. CWC ML remains inactive; no new training/deployment or drinking-water-safety certification.

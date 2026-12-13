@@ -1,3 +1,4 @@
+import { TreatmentWorkspace } from './treatment-workspace';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useReducedMotion } from 'framer-motion';
@@ -65,7 +66,9 @@ export function MonitoringPage() {
 
 export { PredictionsWorkspace as PredictionsPage } from './predictions-workspace';
 
-export function PurificationPage() {
+export function PurificationPage() { return <TreatmentWorkspace history={<PurificationRecords />} />; }
+
+function PurificationRecords() {
   const { site, siteId } = useActiveSite(); const client = useQueryClient(); const { pushToast } = useToast();
   const historyStart = useMemo(() => dateValue(90), []); const historyEnd = useMemo(() => isoNow(), []);
   const cycles = useSiteQuery('cycles', waterGuardianApi.cycles); const filters = useSiteQuery('filters', waterGuardianApi.filters); const maintenance = useSiteQuery('filter-maintenance', waterGuardianApi.filterMaintenance);

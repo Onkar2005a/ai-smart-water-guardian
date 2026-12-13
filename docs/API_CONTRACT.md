@@ -111,3 +111,19 @@ No API creates or dispatches physical commands. The command acknowledgement rout
 ## Milestone 7 additions
 
 See [ML_INTEGRATION.md](ML_INTEGRATION.md) for request fields, authorization, response/error semantics and licensing/input gates. New versioned routes are GET `/sites/{site_id}/models`, POST `/sites/{site_id}/predictions/infer`, and GET `/sites/{site_id}/assessments/{batch_id}?profile=...`. Existing prediction history/status remain compatible. CWC inference remains model_unavailable; no experiment is enabled by default. Registry read and batch assessment require same-site membership; inference requires operator/owner/admin and experimental requests require global admin. Assessment is a deterministic single-batch comparison, never stored as an ML prediction. All HTTP errors use the established request-ID envelope.
+
+## Milestone 8 — recommendations and isolated treatment simulation
+
+All paths remain under `/api/v1`; no physical command creation or dispatch route exists.
+
+| Method / path | Authorization and behavior |
+| --- | --- |
+| GET `/sites/{site_id}/treatment-profiles` | Same-site viewer/operator/owner/admin lists immutable reviewed policy versions. |
+| POST `/sites/{site_id}/treatment-profiles` | Global admin with site access creates `{version, policy}`. Policy includes matching site_type/reference, min_water_level_m, capabilities, canonical pH/TDS/turbidity limits, freshness/heartbeat/timeout/service windows and optional trend thresholds. This records review, not hardware approval. |
+| GET `/sites/{site_id}/treatment-sessions?limit=50` | Same-site read access; limit 1–100; includes mode/state/version, original input snapshot, decision and ordered transition evidence. No telemetry or cross-site fusion. |
+| POST `/sites/{site_id}/treatment-sessions` | Same-site operator/owner/admin creates `{request_key, mode, scenario?, input_batch_id?, profile_id?}`. Simulation requires one named synthetic scenario and forbids a batch; observation requires a same-site non-simulated batch and no scenario. |
+| POST `/sites/{site_id}/treatment-sessions/{session_id}/transitions` | Same-site operator/owner/admin requests `{request_key, expected_version, target, reason}`. Simulation authorization additionally requires owner/admin; industrial requires a different approver. Safety rules and mode restrictions cannot be bypassed. |
+
+Targets exposed to users are awaiting_authorization, treatment_simulated, post_treatment_verification, completed and emergency_stop. The service internally records idle/monitoring/assessment/recommendation/fault. Invalid state changes, stale versions, active-session conflicts, conflicting idempotency payloads and expired sessions return 409; inaccessible sites/resources return 404, role denial 403, invalid payload/profile/source 422. Retrying the exact key/payload does not duplicate a session or transition. Updated rows use atomic expected-version predicates and a site/mode active unique index. Every response explicitly includes `physical_control_enabled=false`.
+
+Observation readiness requires a reviewed site profile; there is no guessed industrial or actual-hardware low-level policy. The domestic teaching profile is simulation-only. ML advisory status, deterministic assessment and treatment recommendation are separate response fields; unavailable ML does not break rules. Simulated inputs and workflow completion never create water readings, actual purification cycles, ML predictions or device commands. See `TREATMENT_SAFETY_POLICY.md` for software interlocks and future ESP32 requirements. Readiness now expects Alembic `f8014a7d2001`.

@@ -60,3 +60,11 @@ Compatible dependency ranges are in `requirements.txt`; `requirements.lock.txt` 
 Read `docs/ML_INTEGRATION.md` and `docs/PARAMETER_ASSESSMENT.md`. Registry and reference profiles live in backend/config and are reviewed application configuration, not user-editable policy. `ML_EXPERIMENTAL_ENABLED=false` is the default; changing this flag never licenses or activates CWC artifacts. Registry status, reuse evidence, baseline performance, model compatibility and exact site/batch/feature-digest authorization are independent gates. Experimental persistence is disabled. No catalog request loads Joblib. Optional inference runtime packages are pinned in requirements-ml.txt; the existing shared environment already has them. Do not install Jupyter into a backend-only runtime.
 
 New authenticated routes expose site models, gated inference and batch assessments; existing site prediction history/status remain compatible. CWC remains inactive. No database migration is needed. Server-managed validated SQL registration remains a prerequisite for any future persisted inference; runtime cannot promote a model.
+
+## Milestone 8 treatment decisions
+
+Read `docs/TREATMENT_SAFETY_POLICY.md` and `docs/TREATMENT_CAPABILITIES.md`. Treatment routes are in app/api/treatment.py; the pure rules and state graph are in app/services/treatment_engine.py, with transactional persistence in treatment_sessions.py. Database revision f8014a7d2001 is required. Object grants and backup/migration procedure are documented in SQLSERVER_SECURITY_SETUP.md.
+
+No route sends physical commands. Observation review requires a matching globally admin-reviewed site profile and non-simulated sample. Domestic teaching limits/level exist only inside isolated simulation; industrial simulation requires its own reviewed profile. Profiles are immutable; session policy snapshots are frozen. The lifespan worker reconciles session expiry every five seconds, and actions also check expiry. It is a software workflow safeguard, never a replacement for local hardware safety.
+
+For local review: frontend http://localhost:5173 and FastAPI http://127.0.0.1:8000 with existing protected runtime config. Saved screenshots are in Git-ignored docs/reviews/milestone8. No demo account or synthetic water readings are seeded.

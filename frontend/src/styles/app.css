@@ -689,3 +689,22 @@
 .model-registry-entry dd { margin: 0; overflow-wrap: anywhere; }
 .artifact-checksum { font-family: monospace; font-size: .75rem; }
 @media (max-width: 600px) { .model-registry-entry dl { grid-template-columns: minmax(0, 1fr); } .model-registry-entry dt { font-weight: 600; } }
+.treatment-flow { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 1rem; margin: 1.5rem 0; }
+.treatment-stage { position: relative; min-width: 0; padding: 1rem .8rem; border-top: 2px solid var(--teal-600,#098f87); background: var(--surface-raised,rgba(171,216,222,.10)); }
+.treatment-stage strong,.treatment-stage span { display: block; margin: .7rem 0; font-size: .85rem; }
+.treatment-stage span { color: var(--text-muted,#526d76); text-transform: capitalize; font-size: .75rem; }
+.treatment-stage p { font-size: .75rem; line-height: 1.6; }
+.treatment-stage__symbol { color: var(--teal-600,#098f87); }
+.treatment-stage--blocked { border-color: #bc7446; }
+.treatment-flow-arrow { position: absolute; right: -.8rem; top: 1.3rem; color: var(--teal-600,#098f87); }
+.treatment-flow-arrow--moving { animation: treatment-flow 1.6s ease-in-out infinite; }
+@keyframes treatment-flow { 0%,100% { transform: translateX(-2px); opacity: .5; } 50% { transform: translateX(2px); opacity: 1; } }
+.treatment-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1.25rem; }
+.treatment-columns .field { margin: 1rem 0; }
+.simulation-panel { border-inline-start: 3px solid var(--champagne,#c49a57); }
+.safety-list { padding: 0; list-style: none; }
+.safety-list li { display: flex; align-items: center; gap: .5rem; margin: .5rem 0; font-size: .875rem; color: #a15c38; }
+.treatment-records summary { cursor: pointer; font-size: 1rem; padding: 1rem; font-weight: 600; }
+@media(max-width:1100px) { .treatment-flow { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media(max-width:700px) { .treatment-columns { grid-template-columns: minmax(0,1fr); } .treatment-flow { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; } .treatment-stage { padding: .8rem .6rem; } }
+@media(prefers-reduced-motion:reduce) { .treatment-flow-arrow--moving { animation: none; } }

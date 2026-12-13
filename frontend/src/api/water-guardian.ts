@@ -2,6 +2,8 @@ import { apiRequest } from './client';
 import type {
   AlertRecord,
   DashboardSummary,
+  TreatmentSessionRecord,
+  TreatmentProfileRecord,
   ModelCatalog,
   ParameterAssessment,
   Device,
@@ -72,6 +74,10 @@ export const waterGuardianApi = {
   createCalibration: (siteId: string, deviceId: string, sensorId: string, body: Record<string, unknown>) =>
     apiRequest<unknown>(`/devices/${encodeURIComponent(deviceId)}/sensors/${encodeURIComponent(sensorId)}/calibrations${query({ site_id: siteId })}`, json('POST', body)),
 
+  treatmentSessions: (siteId: string) => apiRequest<TreatmentSessionRecord[]>(`${sitePath(siteId)}/treatment-sessions`),
+  treatmentProfiles: (siteId: string) => apiRequest<TreatmentProfileRecord[]>(`${sitePath(siteId)}/treatment-profiles`),
+  createTreatmentSession: (siteId: string, body: { request_key: string; mode: 'observation' | 'simulation'; scenario?: string; input_batch_id?: string; profile_id?: string }) => apiRequest<TreatmentSessionRecord>(`${sitePath(siteId)}/treatment-sessions`, json('POST', body)),
+  transitionTreatment: (siteId: string, sessionId: string, body: { request_key: string; expected_version: number; target: string; reason: string }) => apiRequest<TreatmentSessionRecord>(`${sitePath(siteId)}/treatment-sessions/${encodeURIComponent(sessionId)}/transitions`, json('POST', body)),
   models: (siteId: string) => apiRequest<ModelCatalog>(`${sitePath(siteId)}/models`),
   assessment: (siteId: string, batchId: string) => apiRequest<ParameterAssessment>(`${sitePath(siteId)}/assessments/${encodeURIComponent(batchId)}`),
   predictions: (siteId: string) => apiRequest<{ items: PredictionRecord[]; inference: InferenceStatus }>(`${sitePath(siteId)}/predictions`),

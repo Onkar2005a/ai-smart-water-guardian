@@ -242,3 +242,12 @@ export type ParameterAssessment = {
   limitations: string[]; certifies_drinking_water_safety: false;
   parameters: { sensor_code: string; value: number | string | null; status: string; reason: string }[];
 };
+export type TreatmentSessionRecord = {
+  id: string; site_id: string; mode: 'observation' | 'simulation'; scenario: string | null;
+  state: string; version: number; terminal: boolean; initiated_by_user_id: string; created_at: string; expires_at: string;
+  physical_control_enabled: false;
+  snapshot: { source_kind: string; simulation_notice?: string; readings: Record<string, { value: number | null; unit: string; quality: string; observed_at: string }> };
+  decision: { engine_version: string; blockers: string[]; assessment: { parameter: string; value: number; unit: string; status: string }[]; recommendations: { stage: string | null; reason: string; supported: boolean }[]; stages: Record<string, string>; ml_status: string; explanation: string; can_simulate: boolean; unsupported_conditions: boolean; trends: Record<string, { change_per_hour: number }> };
+  transitions: { sequence: number; from_state: string | null; to_state: string; reason: string; actor_user_id: string | null; occurred_at: string }[];
+};
+export type TreatmentProfileRecord = { id: string; version: string; reviewed_by_user_id: string; policy: { site_type: string; reference: string } };

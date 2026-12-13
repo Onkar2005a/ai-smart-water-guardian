@@ -10,7 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from backend.app.api import auth, compatibility, monitoring, operations, sites, websocket, ml
+from backend.app.api import auth, compatibility, monitoring, operations, sites, websocket, ml, treatment
 from backend.app.core.config import Settings, get_settings
 from backend.app.core.errors import error_payload, http_exception_handler, unhandled_exception_handler, validation_exception_handler
 from backend.app.db.session import build_engine, build_session_factory
@@ -28,7 +28,27 @@ def create_app(settings: Settings | None = None, engine=None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        yield
+        import asyncio
+        from contextlib import suppress
+        from backend.app.services.treatment_sessions import expire_sessions
+        def reconcile():
+            with app.state.session_factory() as session:
+                expire_sessions(session)
+        async def timeout_worker():
+            while True:
+                await asyncio.sleep(5)
+                try:
+                    await asyncio.to_thread(reconcile)
+                except Exception:
+                    import logging
+                    logging.getLogger(__name__).warning('Treatment timeout reconciliation unavailable; transitions still enforce expiry')
+        worker = asyncio.create_task(timeout_worker())
+        try:
+            yield
+        finally:
+            worker.cancel()
+            with suppress(asyncio.CancelledError):
+                await worker
         await app.state.websocket_hub.close_all()
         app.state.engine.dispose()
 
@@ -68,6 +88,7 @@ def create_app(settings: Settings | None = None, engine=None) -> FastAPI:
     application.include_router(monitoring.router, prefix=config.api_prefix)
     application.include_router(operations.router, prefix=config.api_prefix)
     application.include_router(ml.router, prefix=config.api_prefix)
+    application.include_router(treatment.router, prefix=config.api_prefix)
     application.include_router(websocket.router)
 
     # The original contract described /me at the versioned API root.
@@ -83,7 +104,7 @@ def create_app(settings: Settings | None = None, engine=None) -> FastAPI:
             with request.app.state.engine.connect() as connection:
                 connection.execute(text("SELECT 1"))
                 revision = connection.execute(text("SELECT version_num FROM dbo.alembic_version")).scalar_one_or_none()
-            if revision != "c6043e1b497f":
+            if revision != "f8014a7d2001":
                 return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                                     content=error_payload(request, "DATABASE_SCHEMA_NOT_READY", "Database migrations are not at the backend's expected revision"))
             return {"status": "ready", "database": "connected", "schema_revision": revision}

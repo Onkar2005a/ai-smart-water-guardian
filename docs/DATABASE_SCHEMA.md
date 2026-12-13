@@ -62,3 +62,13 @@ python -m alembic -c database/alembic.ini check
 - Define retention, backup/restore, deletion/audit, SQL Server edition/licensing, and query-volume partition strategy before collecting field data.
 - Enforce site access in the backend; revisit SQL Server Row-Level Security only if a reviewed deployment design needs a database-enforced tenant boundary.
 
+
+## Milestone 8 database extension
+
+Alembic head `f8014a7d2001` adds `treatment_profiles`, `treatment_sessions` and `treatment_transitions`. Main AIWaterGuardian has 32 user tables including alembic_version and 56 foreign keys. The pre-M8 copy-only backup was checksum-verified before migration; details are in SQLSERVER_SECURITY_SETUP.md.
+
+- Profiles hold immutable same-site versioned policy JSON and reviewing user. Session creation freezes the exact policy as part of its evidence; simulation teaching policies are not actual hardware settings.
+- Sessions hold observation/simulation mode, optional same-site profile/batch, synthetic scenario, initiating user, request key/hash, state, expected version, expiry and source/decision snapshots. Compound site foreign keys prevent cross-site batch/profile binding. A CHECK prevents simulation/batch mixing. A filtered unique site/mode index prevents concurrent active sessions of the same mode. State and positive-version checks constrain storage; service graph constrains transitions.
+- Append-only transitions hold same-site session/sequence, from/to state, UTC time, reason, user/system identity, request key/hash and full sensor/decision evidence, including refreshed observation safety checks. Unique sequence and request keys prevent duplicate events; optimistic SQL updates protect competing writers.
+- Existing filter maintenance, calibration, PurificationCycle, prediction/model-version and AuditLog entities are reused. New sessions are recommendation/simulation state, not duplicates of actual cycle history. No simulation writes telemetry, actual cycle rows, predictions or DeviceCommand.
+- Runtime has SELECT/INSERT on profiles/transitions and SELECT/INSERT/UPDATE on sessions; no DELETE or DDL. Migration identity remains separate. No credential, unrelated database or SQL Server listener changes occurred.
