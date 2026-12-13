@@ -1,6 +1,6 @@
 # AI Smart Water Guardian — ML and data preparation
 
-This module owns dataset intake, source-specific preprocessing, exploratory data analysis, evaluation design, and (in a later approved milestone) reproducible model training. Online inference remains behind the backend prediction service in the shared contract. No model is trained or loaded by this milestone.
+This module owns dataset intake, source-specific preprocessing, exploratory data analysis, evaluation design, and (in a later approved milestone) reproducible model training. Online inference remains behind the backend prediction service in the shared contract. Milestone 6 adds offline exploratory trained models; online deployment remains unapproved.
 
 ## Environment
 
@@ -40,3 +40,17 @@ The notebook `notebooks/01_public_dataset_eda.ipynb` calls the same source code 
 - `tests/`: parser/preprocessing integrity tests. Inline fixtures are clearly synthetic test fixtures, not experimental records.
 
 Do not commit credentials, raw bulk data, trained artifacts, or synthetic observations presented as measured data. Model training is out of scope until the dataset, task label/horizon, rights, grouping, and validation design are approved.
+
+## Milestone 6 training and local inference
+
+Read `reports/training/TRAINING_REPORT.md` and `DATASET_RESEARCH.md` before running. Source reuse scope is unresolved; artifacts remain local, excluded from Git, and restricted to educational exploratory review. No model is registered with the API.
+
+```powershell
+.\.venv\Scripts\python.exe -m ml.src.train
+.\.venv\Scripts\python.exe -m pytest ml/tests -q
+.\.venv\Scripts\python.exe -m ml.src.infer MODEL INPUT.json --acknowledge-experimental
+```
+
+`notebooks/02_exploratory_training.ipynb` reproduces training and plots. The inference script accepts history JSON (`station`, `records` containing source `timestamp` and `value`) for forecast models, or direct pH/TDS fields for anomaly models. All outputs are experimental. Source timestamps have undeclared timezone and are kept naive. Complete latest three samples are required; preserve earlier missing records for training-consistent expanding means.
+
+Nine actual pipelines plus adjacent metadata/checksums are saved in `models/exploratory/`. Neither the pH validation-selected Random Forest nor TDS learned models beat the relevant baselines on final MAE. See measured results and chronological CV. Classification stays blocked and no anomaly detection accuracy is claimed.

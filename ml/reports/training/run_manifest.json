@@ -1,0 +1,1082 @@
+{
+  "seed": 42,
+  "selection_rule": "minimum validation MAE; no test-based selection or refitting",
+  "split": "train target before 2023; validation origins in 2023 and targets before 2024; test origins >=2024; boundary-crossing pairs excluded",
+  "horizon": "next recorded manual sample; realized elapsed time reported retrospectively, not used as feature",
+  "classification": "blocked: no independent, hardware-compatible verified labels",
+  "rights": "local exploratory review only; Other (Open) source scope unresolved; no artifact redistribution",
+  "selections": {
+    "feature_ph": {
+      "selected_on_validation_mae": "random_forest",
+      "validation_mae": {
+        "persistence": 0.21319391634980983,
+        "moving_average": 0.19902408111533598,
+        "linear_regression": 0.21679732890064482,
+        "random_forest": 0.1958430255645856,
+        "gradient_boosting": 0.2160070976926416
+      },
+      "train_n": 855,
+      "validation_n": 263,
+      "test_n": 215,
+      "test_horizon_days": {
+        "count": 215.0,
+        "mean": 15.725300387596898,
+        "std": 32.372432021211424,
+        "min": 0.010416666666666666,
+        "25%": 9.006944444444445,
+        "50%": 10.003472222222221,
+        "75%": 11.003472222222221,
+        "max": 290.0
+      },
+      "unseen_test_stations": [],
+      "linear_feature_ablation": [
+        {
+          "features": [
+            "current"
+          ],
+          "validation": {
+            "mae": 0.2269867851992472,
+            "rmse": 0.33339549193408097,
+            "r2": 0.30799672214252005
+          }
+        },
+        {
+          "features": [
+            "current",
+            "lag1",
+            "lag2"
+          ],
+          "validation": {
+            "mae": 0.20157989938770488,
+            "rmse": 0.3054736764314426,
+            "r2": 0.4190533003407372
+          }
+        },
+        {
+          "features": [
+            "current",
+            "lag1",
+            "lag2",
+            "mean3",
+            "std3",
+            "rate_per_day",
+            "station_past_mean",
+            "month_sin",
+            "month_cos"
+          ],
+          "validation": {
+            "mae": 0.21679732890064482,
+            "rmse": 0.5679478136724662,
+            "r2": -1.0081935573265266
+          }
+        }
+      ]
+    },
+    "feature_tds_mg_l": {
+      "selected_on_validation_mae": "persistence",
+      "validation_mae": {
+        "persistence": 72.30384,
+        "moving_average": 82.59936,
+        "linear_regression": 75.89111206036992,
+        "random_forest": 75.73570142784297,
+        "gradient_boosting": 75.87317851991669
+      },
+      "train_n": 808,
+      "validation_n": 250,
+      "test_n": 207,
+      "test_horizon_days": {
+        "count": 207.0,
+        "mean": 15.932048443370908,
+        "std": 32.97725118431332,
+        "min": 0.010416666666666666,
+        "25%": 9.004166666666666,
+        "50%": 10.003472222222221,
+        "75%": 11.003125,
+        "max": 290.0
+      },
+      "unseen_test_stations": [],
+      "linear_feature_ablation": [
+        {
+          "features": [
+            "current"
+          ],
+          "validation": {
+            "mae": 80.29339223347377,
+            "rmse": 113.72893531910702,
+            "r2": 0.7104718013883657
+          }
+        },
+        {
+          "features": [
+            "current",
+            "lag1",
+            "lag2"
+          ],
+          "validation": {
+            "mae": 77.09186723892873,
+            "rmse": 111.92571813892197,
+            "r2": 0.7195801837104916
+          }
+        },
+        {
+          "features": [
+            "current",
+            "lag1",
+            "lag2",
+            "mean3",
+            "std3",
+            "rate_per_day",
+            "station_past_mean",
+            "month_sin",
+            "month_cos"
+          ],
+          "validation": {
+            "mae": 75.89111206036992,
+            "rmse": 107.1544204102962,
+            "r2": 0.7429787067917764
+          }
+        }
+      ]
+    }
+  },
+  "anomaly_results": [
+    {
+      "algorithm": "isolation_forest",
+      "fit_n": 909,
+      "test_n": 228,
+      "flagged_n": 12,
+      "flagged_fraction": 0.05263157894736842,
+      "decision_score_min": -0.16147687045022807,
+      "decision_score_max": 0.1973113470938903,
+      "accuracy": null,
+      "interpretation": "statistical novelty only; no event labels"
+    },
+    {
+      "algorithm": "local_outlier_factor",
+      "fit_n": 909,
+      "test_n": 228,
+      "flagged_n": 39,
+      "flagged_fraction": 0.17105263157894737,
+      "decision_score_min": -3.0269646343437104,
+      "decision_score_max": 0.5251901943540853,
+      "accuracy": null,
+      "interpretation": "statistical novelty only; no event labels"
+    },
+    {
+      "algorithm": "one_class_svm",
+      "fit_n": 909,
+      "test_n": 228,
+      "flagged_n": 13,
+      "flagged_fraction": 0.05701754385964912,
+      "decision_score_min": -7.055601724306679,
+      "decision_score_max": 0.6989536503886074,
+      "accuracy": null,
+      "interpretation": "statistical novelty only; no event labels"
+    }
+  ],
+  "artifact_manifests": {
+    "feature_ph_linear_regression": {
+      "model_version": "exploratory-v1",
+      "feature_schema_version": "cwc-offline-v1",
+      "feature_names": [
+        "current",
+        "lag1",
+        "lag2",
+        "mean3",
+        "std3",
+        "rate_per_day",
+        "station_past_mean",
+        "month_sin",
+        "month_cos"
+      ],
+      "status": "experimental_not_deployment_approved",
+      "artifact_sha256": "76d59d530ddf37a8832495ed522ec13f78e1811be27de753ab59a64283313a05",
+      "dataset_sha256": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+      "dataset_source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+      "license": "Other (Open); reuse scope unresolved; local research only; no redistribution",
+      "seed": 42,
+      "python": "3.12.10",
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "configuration": {
+        "memory": null,
+        "steps": [
+          [
+            "standardscaler",
+            "StandardScaler()"
+          ],
+          [
+            "linearregression",
+            "LinearRegression()"
+          ]
+        ],
+        "transform_input": [
+          "X_val"
+        ],
+        "verbose": false,
+        "standardscaler": "StandardScaler()",
+        "linearregression": "LinearRegression()",
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "linearregression__copy_X": true,
+        "linearregression__fit_intercept": true,
+        "linearregression__n_jobs": null,
+        "linearregression__positive": false,
+        "linearregression__tol": 1e-06
+      },
+      "target": "feature_ph",
+      "known_stations": [
+        "Alladupalli",
+        "Anakapalli",
+        "Bawapuram",
+        "Chennur",
+        "GodavariRlyBridge(Rajahmundry)",
+        "Kamalapuram",
+        "Keesara",
+        "Mantralayam",
+        "Marella",
+        "Melliaputti",
+        "Munugodu",
+        "Naidupet",
+        "Nandipalli",
+        "Nellore CWC",
+        "Paleru Bridge",
+        "Polavaram site",
+        "Singavaram",
+        "Srikakulam",
+        "Sullurpet",
+        "Tadipatri",
+        "Vijayawada"
+      ],
+      "training_end_exclusive": "2023-01-01",
+      "metrics_validation": {
+        "mae": 0.21679732890064482,
+        "rmse": 0.5679478136724662,
+        "r2": -1.0081935573265266
+      },
+      "metrics_test": {
+        "mae": 0.227304098056836,
+        "rmse": 0.30812082355377374,
+        "r2": -0.0538751672589981
+      },
+      "fit_rows": 855,
+      "validation_rows": 263,
+      "test_rows": 215,
+      "feature_engineering": "current, previous 2 samples, current-inclusive 3-sample rolling mean/std, backward rate/day, expanding station mean, origin month",
+      "trained_at_utc": "2026-12-13T18:16:12.385544+00:00"
+    },
+    "feature_ph_random_forest": {
+      "model_version": "exploratory-v1",
+      "feature_schema_version": "cwc-offline-v1",
+      "feature_names": [
+        "current",
+        "lag1",
+        "lag2",
+        "mean3",
+        "std3",
+        "rate_per_day",
+        "station_past_mean",
+        "month_sin",
+        "month_cos"
+      ],
+      "status": "experimental_not_deployment_approved",
+      "artifact_sha256": "bb82b91e209c94f8785fed5e560339169b04923ebc268644707dff7d4aaffd7b",
+      "dataset_sha256": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+      "dataset_source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+      "license": "Other (Open); reuse scope unresolved; local research only; no redistribution",
+      "seed": 42,
+      "python": "3.12.10",
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "configuration": {
+        "memory": null,
+        "steps": [
+          [
+            "standardscaler",
+            "StandardScaler()"
+          ],
+          [
+            "randomforestregressor",
+            "RandomForestRegressor(min_samples_leaf=5, n_estimators=120, n_jobs=1,\n                      random_state=42)"
+          ]
+        ],
+        "transform_input": [
+          "X_val"
+        ],
+        "verbose": false,
+        "standardscaler": "StandardScaler()",
+        "randomforestregressor": "RandomForestRegressor(min_samples_leaf=5, n_estimators=120, n_jobs=1,\n                      random_state=42)",
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "randomforestregressor__bootstrap": true,
+        "randomforestregressor__categorical_features": null,
+        "randomforestregressor__ccp_alpha": 0.0,
+        "randomforestregressor__criterion": "squared_error",
+        "randomforestregressor__max_depth": null,
+        "randomforestregressor__max_features": 1.0,
+        "randomforestregressor__max_leaf_nodes": null,
+        "randomforestregressor__max_samples": null,
+        "randomforestregressor__min_impurity_decrease": 0.0,
+        "randomforestregressor__min_samples_leaf": 5,
+        "randomforestregressor__min_samples_split": 2,
+        "randomforestregressor__min_weight_fraction_leaf": 0.0,
+        "randomforestregressor__monotonic_cst": null,
+        "randomforestregressor__n_estimators": 120,
+        "randomforestregressor__n_jobs": 1,
+        "randomforestregressor__oob_score": false,
+        "randomforestregressor__random_state": 42,
+        "randomforestregressor__verbose": 0,
+        "randomforestregressor__warm_start": false
+      },
+      "target": "feature_ph",
+      "known_stations": [
+        "Alladupalli",
+        "Anakapalli",
+        "Bawapuram",
+        "Chennur",
+        "GodavariRlyBridge(Rajahmundry)",
+        "Kamalapuram",
+        "Keesara",
+        "Mantralayam",
+        "Marella",
+        "Melliaputti",
+        "Munugodu",
+        "Naidupet",
+        "Nandipalli",
+        "Nellore CWC",
+        "Paleru Bridge",
+        "Polavaram site",
+        "Singavaram",
+        "Srikakulam",
+        "Sullurpet",
+        "Tadipatri",
+        "Vijayawada"
+      ],
+      "training_end_exclusive": "2023-01-01",
+      "metrics_validation": {
+        "mae": 0.1958430255645856,
+        "rmse": 0.3091730606944463,
+        "r2": 0.40489719679719016
+      },
+      "metrics_test": {
+        "mae": 0.24431354513990697,
+        "rmse": 0.3246391096009834,
+        "r2": -0.1699000198404943
+      },
+      "fit_rows": 855,
+      "validation_rows": 263,
+      "test_rows": 215,
+      "feature_engineering": "current, previous 2 samples, current-inclusive 3-sample rolling mean/std, backward rate/day, expanding station mean, origin month",
+      "trained_at_utc": "2026-12-13T18:16:13.036899+00:00"
+    },
+    "feature_ph_gradient_boosting": {
+      "model_version": "exploratory-v1",
+      "feature_schema_version": "cwc-offline-v1",
+      "feature_names": [
+        "current",
+        "lag1",
+        "lag2",
+        "mean3",
+        "std3",
+        "rate_per_day",
+        "station_past_mean",
+        "month_sin",
+        "month_cos"
+      ],
+      "status": "experimental_not_deployment_approved",
+      "artifact_sha256": "29b59a9bff317cebce9e9394091bb79f40897bad008b3e48840ee018c2343e88",
+      "dataset_sha256": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+      "dataset_source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+      "license": "Other (Open); reuse scope unresolved; local research only; no redistribution",
+      "seed": 42,
+      "python": "3.12.10",
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "configuration": {
+        "memory": null,
+        "steps": [
+          [
+            "standardscaler",
+            "StandardScaler()"
+          ],
+          [
+            "gradientboostingregressor",
+            "GradientBoostingRegressor(max_depth=2, min_samples_leaf=5, n_estimators=80,\n                          random_state=42)"
+          ]
+        ],
+        "transform_input": [
+          "X_val"
+        ],
+        "verbose": false,
+        "standardscaler": "StandardScaler()",
+        "gradientboostingregressor": "GradientBoostingRegressor(max_depth=2, min_samples_leaf=5, n_estimators=80,\n                          random_state=42)",
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "gradientboostingregressor__alpha": 0.9,
+        "gradientboostingregressor__ccp_alpha": 0.0,
+        "gradientboostingregressor__criterion": "deprecated",
+        "gradientboostingregressor__init": null,
+        "gradientboostingregressor__learning_rate": 0.1,
+        "gradientboostingregressor__loss": "squared_error",
+        "gradientboostingregressor__max_depth": 2,
+        "gradientboostingregressor__max_features": null,
+        "gradientboostingregressor__max_leaf_nodes": null,
+        "gradientboostingregressor__min_impurity_decrease": 0.0,
+        "gradientboostingregressor__min_samples_leaf": 5,
+        "gradientboostingregressor__min_samples_split": 2,
+        "gradientboostingregressor__min_weight_fraction_leaf": 0.0,
+        "gradientboostingregressor__n_estimators": 80,
+        "gradientboostingregressor__n_iter_no_change": null,
+        "gradientboostingregressor__random_state": 42,
+        "gradientboostingregressor__subsample": 1.0,
+        "gradientboostingregressor__tol": 0.0001,
+        "gradientboostingregressor__validation_fraction": 0.1,
+        "gradientboostingregressor__verbose": 0,
+        "gradientboostingregressor__warm_start": false
+      },
+      "target": "feature_ph",
+      "known_stations": [
+        "Alladupalli",
+        "Anakapalli",
+        "Bawapuram",
+        "Chennur",
+        "GodavariRlyBridge(Rajahmundry)",
+        "Kamalapuram",
+        "Keesara",
+        "Mantralayam",
+        "Marella",
+        "Melliaputti",
+        "Munugodu",
+        "Naidupet",
+        "Nandipalli",
+        "Nellore CWC",
+        "Paleru Bridge",
+        "Polavaram site",
+        "Singavaram",
+        "Srikakulam",
+        "Sullurpet",
+        "Tadipatri",
+        "Vijayawada"
+      ],
+      "training_end_exclusive": "2023-01-01",
+      "metrics_validation": {
+        "mae": 0.2160070976926416,
+        "rmse": 0.35324665089042184,
+        "r2": 0.22313633140883504
+      },
+      "metrics_test": {
+        "mae": 0.23845874354377777,
+        "rmse": 0.3287348579423673,
+        "r2": -0.19960588204395702
+      },
+      "fit_rows": 855,
+      "validation_rows": 263,
+      "test_rows": 215,
+      "feature_engineering": "current, previous 2 samples, current-inclusive 3-sample rolling mean/std, backward rate/day, expanding station mean, origin month",
+      "trained_at_utc": "2026-12-13T18:16:13.221954+00:00"
+    },
+    "feature_tds_mg_l_linear_regression": {
+      "model_version": "exploratory-v1",
+      "feature_schema_version": "cwc-offline-v1",
+      "feature_names": [
+        "current",
+        "lag1",
+        "lag2",
+        "mean3",
+        "std3",
+        "rate_per_day",
+        "station_past_mean",
+        "month_sin",
+        "month_cos"
+      ],
+      "status": "experimental_not_deployment_approved",
+      "artifact_sha256": "a9b0da17591cd172cfca5d6a315e7c4c3ecf679bfcda45e6af006ec4d05e901a",
+      "dataset_sha256": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+      "dataset_source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+      "license": "Other (Open); reuse scope unresolved; local research only; no redistribution",
+      "seed": 42,
+      "python": "3.12.10",
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "configuration": {
+        "memory": null,
+        "steps": [
+          [
+            "standardscaler",
+            "StandardScaler()"
+          ],
+          [
+            "linearregression",
+            "LinearRegression()"
+          ]
+        ],
+        "transform_input": [
+          "X_val"
+        ],
+        "verbose": false,
+        "standardscaler": "StandardScaler()",
+        "linearregression": "LinearRegression()",
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "linearregression__copy_X": true,
+        "linearregression__fit_intercept": true,
+        "linearregression__n_jobs": null,
+        "linearregression__positive": false,
+        "linearregression__tol": 1e-06
+      },
+      "target": "feature_tds_mg_l",
+      "known_stations": [
+        "Alladupalli",
+        "Anakapalli",
+        "Bawapuram",
+        "Chennur",
+        "GodavariRlyBridge(Rajahmundry)",
+        "Kamalapuram",
+        "Keesara",
+        "Mantralayam",
+        "Marella",
+        "Melliaputti",
+        "Munugodu",
+        "Naidupet",
+        "Nandipalli",
+        "Nellore CWC",
+        "Paleru Bridge",
+        "Polavaram site",
+        "Singavaram",
+        "Srikakulam",
+        "Sullurpet",
+        "Tadipatri",
+        "Vijayawada"
+      ],
+      "training_end_exclusive": "2023-01-01",
+      "metrics_validation": {
+        "mae": 75.89111206036992,
+        "rmse": 107.1544204102962,
+        "r2": 0.7429787067917764
+      },
+      "metrics_test": {
+        "mae": 98.598960160246,
+        "rmse": 242.10103279388076,
+        "r2": 0.3892206630703806
+      },
+      "fit_rows": 808,
+      "validation_rows": 250,
+      "test_rows": 207,
+      "feature_engineering": "current, previous 2 samples, current-inclusive 3-sample rolling mean/std, backward rate/day, expanding station mean, origin month",
+      "trained_at_utc": "2026-12-13T18:16:14.608639+00:00"
+    },
+    "feature_tds_mg_l_random_forest": {
+      "model_version": "exploratory-v1",
+      "feature_schema_version": "cwc-offline-v1",
+      "feature_names": [
+        "current",
+        "lag1",
+        "lag2",
+        "mean3",
+        "std3",
+        "rate_per_day",
+        "station_past_mean",
+        "month_sin",
+        "month_cos"
+      ],
+      "status": "experimental_not_deployment_approved",
+      "artifact_sha256": "5be99155ba7272fc4d3ed9de2a75db2286c63909023b0b6224a44fe01586e53e",
+      "dataset_sha256": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+      "dataset_source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+      "license": "Other (Open); reuse scope unresolved; local research only; no redistribution",
+      "seed": 42,
+      "python": "3.12.10",
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "configuration": {
+        "memory": null,
+        "steps": [
+          [
+            "standardscaler",
+            "StandardScaler()"
+          ],
+          [
+            "randomforestregressor",
+            "RandomForestRegressor(min_samples_leaf=5, n_estimators=120, n_jobs=1,\n                      random_state=42)"
+          ]
+        ],
+        "transform_input": [
+          "X_val"
+        ],
+        "verbose": false,
+        "standardscaler": "StandardScaler()",
+        "randomforestregressor": "RandomForestRegressor(min_samples_leaf=5, n_estimators=120, n_jobs=1,\n                      random_state=42)",
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "randomforestregressor__bootstrap": true,
+        "randomforestregressor__categorical_features": null,
+        "randomforestregressor__ccp_alpha": 0.0,
+        "randomforestregressor__criterion": "squared_error",
+        "randomforestregressor__max_depth": null,
+        "randomforestregressor__max_features": 1.0,
+        "randomforestregressor__max_leaf_nodes": null,
+        "randomforestregressor__max_samples": null,
+        "randomforestregressor__min_impurity_decrease": 0.0,
+        "randomforestregressor__min_samples_leaf": 5,
+        "randomforestregressor__min_samples_split": 2,
+        "randomforestregressor__min_weight_fraction_leaf": 0.0,
+        "randomforestregressor__monotonic_cst": null,
+        "randomforestregressor__n_estimators": 120,
+        "randomforestregressor__n_jobs": 1,
+        "randomforestregressor__oob_score": false,
+        "randomforestregressor__random_state": 42,
+        "randomforestregressor__verbose": 0,
+        "randomforestregressor__warm_start": false
+      },
+      "target": "feature_tds_mg_l",
+      "known_stations": [
+        "Alladupalli",
+        "Anakapalli",
+        "Bawapuram",
+        "Chennur",
+        "GodavariRlyBridge(Rajahmundry)",
+        "Kamalapuram",
+        "Keesara",
+        "Mantralayam",
+        "Marella",
+        "Melliaputti",
+        "Munugodu",
+        "Naidupet",
+        "Nandipalli",
+        "Nellore CWC",
+        "Paleru Bridge",
+        "Polavaram site",
+        "Singavaram",
+        "Srikakulam",
+        "Sullurpet",
+        "Tadipatri",
+        "Vijayawada"
+      ],
+      "training_end_exclusive": "2023-01-01",
+      "metrics_validation": {
+        "mae": 75.73570142784297,
+        "rmse": 111.69407480667059,
+        "r2": 0.7207397056383309
+      },
+      "metrics_test": {
+        "mae": 102.34481449505017,
+        "rmse": 268.0493142358345,
+        "r2": 0.25127824393115095
+      },
+      "fit_rows": 808,
+      "validation_rows": 250,
+      "test_rows": 207,
+      "feature_engineering": "current, previous 2 samples, current-inclusive 3-sample rolling mean/std, backward rate/day, expanding station mean, origin month",
+      "trained_at_utc": "2026-12-13T18:16:15.110396+00:00"
+    },
+    "feature_tds_mg_l_gradient_boosting": {
+      "model_version": "exploratory-v1",
+      "feature_schema_version": "cwc-offline-v1",
+      "feature_names": [
+        "current",
+        "lag1",
+        "lag2",
+        "mean3",
+        "std3",
+        "rate_per_day",
+        "station_past_mean",
+        "month_sin",
+        "month_cos"
+      ],
+      "status": "experimental_not_deployment_approved",
+      "artifact_sha256": "7870570a3c6553c460da1bc5b5c551a2fffef0e44e1e765d49552468c6f63e81",
+      "dataset_sha256": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+      "dataset_source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+      "license": "Other (Open); reuse scope unresolved; local research only; no redistribution",
+      "seed": 42,
+      "python": "3.12.10",
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "configuration": {
+        "memory": null,
+        "steps": [
+          [
+            "standardscaler",
+            "StandardScaler()"
+          ],
+          [
+            "gradientboostingregressor",
+            "GradientBoostingRegressor(max_depth=2, min_samples_leaf=5, n_estimators=80,\n                          random_state=42)"
+          ]
+        ],
+        "transform_input": [
+          "X_val"
+        ],
+        "verbose": false,
+        "standardscaler": "StandardScaler()",
+        "gradientboostingregressor": "GradientBoostingRegressor(max_depth=2, min_samples_leaf=5, n_estimators=80,\n                          random_state=42)",
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "gradientboostingregressor__alpha": 0.9,
+        "gradientboostingregressor__ccp_alpha": 0.0,
+        "gradientboostingregressor__criterion": "deprecated",
+        "gradientboostingregressor__init": null,
+        "gradientboostingregressor__learning_rate": 0.1,
+        "gradientboostingregressor__loss": "squared_error",
+        "gradientboostingregressor__max_depth": 2,
+        "gradientboostingregressor__max_features": null,
+        "gradientboostingregressor__max_leaf_nodes": null,
+        "gradientboostingregressor__min_impurity_decrease": 0.0,
+        "gradientboostingregressor__min_samples_leaf": 5,
+        "gradientboostingregressor__min_samples_split": 2,
+        "gradientboostingregressor__min_weight_fraction_leaf": 0.0,
+        "gradientboostingregressor__n_estimators": 80,
+        "gradientboostingregressor__n_iter_no_change": null,
+        "gradientboostingregressor__random_state": 42,
+        "gradientboostingregressor__subsample": 1.0,
+        "gradientboostingregressor__tol": 0.0001,
+        "gradientboostingregressor__validation_fraction": 0.1,
+        "gradientboostingregressor__verbose": 0,
+        "gradientboostingregressor__warm_start": false
+      },
+      "target": "feature_tds_mg_l",
+      "known_stations": [
+        "Alladupalli",
+        "Anakapalli",
+        "Bawapuram",
+        "Chennur",
+        "GodavariRlyBridge(Rajahmundry)",
+        "Kamalapuram",
+        "Keesara",
+        "Mantralayam",
+        "Marella",
+        "Melliaputti",
+        "Munugodu",
+        "Naidupet",
+        "Nandipalli",
+        "Nellore CWC",
+        "Paleru Bridge",
+        "Polavaram site",
+        "Singavaram",
+        "Srikakulam",
+        "Sullurpet",
+        "Tadipatri",
+        "Vijayawada"
+      ],
+      "training_end_exclusive": "2023-01-01",
+      "metrics_validation": {
+        "mae": 75.87317851991669,
+        "rmse": 109.55675782143682,
+        "r2": 0.7313249959174758
+      },
+      "metrics_test": {
+        "mae": 101.23567642843483,
+        "rmse": 262.9191159789932,
+        "r2": 0.2796635708661145
+      },
+      "fit_rows": 808,
+      "validation_rows": 250,
+      "test_rows": 207,
+      "feature_engineering": "current, previous 2 samples, current-inclusive 3-sample rolling mean/std, backward rate/day, expanding station mean, origin month",
+      "trained_at_utc": "2026-12-13T18:16:15.303851+00:00"
+    },
+    "isolation_forest": {
+      "model_version": "exploratory-v1",
+      "feature_schema_version": "cwc-offline-v1",
+      "feature_names": [
+        "feature_ph",
+        "feature_tds_mg_l"
+      ],
+      "status": "experimental_not_deployment_approved",
+      "artifact_sha256": "05e228a9ee048369ca070a3604325f09e03eb65327fa7a1aa0ad56cb51102578",
+      "dataset_sha256": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+      "dataset_source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+      "license": "Other (Open); reuse scope unresolved; local research only; no redistribution",
+      "seed": 42,
+      "python": "3.12.10",
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "configuration": {
+        "memory": null,
+        "steps": [
+          [
+            "standardscaler",
+            "StandardScaler()"
+          ],
+          [
+            "isolationforest",
+            "IsolationForest(contamination=0.05, n_estimators=120, random_state=42)"
+          ]
+        ],
+        "transform_input": [
+          "X_val"
+        ],
+        "verbose": false,
+        "standardscaler": "StandardScaler()",
+        "isolationforest": "IsolationForest(contamination=0.05, n_estimators=120, random_state=42)",
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "isolationforest__bootstrap": false,
+        "isolationforest__contamination": 0.05,
+        "isolationforest__max_features": 1.0,
+        "isolationforest__max_samples": "auto",
+        "isolationforest__n_estimators": 120,
+        "isolationforest__n_jobs": null,
+        "isolationforest__random_state": 42,
+        "isolationforest__verbose": 0,
+        "isolationforest__warm_start": false
+      },
+      "task": "unsupervised_anomaly",
+      "fit_rows": 909,
+      "test_summary": {
+        "algorithm": "isolation_forest",
+        "fit_n": 909,
+        "test_n": 228,
+        "flagged_n": 12,
+        "flagged_fraction": 0.05263157894736842,
+        "decision_score_min": -0.16147687045022807,
+        "decision_score_max": 0.1973113470938903,
+        "accuracy": null,
+        "interpretation": "statistical novelty only; no event labels"
+      },
+      "trained_at_utc": "2026-12-13T18:16:16.459676+00:00"
+    },
+    "local_outlier_factor": {
+      "model_version": "exploratory-v1",
+      "feature_schema_version": "cwc-offline-v1",
+      "feature_names": [
+        "feature_ph",
+        "feature_tds_mg_l"
+      ],
+      "status": "experimental_not_deployment_approved",
+      "artifact_sha256": "f3f913b6c3508e9a7c3953dfcf7eb16d295bd0c0983313ba239e9904609edb07",
+      "dataset_sha256": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+      "dataset_source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+      "license": "Other (Open); reuse scope unresolved; local research only; no redistribution",
+      "seed": 42,
+      "python": "3.12.10",
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "configuration": {
+        "memory": null,
+        "steps": [
+          [
+            "standardscaler",
+            "StandardScaler()"
+          ],
+          [
+            "localoutlierfactor",
+            "LocalOutlierFactor(contamination=0.05, novelty=True)"
+          ]
+        ],
+        "transform_input": [
+          "X_val"
+        ],
+        "verbose": false,
+        "standardscaler": "StandardScaler()",
+        "localoutlierfactor": "LocalOutlierFactor(contamination=0.05, novelty=True)",
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "localoutlierfactor__algorithm": "auto",
+        "localoutlierfactor__contamination": 0.05,
+        "localoutlierfactor__leaf_size": 30,
+        "localoutlierfactor__metric": "minkowski",
+        "localoutlierfactor__metric_params": null,
+        "localoutlierfactor__n_jobs": null,
+        "localoutlierfactor__n_neighbors": 20,
+        "localoutlierfactor__novelty": true,
+        "localoutlierfactor__p": 2
+      },
+      "task": "unsupervised_anomaly",
+      "fit_rows": 909,
+      "test_summary": {
+        "algorithm": "local_outlier_factor",
+        "fit_n": 909,
+        "test_n": 228,
+        "flagged_n": 39,
+        "flagged_fraction": 0.17105263157894737,
+        "decision_score_min": -3.0269646343437104,
+        "decision_score_max": 0.5251901943540853,
+        "accuracy": null,
+        "interpretation": "statistical novelty only; no event labels"
+      },
+      "trained_at_utc": "2026-12-13T18:16:16.495823+00:00"
+    },
+    "one_class_svm": {
+      "model_version": "exploratory-v1",
+      "feature_schema_version": "cwc-offline-v1",
+      "feature_names": [
+        "feature_ph",
+        "feature_tds_mg_l"
+      ],
+      "status": "experimental_not_deployment_approved",
+      "artifact_sha256": "2f442b00cbff9117ab4d0e3c12462d8302720b46728d21f7ff79e3423d5a4121",
+      "dataset_sha256": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+      "dataset_source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+      "license": "Other (Open); reuse scope unresolved; local research only; no redistribution",
+      "seed": 42,
+      "python": "3.12.10",
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "configuration": {
+        "memory": null,
+        "steps": [
+          [
+            "standardscaler",
+            "StandardScaler()"
+          ],
+          [
+            "oneclasssvm",
+            "OneClassSVM(nu=0.05)"
+          ]
+        ],
+        "transform_input": [
+          "X_val"
+        ],
+        "verbose": false,
+        "standardscaler": "StandardScaler()",
+        "oneclasssvm": "OneClassSVM(nu=0.05)",
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "oneclasssvm__cache_size": 200,
+        "oneclasssvm__coef0": 0.0,
+        "oneclasssvm__degree": 3,
+        "oneclasssvm__gamma": "scale",
+        "oneclasssvm__kernel": "rbf",
+        "oneclasssvm__max_iter": -1,
+        "oneclasssvm__nu": 0.05,
+        "oneclasssvm__shrinking": true,
+        "oneclasssvm__tol": 0.001,
+        "oneclasssvm__verbose": false
+      },
+      "task": "unsupervised_anomaly",
+      "fit_rows": 909,
+      "test_summary": {
+        "algorithm": "one_class_svm",
+        "fit_n": 909,
+        "test_n": 228,
+        "flagged_n": 13,
+        "flagged_fraction": 0.05701754385964912,
+        "decision_score_min": -7.055601724306679,
+        "decision_score_max": 0.6989536503886074,
+        "accuracy": null,
+        "interpretation": "statistical novelty only; no event labels"
+      },
+      "trained_at_utc": "2026-12-13T18:16:16.524452+00:00"
+    }
+  },
+  "code_revision": "e6c751c6f8ba6425ab1d01a5614e90464e8641cc",
+  "completed_at_utc": "2026-12-13T18:16:16.865537+00:00"
+}

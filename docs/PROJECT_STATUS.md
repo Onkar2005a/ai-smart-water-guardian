@@ -1,15 +1,15 @@
 # Project status
 
 **As of:** 2026-12-13 (Asia/Calcutta)
-**Current milestone:** 5 — Dataset collection, EDA and ML preparation
-**State:** Milestone 5 implementation and verification are complete; awaiting user approval before Milestone 6 model training and evaluation.
+**Current milestone:** 6 — Machine learning model training and evaluation
+**State:** Milestone 6 exploratory training and verification complete; awaiting approval before ML-backend integration.
 
 ## Milestones
 
 - Milestone 0 scaffold, Milestone 1 database design, and Milestone 2 backend/security implementation are approved.
 - Milestone 3 design system and application foundation are accepted.
 - Milestone 4 adds the completed dashboard, functional application pages, live backend integration, and domestic/industrial site onboarding. Its technical implementation is approved.
-- Milestone 5 acquired and profiled two official NWDP datasets, added source-preserving preprocessing, an EDA script/notebook and charts, feasibility analysis, an evaluation plan, and preprocessing integrity tests. It is complete pending user approval; no ML model was trained.
+- Milestone 5 acquired and profiled two official NWDP datasets, added source-preserving preprocessing, an EDA script/notebook and charts, feasibility analysis, an evaluation plan, and preprocessing integrity tests. It is approved with documented dataset limitations.
 
 ## SQL Server and database
 
@@ -46,7 +46,7 @@
 ## Security and repository status
 
 - Runtime and migration credentials remain in ACL-restricted files under `%LOCALAPPDATA%\AIWaterGuardian`, outside the OneDrive workspace. Git ignores environment files, virtual environments, caches, and generated build artifacts.
-- Physical actuator control, ML model training, and deployment are out of scope and have not started.
+- Physical actuator control and deployment remain disabled; Milestone 6 training is offline exploratory only.
 
 ## Milestone 5 — ML data preparation (2026-12-13)
 
@@ -62,3 +62,14 @@
 - Confirm ESP32 board/sensor models, calibration policy, physical ranges, device transport, and field safety review.
 - Approve operating jurisdiction, evidence, and qualified policy before making any water-safety interpretation.
 - Decide retention, deployment topology, SQL Server edition/licensing, and production certificate validation before deployment.
+
+## Milestone 6 — exploratory training (2026-12-13)
+
+- Additional dataset/label/license review is in `ml/reports/training/DATASET_RESEARCH.md`. Classification remains blocked; derived aquaculture scoring labels are not independent quality references. No manufactured labels or water-safety claim.
+- Nine actual local Joblib pipelines and metadata cards exist under Git-ignored `ml/models/exploratory/`. Sources are not merged; only direct CWC pH/TDS values are used. CWC reuse scope beyond Other (Open) remains unresolved; artifacts are local research only, not distributed or deployment approved.
+- Forecasts target next recorded samples with irregular elapsed horizons. Train before 2023, validation 2023, test origins 2024 onward; no crossing target boundary or train-fit preprocessing leakage. Chronological CV, feature ablation, station statistics, and per-station metrics are versioned.
+- Validation-selected pH Random Forest: test MAE 0.244314, RMSE 0.324639, R² -0.169900 on 215 samples; worse than persistence/moving average. TDS persistence wins validation: final MAE 93.850242 mg/L, RMSE 251.132594, R² 0.342801 on 207 samples. No learned model is recommended for deployment.
+- Anomaly tests: Isolation Forest 12/228, novelty LOF 39/228, One-Class SVM 13/228 flagged. These are statistical flags; no anomaly accuracy is available without labels.
+- `ml/src/train.py`, `ml/src/infer.py`, the training notebook, reports and charts are implemented. Missing/nonfinite/schema-invalid inputs, unknown stations and checksum failures are rejected. Offline outputs are explicitly experimental; FastAPI still returns `model_unavailable`.
+- Verification: backend live SQL Server regressions 28 passed (two existing deprecation warnings); frontend tests 5 passed. Offline combined tests passed with the live integration test skipped in that run; the separate live run passed it. Final ML suite: 12 passed; training notebook: 9 cells / 18 outputs exercised. Results are recorded in the training report.
+- Remaining gates: confirm source rights for redistribution/deployment; acquire independent labels or expert-reviewed anomalies; validate hardware calibration, transfer and appropriate horizons before integration or operational claims.

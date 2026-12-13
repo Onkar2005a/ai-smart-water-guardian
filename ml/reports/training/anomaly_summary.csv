@@ -1,0 +1,4 @@
+algorithm,fit_n,test_n,flagged_n,flagged_fraction,decision_score_min,decision_score_max,accuracy,interpretation
+isolation_forest,909,228,12,0.05263157894736842,-0.16147687045022807,0.1973113470938903,,statistical novelty only; no event labels
+local_outlier_factor,909,228,39,0.17105263157894737,-3.0269646343437104,0.5251901943540853,,statistical novelty only; no event labels
+one_class_svm,909,228,13,0.05701754385964912,-7.055601724306679,0.6989536503886074,,statistical novelty only; no event labels

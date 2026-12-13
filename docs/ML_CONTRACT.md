@@ -1,4 +1,4 @@
-# ML contract (data preparation complete; model training pending)
+# ML contract (exploratory models trained; integration pending)
 
 Dataset intake, preprocessing, EDA, evaluation design, and later training live in `ml/`; online inference is called through the backend. Models are trained in reproducible, explicit jobs, never inside an API request. Milestone 5 acquired two NWDP source extracts and profiled them; no model was fitted and no accuracy, forecast, anomaly, or safety score is claimed. Current dataset cards and feasibility conclusions are in `ml/DATASETS.md` and `ml/FEASIBILITY_REPORT.md`. The backend's current inference response remains explicitly `model_unavailable`.
 
@@ -45,3 +45,15 @@ Model outputs are decision support and must not be rendered as proof of potabili
 - The preprocessing pipeline retains source/canonical numeric values while adding nullable coarse screens for pH outside 0–14 and negative TDS/turbidity. These are not regulatory or safety thresholds; no screened values or rows are silently dropped. Temperature and water-level limits remain undefined pending source/sensor specifications.
 - Current regression tests cover parser integrity on explicitly labeled inline fixtures; they do not represent observed water measurements.
 
+
+## Milestone 6 exploratory model boundary
+
+Nine scikit-learn pipelines are trained and saved locally under `ml/models/exploratory/`: Linear Regression, Random Forest Regressor and Gradient Boosting Regressor for pH and TDS, plus Isolation Forest, novelty LOF and One-Class SVM. Persistence and three-sample moving average are compared as baselines. All files are experimental, excluded from Git, and not registered in FastAPI/SQL Server. The live status remains `model_unavailable`.
+
+Classification remains blocked: additional Zenodo/Mendeley/UCI/Kaggle/research review did not establish independent, hardware-compatible verified labels. CWC rights metadata remains Other (Open), with artifact redistribution/commercial scope unresolved. Local research results and attribution are documented in `ml/reports/training/DATASET_RESEARCH.md`; no artifact or raw extract is distributed.
+
+Forecast schema `cwc-offline-v1` uses current, lag1, lag2, mean3, std3, backward rate/day, expanding station mean, and origin-month sine/cosine. Forecasts target the next recorded same-station manual observation, not a fixed time horizon or ESP32 stream. Train targets precede 2023; validation origins/targets fall within 2023; test origins are from 2024 onward. Cross-boundary pairs are excluded. Only prior/current observed history is used; scalers fit train only. Earlier missing values remain missing and are skipped by expanding mean; latest three consecutive source observations must be complete. No unseen-station support or hardware generalization is claimed.
+
+Offline `ml.src.infer` loads only named trusted local checksummed files, requires explicit experimental-use acknowledgement, rejects invalid/missing/nonfinite inputs, derives features from history, and returns `status=experimental`, schema/model version, task/unit/horizon, limitations, and `deployment_approved=false`. Anomaly decision scores are not probabilities, and novelty flags do not confirm contamination. No actuator integration exists. Backend API contracts have not changed.
+
+Validation MAE selected Random Forest for pH, but final-test MAE was worse than both baselines. TDS validation selected persistence. No learned forecast or anomaly detector is deployment approved. Actual metrics, chronological folds, per-station results, feature ablations, charts, notebook, configuration and artifact checksums are documented in `ml/reports/training/TRAINING_REPORT.md` and `run_manifest.json`. Approval is required before ML-backend integration; deployment validation and source reuse clearance remain additional gates.

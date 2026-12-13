@@ -1,0 +1,45 @@
+station,feature,source_rows,missing,gap_min_days,gap_median_days,gap_max_days,eligible
+Alladupalli,feature_ph,121,0,5.0,10.0,119.0,118
+Anakapalli,feature_ph,145,0,0.010416666666666666,10.004861111111111,31.000694444444445,142
+Annamayya Project,feature_ph,1,0,,,,0
+Bawapuram,feature_ph,45,0,7.979166666666667,10.97048611111111,162.01041666666666,42
+Chennur,feature_ph,116,0,7.0,10.0,146.0,113
+GodavariRlyBridge(Rajahmundry),feature_ph,41,0,7.947916666666667,10.046875,191.96180555555554,38
+Kamalapuram,feature_ph,44,0,4.0,10.0,373.0,41
+Keesara,feature_ph,45,0,8.0,10.5,191.97916666666666,42
+Mantralayam,feature_ph,45,0,8.0,10.500347222222222,162.0,42
+Marella,feature_ph,42,0,8.0,10.03125,191.96875,39
+Melliaputti,feature_ph,115,0,0.013194444444444444,10.005902777777777,32.00486111111111,112
+Munugodu,feature_ph,43,0,7.979166666666667,10.989583333333332,191.99305555555554,40
+Naidupet,feature_ph,83,0,3.0,10.0,290.0,80
+Nandipalli,feature_ph,107,0,5.0,10.0,232.0,104
+Nellore CWC,feature_ph,34,0,2.0,11.0,275.0,31
+Paleru Bridge,feature_ph,44,0,8.0,11.0,191.97916666666666,41
+Polavaram site,feature_ph,40,1,8.0,10.958333333333334,178.96527777777777,33
+Singavaram,feature_ph,28,0,8.0,10.0,284.0,25
+Srikakulam,feature_ph,146,1,0.041666666666666664,10.004861111111111,31.018055555555556,139
+Sullurpet,feature_ph,53,0,3.0,10.0,290.0,50
+Tadipatri,feature_ph,50,0,4.0,10.0,311.0,47
+Vijayawada,feature_ph,46,0,0.041666666666666664,10.020833333333334,192.0,43
+Alladupalli,feature_tds_mg_l,121,0,5.0,10.0,119.0,118
+Anakapalli,feature_tds_mg_l,145,3,0.010416666666666666,10.004861111111111,31.000694444444445,131
+Annamayya Project,feature_tds_mg_l,1,0,,,,0
+Bawapuram,feature_tds_mg_l,45,0,7.979166666666667,10.97048611111111,162.01041666666666,42
+Chennur,feature_tds_mg_l,116,0,7.0,10.0,146.0,113
+GodavariRlyBridge(Rajahmundry),feature_tds_mg_l,41,2,7.947916666666667,10.046875,191.96180555555554,30
+Kamalapuram,feature_tds_mg_l,44,0,4.0,10.0,373.0,41
+Keesara,feature_tds_mg_l,45,1,8.0,10.5,191.97916666666666,38
+Mantralayam,feature_tds_mg_l,45,1,8.0,10.500347222222222,162.0,38
+Marella,feature_tds_mg_l,42,1,8.0,10.03125,191.96875,35
+Melliaputti,feature_tds_mg_l,115,3,0.013194444444444444,10.005902777777777,32.00486111111111,100
+Munugodu,feature_tds_mg_l,43,1,7.979166666666667,10.989583333333332,191.99305555555554,36
+Naidupet,feature_tds_mg_l,83,0,3.0,10.0,290.0,80
+Nandipalli,feature_tds_mg_l,107,0,5.0,10.0,232.0,104
+Nellore CWC,feature_tds_mg_l,34,0,2.0,11.0,275.0,31
+Paleru Bridge,feature_tds_mg_l,44,1,8.0,11.0,191.97916666666666,37
+Polavaram site,feature_tds_mg_l,40,2,8.0,10.958333333333334,178.96527777777777,29
+Singavaram,feature_tds_mg_l,28,0,8.0,10.0,284.0,25
+Srikakulam,feature_tds_mg_l,146,5,0.041666666666666664,10.004861111111111,31.018055555555556,126
+Sullurpet,feature_tds_mg_l,53,0,3.0,10.0,290.0,50
+Tadipatri,feature_tds_mg_l,50,0,4.0,10.0,311.0,47
+Vijayawada,feature_tds_mg_l,46,0,0.041666666666666664,10.020833333333334,192.0,43
