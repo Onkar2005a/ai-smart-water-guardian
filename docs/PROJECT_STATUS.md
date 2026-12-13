@@ -1,8 +1,8 @@
 # Project status
 
-**As of:** 2026-12-13 (Asia/Calcutta)
-**Current milestone:** 6 — Machine learning model training and evaluation
-**State:** Milestone 6 exploratory training and verification complete; awaiting approval before ML-backend integration.
+**As of:** 2026-12-14 (Asia/Calcutta)
+**Current milestone:** 7 — ML, backend and frontend integration
+**State:** Milestone 6 approved; Milestone 7 integration complete, verification recorded below; awaiting approval.
 
 ## Milestones
 
@@ -73,3 +73,13 @@
 - `ml/src/train.py`, `ml/src/infer.py`, the training notebook, reports and charts are implemented. Missing/nonfinite/schema-invalid inputs, unknown stations and checksum failures are rejected. Offline outputs are explicitly experimental; FastAPI still returns `model_unavailable`.
 - Verification: backend live SQL Server regressions 28 passed (two existing deprecation warnings); frontend tests 5 passed. Offline combined tests passed with the live integration test skipped in that run; the separate live run passed it. Final ML suite: 12 passed; training notebook: 9 cells / 18 outputs exercised. Results are recorded in the training report.
 - Remaining gates: confirm source rights for redistribution/deployment; acquire independent labels or expert-reviewed anomalies; validate hardware calibration, transfer and appropriate horizons before integration or operational claims.
+
+## Milestone 7 — integration (2026-12-14)
+
+- Central model catalog preserves nine experimental CWC versions, provenance, actual metrics, checksums, runtime versions, training dates and limitations. Rights remain unconfirmed; learned forecasts have no baseline approval; no input batches are authorized. None is activated. Experimental inference defaults disabled and requires global admin plus independent rights, compatible inputs and reviewed provenance bindings.
+- Site-scoped registry/inference/assessment routes are implemented. Validated persistence reuses the existing repository and same-site/model-version checks; experimental persistence is disabled. No migrations, credential changes, runtime permission broadening, new model training or actuator activation.
+- AI Predictions now shows historical algorithm comparison charts/table, model/version details and restrictions, deterministic sample assessment, and real prediction/forecast/novelty history. Current prediction state remains unavailable/empty. No sample predictions, confidence scores or accuracy are fabricated.
+- Domestic reference comparisons use documented IS 10500 acceptable pH/TDS/turbidity limits; do not certify safety. Industrial sites have no guessed default limits. Simulation, stale/missing/invalid/ambiguous samples and unsupported parameter limits remain insufficient.
+- Research and calibrated ESP32/reference-laboratory/retraining workflow are in `ESP32_DATA_AND_RETRAINING.md`. Independent hardware-compatible classification labels and CWC reuse scope remain unresolved.
+
+- Verification: all backend and ML tests with live SQL Server integration **48 passed**, two existing non-failing Starlette deprecation warnings. Frontend **4 files / 8 tests passed**; TypeScript, ESLint and production build passed. Dependency consistency and Git whitespace checks passed. SQL integration used existing protected runtime credentials; no secrets were printed or tracked. No browser screenshot review was performed for this milestone; frontend states were verified through component tests and production compilation.

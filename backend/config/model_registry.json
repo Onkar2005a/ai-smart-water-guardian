@@ -1,0 +1,653 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "name": "feature_ph_linear_regression",
+      "version": "exploratory-v1",
+      "algorithm": "linear_regression",
+      "task": "forecast",
+      "status": "experimental",
+      "feature_schema": "cwc-offline-v1",
+      "features": [
+        "current",
+        "lag1",
+        "lag2",
+        "mean3",
+        "std3",
+        "rate_per_day",
+        "station_past_mean",
+        "month_sin",
+        "month_cos"
+      ],
+      "artifact": "feature_ph_linear_regression.joblib",
+      "checksum": "76d59d530ddf37a8832495ed522ec13f78e1811be27de753ab59a64283313a05",
+      "trained_at": "2026-12-13T18:16:12.385544+00:00",
+      "dataset": {
+        "source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+        "checksum": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+        "name": "CWC Andhra Pradesh manual chemistry",
+        "license": "Other (Open); reuse scope unresolved; local research only; no redistribution"
+      },
+      "license_authorized": false,
+      "license_evidence": null,
+      "baseline_approved": false,
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "metrics": {
+        "validation": {
+          "mae": 0.21679732890064482,
+          "rmse": 0.5679478136724662,
+          "r2": -1.0081935573265266
+        },
+        "test": {
+          "mae": 0.227304098056836,
+          "rmse": 0.30812082355377374,
+          "r2": -0.0538751672589981
+        },
+        "anomaly_summary": null
+      },
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "known_stations": [
+        "Alladupalli",
+        "Anakapalli",
+        "Bawapuram",
+        "Chennur",
+        "GodavariRlyBridge(Rajahmundry)",
+        "Kamalapuram",
+        "Keesara",
+        "Mantralayam",
+        "Marella",
+        "Melliaputti",
+        "Munugodu",
+        "Naidupet",
+        "Nandipalli",
+        "Nellore CWC",
+        "Paleru Bridge",
+        "Polavaram site",
+        "Singavaram",
+        "Srikakulam",
+        "Sullurpet",
+        "Tadipatri",
+        "Vijayawada"
+      ]
+    },
+    {
+      "name": "feature_ph_random_forest",
+      "version": "exploratory-v1",
+      "algorithm": "random_forest",
+      "task": "forecast",
+      "status": "experimental",
+      "feature_schema": "cwc-offline-v1",
+      "features": [
+        "current",
+        "lag1",
+        "lag2",
+        "mean3",
+        "std3",
+        "rate_per_day",
+        "station_past_mean",
+        "month_sin",
+        "month_cos"
+      ],
+      "artifact": "feature_ph_random_forest.joblib",
+      "checksum": "bb82b91e209c94f8785fed5e560339169b04923ebc268644707dff7d4aaffd7b",
+      "trained_at": "2026-12-13T18:16:13.036899+00:00",
+      "dataset": {
+        "source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+        "checksum": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+        "name": "CWC Andhra Pradesh manual chemistry",
+        "license": "Other (Open); reuse scope unresolved; local research only; no redistribution"
+      },
+      "license_authorized": false,
+      "license_evidence": null,
+      "baseline_approved": false,
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "metrics": {
+        "validation": {
+          "mae": 0.1958430255645856,
+          "rmse": 0.3091730606944463,
+          "r2": 0.40489719679719016
+        },
+        "test": {
+          "mae": 0.24431354513990697,
+          "rmse": 0.3246391096009834,
+          "r2": -0.1699000198404943
+        },
+        "anomaly_summary": null
+      },
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "known_stations": [
+        "Alladupalli",
+        "Anakapalli",
+        "Bawapuram",
+        "Chennur",
+        "GodavariRlyBridge(Rajahmundry)",
+        "Kamalapuram",
+        "Keesara",
+        "Mantralayam",
+        "Marella",
+        "Melliaputti",
+        "Munugodu",
+        "Naidupet",
+        "Nandipalli",
+        "Nellore CWC",
+        "Paleru Bridge",
+        "Polavaram site",
+        "Singavaram",
+        "Srikakulam",
+        "Sullurpet",
+        "Tadipatri",
+        "Vijayawada"
+      ]
+    },
+    {
+      "name": "feature_ph_gradient_boosting",
+      "version": "exploratory-v1",
+      "algorithm": "gradient_boosting",
+      "task": "forecast",
+      "status": "experimental",
+      "feature_schema": "cwc-offline-v1",
+      "features": [
+        "current",
+        "lag1",
+        "lag2",
+        "mean3",
+        "std3",
+        "rate_per_day",
+        "station_past_mean",
+        "month_sin",
+        "month_cos"
+      ],
+      "artifact": "feature_ph_gradient_boosting.joblib",
+      "checksum": "29b59a9bff317cebce9e9394091bb79f40897bad008b3e48840ee018c2343e88",
+      "trained_at": "2026-12-13T18:16:13.221954+00:00",
+      "dataset": {
+        "source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+        "checksum": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+        "name": "CWC Andhra Pradesh manual chemistry",
+        "license": "Other (Open); reuse scope unresolved; local research only; no redistribution"
+      },
+      "license_authorized": false,
+      "license_evidence": null,
+      "baseline_approved": false,
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "metrics": {
+        "validation": {
+          "mae": 0.2160070976926416,
+          "rmse": 0.35324665089042184,
+          "r2": 0.22313633140883504
+        },
+        "test": {
+          "mae": 0.23845874354377777,
+          "rmse": 0.3287348579423673,
+          "r2": -0.19960588204395702
+        },
+        "anomaly_summary": null
+      },
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "known_stations": [
+        "Alladupalli",
+        "Anakapalli",
+        "Bawapuram",
+        "Chennur",
+        "GodavariRlyBridge(Rajahmundry)",
+        "Kamalapuram",
+        "Keesara",
+        "Mantralayam",
+        "Marella",
+        "Melliaputti",
+        "Munugodu",
+        "Naidupet",
+        "Nandipalli",
+        "Nellore CWC",
+        "Paleru Bridge",
+        "Polavaram site",
+        "Singavaram",
+        "Srikakulam",
+        "Sullurpet",
+        "Tadipatri",
+        "Vijayawada"
+      ]
+    },
+    {
+      "name": "feature_tds_mg_l_linear_regression",
+      "version": "exploratory-v1",
+      "algorithm": "linear_regression",
+      "task": "forecast",
+      "status": "experimental",
+      "feature_schema": "cwc-offline-v1",
+      "features": [
+        "current",
+        "lag1",
+        "lag2",
+        "mean3",
+        "std3",
+        "rate_per_day",
+        "station_past_mean",
+        "month_sin",
+        "month_cos"
+      ],
+      "artifact": "feature_tds_mg_l_linear_regression.joblib",
+      "checksum": "a9b0da17591cd172cfca5d6a315e7c4c3ecf679bfcda45e6af006ec4d05e901a",
+      "trained_at": "2026-12-13T18:16:14.608639+00:00",
+      "dataset": {
+        "source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+        "checksum": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+        "name": "CWC Andhra Pradesh manual chemistry",
+        "license": "Other (Open); reuse scope unresolved; local research only; no redistribution"
+      },
+      "license_authorized": false,
+      "license_evidence": null,
+      "baseline_approved": false,
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "metrics": {
+        "validation": {
+          "mae": 75.89111206036992,
+          "rmse": 107.1544204102962,
+          "r2": 0.7429787067917764
+        },
+        "test": {
+          "mae": 98.598960160246,
+          "rmse": 242.10103279388076,
+          "r2": 0.3892206630703806
+        },
+        "anomaly_summary": null
+      },
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "known_stations": [
+        "Alladupalli",
+        "Anakapalli",
+        "Bawapuram",
+        "Chennur",
+        "GodavariRlyBridge(Rajahmundry)",
+        "Kamalapuram",
+        "Keesara",
+        "Mantralayam",
+        "Marella",
+        "Melliaputti",
+        "Munugodu",
+        "Naidupet",
+        "Nandipalli",
+        "Nellore CWC",
+        "Paleru Bridge",
+        "Polavaram site",
+        "Singavaram",
+        "Srikakulam",
+        "Sullurpet",
+        "Tadipatri",
+        "Vijayawada"
+      ]
+    },
+    {
+      "name": "feature_tds_mg_l_random_forest",
+      "version": "exploratory-v1",
+      "algorithm": "random_forest",
+      "task": "forecast",
+      "status": "experimental",
+      "feature_schema": "cwc-offline-v1",
+      "features": [
+        "current",
+        "lag1",
+        "lag2",
+        "mean3",
+        "std3",
+        "rate_per_day",
+        "station_past_mean",
+        "month_sin",
+        "month_cos"
+      ],
+      "artifact": "feature_tds_mg_l_random_forest.joblib",
+      "checksum": "5be99155ba7272fc4d3ed9de2a75db2286c63909023b0b6224a44fe01586e53e",
+      "trained_at": "2026-12-13T18:16:15.110396+00:00",
+      "dataset": {
+        "source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+        "checksum": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+        "name": "CWC Andhra Pradesh manual chemistry",
+        "license": "Other (Open); reuse scope unresolved; local research only; no redistribution"
+      },
+      "license_authorized": false,
+      "license_evidence": null,
+      "baseline_approved": false,
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "metrics": {
+        "validation": {
+          "mae": 75.73570142784297,
+          "rmse": 111.69407480667059,
+          "r2": 0.7207397056383309
+        },
+        "test": {
+          "mae": 102.34481449505017,
+          "rmse": 268.0493142358345,
+          "r2": 0.25127824393115095
+        },
+        "anomaly_summary": null
+      },
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "known_stations": [
+        "Alladupalli",
+        "Anakapalli",
+        "Bawapuram",
+        "Chennur",
+        "GodavariRlyBridge(Rajahmundry)",
+        "Kamalapuram",
+        "Keesara",
+        "Mantralayam",
+        "Marella",
+        "Melliaputti",
+        "Munugodu",
+        "Naidupet",
+        "Nandipalli",
+        "Nellore CWC",
+        "Paleru Bridge",
+        "Polavaram site",
+        "Singavaram",
+        "Srikakulam",
+        "Sullurpet",
+        "Tadipatri",
+        "Vijayawada"
+      ]
+    },
+    {
+      "name": "feature_tds_mg_l_gradient_boosting",
+      "version": "exploratory-v1",
+      "algorithm": "gradient_boosting",
+      "task": "forecast",
+      "status": "experimental",
+      "feature_schema": "cwc-offline-v1",
+      "features": [
+        "current",
+        "lag1",
+        "lag2",
+        "mean3",
+        "std3",
+        "rate_per_day",
+        "station_past_mean",
+        "month_sin",
+        "month_cos"
+      ],
+      "artifact": "feature_tds_mg_l_gradient_boosting.joblib",
+      "checksum": "7870570a3c6553c460da1bc5b5c551a2fffef0e44e1e765d49552468c6f63e81",
+      "trained_at": "2026-12-13T18:16:15.303851+00:00",
+      "dataset": {
+        "source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+        "checksum": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+        "name": "CWC Andhra Pradesh manual chemistry",
+        "license": "Other (Open); reuse scope unresolved; local research only; no redistribution"
+      },
+      "license_authorized": false,
+      "license_evidence": null,
+      "baseline_approved": false,
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "metrics": {
+        "validation": {
+          "mae": 75.87317851991669,
+          "rmse": 109.55675782143682,
+          "r2": 0.7313249959174758
+        },
+        "test": {
+          "mae": 101.23567642843483,
+          "rmse": 262.9191159789932,
+          "r2": 0.2796635708661145
+        },
+        "anomaly_summary": null
+      },
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "known_stations": [
+        "Alladupalli",
+        "Anakapalli",
+        "Bawapuram",
+        "Chennur",
+        "GodavariRlyBridge(Rajahmundry)",
+        "Kamalapuram",
+        "Keesara",
+        "Mantralayam",
+        "Marella",
+        "Melliaputti",
+        "Munugodu",
+        "Naidupet",
+        "Nandipalli",
+        "Nellore CWC",
+        "Paleru Bridge",
+        "Polavaram site",
+        "Singavaram",
+        "Srikakulam",
+        "Sullurpet",
+        "Tadipatri",
+        "Vijayawada"
+      ]
+    },
+    {
+      "name": "isolation_forest",
+      "version": "exploratory-v1",
+      "algorithm": "isolation_forest",
+      "task": "anomaly",
+      "status": "experimental",
+      "feature_schema": "cwc-offline-v1",
+      "features": [
+        "feature_ph",
+        "feature_tds_mg_l"
+      ],
+      "artifact": "isolation_forest.joblib",
+      "checksum": "05e228a9ee048369ca070a3604325f09e03eb65327fa7a1aa0ad56cb51102578",
+      "trained_at": "2026-12-13T18:16:16.459676+00:00",
+      "dataset": {
+        "source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+        "checksum": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+        "name": "CWC Andhra Pradesh manual chemistry",
+        "license": "Other (Open); reuse scope unresolved; local research only; no redistribution"
+      },
+      "license_authorized": false,
+      "license_evidence": null,
+      "baseline_approved": false,
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "metrics": {
+        "validation": null,
+        "test": null,
+        "anomaly_summary": {
+          "algorithm": "isolation_forest",
+          "fit_n": 909,
+          "test_n": 228,
+          "flagged_n": 12,
+          "flagged_fraction": 0.05263157894736842,
+          "decision_score_min": -0.16147687045022807,
+          "decision_score_max": 0.1973113470938903,
+          "accuracy": null,
+          "interpretation": "statistical novelty only; no event labels"
+        }
+      },
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "known_stations": []
+    },
+    {
+      "name": "local_outlier_factor",
+      "version": "exploratory-v1",
+      "algorithm": "local_outlier_factor",
+      "task": "anomaly",
+      "status": "experimental",
+      "feature_schema": "cwc-offline-v1",
+      "features": [
+        "feature_ph",
+        "feature_tds_mg_l"
+      ],
+      "artifact": "local_outlier_factor.joblib",
+      "checksum": "f3f913b6c3508e9a7c3953dfcf7eb16d295bd0c0983313ba239e9904609edb07",
+      "trained_at": "2026-12-13T18:16:16.495823+00:00",
+      "dataset": {
+        "source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+        "checksum": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+        "name": "CWC Andhra Pradesh manual chemistry",
+        "license": "Other (Open); reuse scope unresolved; local research only; no redistribution"
+      },
+      "license_authorized": false,
+      "license_evidence": null,
+      "baseline_approved": false,
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "metrics": {
+        "validation": null,
+        "test": null,
+        "anomaly_summary": {
+          "algorithm": "local_outlier_factor",
+          "fit_n": 909,
+          "test_n": 228,
+          "flagged_n": 39,
+          "flagged_fraction": 0.17105263157894737,
+          "decision_score_min": -3.0269646343437104,
+          "decision_score_max": 0.5251901943540853,
+          "accuracy": null,
+          "interpretation": "statistical novelty only; no event labels"
+        }
+      },
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "known_stations": []
+    },
+    {
+      "name": "one_class_svm",
+      "version": "exploratory-v1",
+      "algorithm": "one_class_svm",
+      "task": "anomaly",
+      "status": "experimental",
+      "feature_schema": "cwc-offline-v1",
+      "features": [
+        "feature_ph",
+        "feature_tds_mg_l"
+      ],
+      "artifact": "one_class_svm.joblib",
+      "checksum": "2f442b00cbff9117ab4d0e3c12462d8302720b46728d21f7ff79e3423d5a4121",
+      "trained_at": "2026-12-13T18:16:16.524452+00:00",
+      "dataset": {
+        "source": "https://nwdp.nwic.gov.in/en/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc/resource/b984b7a9-958b-4d46-8f6d-02ccbc8afdcf",
+        "checksum": "3b6a050078a3c4483f9e3760db13c457193a118db47e9ebd428901a808e3f90d",
+        "name": "CWC Andhra Pradesh manual chemistry",
+        "license": "Other (Open); reuse scope unresolved; local research only; no redistribution"
+      },
+      "license_authorized": false,
+      "license_evidence": null,
+      "baseline_approved": false,
+      "supported_conditions": "CWC known-station manual samples only; complete history; next recorded observation; no fixed time horizon",
+      "limitations": [
+        "No independent contamination labels",
+        "No ESP32 transfer validation",
+        "No unseen-site evaluation",
+        "No safety certification",
+        "No physical control"
+      ],
+      "metrics": {
+        "validation": null,
+        "test": null,
+        "anomaly_summary": {
+          "algorithm": "one_class_svm",
+          "fit_n": 909,
+          "test_n": 228,
+          "flagged_n": 13,
+          "flagged_fraction": 0.05701754385964912,
+          "decision_score_min": -7.055601724306679,
+          "decision_score_max": 0.6989536503886074,
+          "accuracy": null,
+          "interpretation": "statistical novelty only; no event labels"
+        }
+      },
+      "package_versions": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.10.0",
+        "joblib": "1.6.0"
+      },
+      "known_stations": []
+    }
+  ]
+}

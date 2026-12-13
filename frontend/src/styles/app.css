@@ -683,3 +683,9 @@
   .overview-hero { min-height: 302px; }
   .overview-hero__art { min-height: 302px; }
 }
+.model-registry-entry { border-top: 1px solid var(--border, #d5e4e6); padding: 1rem 0; }
+.model-registry-entry summary { cursor: pointer; font-weight: 500; line-height: 1.8; overflow-wrap: anywhere; }
+.model-registry-entry dl { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 3fr); gap: .65rem 1rem; margin-top: 1rem; font-size: .875rem; }
+.model-registry-entry dd { margin: 0; overflow-wrap: anywhere; }
+.artifact-checksum { font-family: monospace; font-size: .75rem; }
+@media (max-width: 600px) { .model-registry-entry dl { grid-template-columns: minmax(0, 1fr); } .model-registry-entry dt { font-weight: 600; } }

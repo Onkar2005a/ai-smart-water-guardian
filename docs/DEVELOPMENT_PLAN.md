@@ -32,7 +32,7 @@ The Overview follows the approved composition, adds an industrial operations var
 
 Read all shared contracts; installed the ML/EDA stack in the existing Python 3.12 environment; acquired CWC and CPCB NWDP source CSVs; recorded URLs, metadata, license caveats, dimensions, checksums, units, provenance and limitations; created source-preserving preprocessing, a reproducible EDA script and notebook, charts, data dictionary, feasibility report, evaluation configuration, and parser tests. The two raw sources remain separate and Git-ignored. Preprocessing tests pass (5 passed); EDA artifacts regenerate from actual source files; all notebook cells execute. No model is trained. Classification is blocked for lack of verified labels; CWC pH/TDS only allows cautious manual-sample exploratory research, not validation of the ESP32 real-time stream; anomaly screening has no ground truth. See `ml/FEASIBILITY_REPORT.md`. User approved Milestone 5 with the documented limitations.
 
-## Milestone 6 — Machine learning training and evaluation (approval pending)
+## Milestone 6 — Machine learning training and evaluation (approved)
 
 Per the user's revised sequence, trained and compared offline CWC pH/TDS regressors and baselines, plus unsupervised novelty detectors. Actual metrics, rights limits, artifact metadata, plots, notebook and inference scripts are in `ml/reports/training/`. Classification remains blocked without independent traceable labels. No learned model demonstrated sufficient evidence for deployment; live backend remains model_unavailable. Wait for approval before ML-backend integration.
 
@@ -69,3 +69,7 @@ Four development chats may own frontend, backend, database, and AI/ML respective
 9. Actual development chat owners are not yet assigned; shared documentation is the coordination baseline.
 10. Publicly registered users start without roles or site access. Domestic self-service creates one site-scoped owner membership; industrial requests require an administrator decision. See `API_CONTRACT.md`.
 
+
+## Milestone 7 — ML, backend and frontend integration (approval pending)
+
+The user's revised sequence supersedes the earlier proposed Milestone 7 handoff scope. Implemented centralized registry, licensing/experimental/inference/domain/input-provenance gates, validated persistence wiring, deterministic reference assessment, complete AI Predictions evidence/history UI, and future calibrated ESP32 collection/retraining documentation. Nine CWC entries remain inactive; no deployment or actuator control. See PROJECT_STATUS and ML_INTEGRATION for verification and limitations. Wait for user approval after this milestone.

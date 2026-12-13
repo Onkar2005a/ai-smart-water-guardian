@@ -57,3 +57,7 @@ The overview, monitoring, predictions, purification/history, devices/sensors, re
 
 See open questions and risks in `DEVELOPMENT_PLAN.md`: deployment/network assumptions, device transport, tenant model, dataset/license and intended label semantics, supported sensors/units/calibration, retention, and control scope.
 
+
+## Milestone 7 ML integration boundary
+
+Backend central model registry loads reviewed JSON metadata independently of Joblib, exposes historical evaluation and enforces separate status, licensing, baseline and input-provenance gates. Default CWC entries are inactive; no catalog read deserializes models. The trusted loader checks path containment, exact-byte checksums and runtime compatibility before loading. PredictionService/repository remain the validated persistence boundary; no schema migration or runtime privilege expansion was needed. Deterministic reference assessment is a separate service using a same-site single sample batch. The frontend queries registry, history and assessment through the existing API client/TanStack Query; no fake outputs or browser-side ML are added. See `ML_INTEGRATION.md`.

@@ -2,9 +2,9 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useReducedMotion } from 'framer-motion';
 import {
-  Activity, AlertTriangle, Bell, Check, ChevronDown, CircleAlert, ClipboardList, Cpu,
+  Activity, AlertTriangle, Bell, Check, ChevronDown, ClipboardList, Cpu,
   Download, Droplet, Factory, Filter, KeyRound, LineChart, LockKeyhole, Plus, Radio,
-  RefreshCw, Settings2, ShieldCheck, Sparkles, Waves, X,
+  RefreshCw, Settings2, ShieldCheck, Waves, X,
 } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { apiRequest } from '../api/client';
@@ -63,17 +63,7 @@ export function MonitoringPage() {
   </SectionFrame>;
 }
 
-export function PredictionsPage() {
-  const { site } = useActiveSite();
-  const predictions = useSiteQuery('predictions', waterGuardianApi.predictions);
-  if (!site) return <SectionFrame><PageHeading eyebrow="MODEL OUTPUTS" title="AI predictions" description="Project model status and persisted inferences." icon={Sparkles} /><NoSitePanel /></SectionFrame>;
-  const inference = predictions.data?.inference;
-  return <SectionFrame><PageHeading eyebrow="MODEL OUTPUTS" title="AI predictions" description="Classification, forecasting and anomaly results appear only after validated project models are registered." icon={Sparkles} />
-    {predictions.isLoading ? <Skeleton className="skeleton--wide" /> : predictions.isError ? <ApiErrorPanel title="Model status unavailable" /> : <Panel className="model-readiness"><div className="model-readiness__mark"><Sparkles size={24} aria-hidden="true" /></div><div><p className="eyebrow">INFERENCE AVAILABILITY</p><h2>{inference?.status === 'available' ? 'A model is available' : 'No trained model available'}</h2><p>{inference?.message || 'No model status was returned.'}</p>{inference?.model_name && <span className="model-version">{inference.model_name}{inference.model_version ? ` · ${inference.model_version}` : ''}</span>}</div><span className={`model-state ${inference?.status === 'available' ? 'model-state--available' : ''}`}>{inference?.status === 'available' ? 'Available' : 'Unavailable'}</span></Panel>}
-    <Panel className="workspace-panel"><div className="panel-heading"><div><h2>Stored model outputs</h2><p>Historical predictions and probabilities from registered model versions</p></div></div>{predictions.isLoading ? <Skeleton className="skeleton--row" /> : !predictions.data?.items.length ? <EmptyState icon={LineChart} title="No predictions recorded" description="No forecasts, labels, probabilities or model accuracy values are shown until the project trains and validates its own model." /> : <DataTable label="Persisted model predictions"><thead><tr><th>Generated</th><th>Model</th><th>Output</th><th>Result</th><th>Probability</th><th>Limitations</th></tr></thead><tbody>{predictions.data.items.map((item) => <tr key={item.id}><td>{formatDateTime(item.generated_at)}</td><td>{item.model_name} · {item.model_version}</td><td>{item.output_kind}</td><td>{item.predicted_label || <ValueText value={item.predicted_value} unit={item.predicted_unit} quality={item.predicted_value === null ? 'missing' : 'valid'} />}</td><td>{Object.entries(item.probabilities || {}).map(([label, probability]) => `${label}: ${probability}`).join(' · ') || (item.confidence === null ? 'Not applicable' : String(item.confidence))}</td><td>{item.limitations || 'Not specified'}</td></tr>)}</tbody></DataTable>}</Panel>
-    <p className="workspace-note"><CircleAlert size={15} aria-hidden="true" /> Model outputs are decision support only. This page does not certify water quality or safety.</p>
-  </SectionFrame>;
-}
+export { PredictionsWorkspace as PredictionsPage } from './predictions-workspace';
 
 export function PurificationPage() {
   const { site, siteId } = useActiveSite(); const client = useQueryClient(); const { pushToast } = useToast();

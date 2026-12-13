@@ -6,6 +6,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from ml.src.preprocess import sha256_file
+from ml.src.features import validate_numeric_features
 from ml.src.train import ART, FEATURES
 
 
@@ -25,6 +26,7 @@ def predict_features(name: str, values: dict, *, acknowledge_experimental: bool 
         raise ValueError('Explicit experimental-use acknowledgement required')
     model,meta=load_trusted(name)
     keys=meta['feature_names']
+    validate_numeric_features(values,keys,meta.get('target'))
     if set(values)!=set(keys):
         raise ValueError('Feature schema mismatch: missing or unexpected fields')
     if any(isinstance(values[k],bool) or not isinstance(values[k],(int,float)) for k in keys):

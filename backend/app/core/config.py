@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     refresh_cookie_name: str = "aiwg_refresh"
     csrf_cookie_name: str = "aiwg_csrf"
     ml_model_dir: str = "ml/artifacts"
+    ml_experimental_enabled: bool = False
     max_payload_bytes: int = 256_000
     online_window_seconds: int = 300
 

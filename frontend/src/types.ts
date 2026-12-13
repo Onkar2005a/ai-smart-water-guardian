@@ -226,3 +226,19 @@ export type ToastMessage = {
   description?: string;
   kind: 'success' | 'error' | 'info';
 };
+export type ModelCatalogEntry = {
+  name: string; version: string; algorithm: string; task: string;
+  status: 'experimental' | 'validated' | 'unavailable' | 'retired';
+  feature_schema: string; features: string[]; checksum: string; trained_at: string;
+  dataset: { name: string; source: string; license: string; checksum: string };
+  supported_conditions: string; limitations: string[]; available: boolean; blockers: string[];
+};
+export type ModelCatalog = {
+  items: ModelCatalogEntry[]; experimental_enabled: boolean; note: string;
+  comparison: { target: string; algorithm: string; split: string; n: string; mae: string; rmse: string; r2: string }[];
+};
+export type ParameterAssessment = {
+  status: string; profile_title: string; source: string | null; source_kind: string; observed_at: string;
+  limitations: string[]; certifies_drinking_water_safety: false;
+  parameters: { sensor_code: string; value: number | string | null; status: string; reason: string }[];
+};

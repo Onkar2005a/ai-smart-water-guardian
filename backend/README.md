@@ -54,3 +54,9 @@ The live SQL Server CRUD test requires `AIWG_RUN_DB_INTEGRATION=1` and `DATABASE
 The local desktop UI is served at `http://localhost:5173`; FastAPI listens on `http://127.0.0.1:8000`. Use `localhost` for the browser origin because `CORS_ORIGINS` is an explicit allowlist. The runtime service uses the protected `AIWG_ENV_FILE`; Alembic and bootstrap use `AIWG_MIGRATION_ENV_FILE`.
 
 Compatible dependency ranges are in `requirements.txt`; `requirements.lock.txt` records the resolved Python 3.12 set.
+
+## Milestone 7 ML integration
+
+Read `docs/ML_INTEGRATION.md` and `docs/PARAMETER_ASSESSMENT.md`. Registry and reference profiles live in backend/config and are reviewed application configuration, not user-editable policy. `ML_EXPERIMENTAL_ENABLED=false` is the default; changing this flag never licenses or activates CWC artifacts. Registry status, reuse evidence, baseline performance, model compatibility and exact site/batch/feature-digest authorization are independent gates. Experimental persistence is disabled. No catalog request loads Joblib. Optional inference runtime packages are pinned in requirements-ml.txt; the existing shared environment already has them. Do not install Jupyter into a backend-only runtime.
+
+New authenticated routes expose site models, gated inference and batch assessments; existing site prediction history/status remain compatible. CWC remains inactive. No database migration is needed. Server-managed validated SQL registration remains a prerequisite for any future persisted inference; runtime cannot promote a model.

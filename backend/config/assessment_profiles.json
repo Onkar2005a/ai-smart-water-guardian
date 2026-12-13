@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "domestic_is10500_reference_v1": {
+      "site_type": "domestic",
+      "title": "IS 10500:2012 acceptable-parameter reference",
+      "source": "https://cdnbbsr.s3waas.gov.in/s3kv05490a72cc62eb6a6f7191120a4e0a/uploads/2025/02/2025020974.pdf",
+      "reviewed_on": "2026-12-14",
+      "limits": {"ph": {"min": 6.5, "max": 8.5, "unit": "pH"}, "tds": {"min": 0, "max": 500, "unit": "mg/L"}, "turbidity": {"min": 0, "max": 1, "unit": "NTU"}},
+      "limitations": ["Indicative parameter comparison only; not drinking-water safety certification or full compliance", "pH reference is at 25 degC; probe compensation and reference-method equivalence require confirmation", "Temperature and water level have no default safety limit in this profile", "Permissible limits in absence of alternate source are not used as acceptable limits", "Microbiological, toxic chemical and other required tests are not represented"]
+    }
+  }
+}

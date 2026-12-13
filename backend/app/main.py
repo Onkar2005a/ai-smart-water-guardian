@@ -10,7 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from backend.app.api import auth, compatibility, monitoring, operations, sites, websocket
+from backend.app.api import auth, compatibility, monitoring, operations, sites, websocket, ml
 from backend.app.core.config import Settings, get_settings
 from backend.app.core.errors import error_payload, http_exception_handler, unhandled_exception_handler, validation_exception_handler
 from backend.app.db.session import build_engine, build_session_factory
@@ -45,7 +45,14 @@ def create_app(settings: Settings | None = None, engine=None) -> FastAPI:
     application.state.engine = db_engine
     application.state.session_factory = session_factory
     application.state.websocket_hub = WebSocketHub()
-    application.state.prediction_service = PredictionService(model_dir=config.ml_model_path)
+    from backend.app.services.model_registry import CentralModelRegistry
+    import csv
+    from pathlib import Path
+    application.state.model_registry = CentralModelRegistry()
+    comparison_path = Path(__file__).resolve().parents[2] / 'ml/reports/training/forecast_metrics.csv'
+    with comparison_path.open(encoding='utf-8') as comparison:
+        application.state.model_comparison = list(csv.DictReader(comparison))
+    application.state.prediction_service = PredictionService(model_dir=config.ml_model_path, registry=application.state.model_registry)
     application.add_exception_handler(StarletteHTTPException, http_exception_handler)
     application.add_exception_handler(RequestValidationError, validation_exception_handler)
     application.add_exception_handler(Exception, unhandled_exception_handler)
@@ -60,6 +67,7 @@ def create_app(settings: Settings | None = None, engine=None) -> FastAPI:
     application.include_router(sites.router, prefix=config.api_prefix)
     application.include_router(monitoring.router, prefix=config.api_prefix)
     application.include_router(operations.router, prefix=config.api_prefix)
+    application.include_router(ml.router, prefix=config.api_prefix)
     application.include_router(websocket.router)
 
     # The original contract described /me at the versioned API root.
