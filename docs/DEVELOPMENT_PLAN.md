@@ -78,6 +78,6 @@ The user's revised sequence supersedes the earlier proposed Milestone 7 handoff 
 
 Implemented modular deterministic recommendations with optional validated ML advisory context, reviewed site policies, one-batch sensor/calibration/device/service checks, configured historical-rate review, and an auditable explicit state machine. Physical hardware actuation remains disabled. Eight isolated synthetic scenarios support software demonstration only; no treatment-performance or potability claim. SQL Server migration adds three narrowly granted tables and reuses existing maintenance/calibration/cycle/audit entities. Both AI Predictions and the new Purification page received desktop/tablet/mobile browser review. Wait for approval before ESP32 hardware integration.
 
-## Milestone 8.1 · Visual approval gate
+## Milestone 8.1 · Final review
 
-A and B are ready for review. See [the audit and journeys](UX_REFINEMENT.md). Pause here. After visual approval, C covers remaining customer pages, D covers authorized administration and research workflows, and E verifies all journeys and release quality. Keep virtual integration paused until refinement approval.
+Phases A and B received visual approval. C covers customer journeys, D restricts technical tools and E checks the integrated software. See [the review record](UX_REFINEMENT.md) for scope and exclusions. Await final approval. Milestone 9 stays paused.

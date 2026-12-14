@@ -32,3 +32,9 @@ The app shows explicit missing-data, empty-history, source-provenance, and `mode
 ## Responsive review
 
 The desktop, tablet, and mobile shell was reviewed at 360, 390, 768, 1024, 1440, and 1920 CSS-pixel widths. The dashboard includes an industrial operations variant while retaining site-scoped data and the same approved visual system. Review screenshots were displayed in the browser session; the reference image and logo are versioned in `../docs/design-references/`.
+
+## Milestone 8.1
+
+Home, Water Quality, Purification, Smart Insights, My Devices and History retain their original paths. Notifications use the bell. Settings and Administration use the account menu. Global administrators can access /technical. Each authenticated identity has its own query cache and transient UI. WebSocket origin follows VITE_API_BASE_URL unless VITE_WS_BASE_URL is explicitly set. Keep the API, WebSocket and frontend hostnames consistent for cookies. The backend must allow the exact frontend origin.
+
+Run npm run typecheck, npm run lint, npm test -- --run and npm run build. See [verification notes](../docs/UX_REFINEMENT.md) for browser coverage and limitations.

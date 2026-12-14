@@ -52,3 +52,9 @@ The user supplied the approved dashboard image; it is preserved at `docs/design-
 Lead with one status, its consequence and a single action over the existing water image. Keep device, treatment and service links together. Use readable measurement rows with plain-language descriptions, units and a visible missing state. Preserve the original mark, deep teal navigation, pearl surfaces, Inter controls and Cormorant Garamond headline. Use restrained value transitions and respect reduced motion.
 
 Below 1024 px use the drawer. At phone sizes provide Home, Water Quality, Purification and More at the bottom. Restore keyboard focus to the opener. Keep site selection, notifications and profile accessible. Industrial sites emphasize coverage, operational alerts and service history. Use membership for actions and site type for presentation.
+
+## Customer journeys · Phases C–E
+
+Reuse the water photograph, Cormorant Garamond page titles and Inter form labels. A short heading explains each task. On phones the period selector moves below the description. Measurement rows pair a plain-language definition with units and time. Use a table alternative for plotted points, preserve gaps and keep each device and sensor slot separate.
+
+Use a static three-stage diagram for equipment records while live treatment status is unavailable. Avoid animation that suggests water is flowing. Use the existing reduced-motion path for transitions and chart updates. Limit research metrics, decision states and simulations to Administration. Use the same visual hierarchy for domestic and industrial screens with context-specific operating text.

@@ -1,10 +1,12 @@
 # Project status
 
-**As of:** 2026-12-14 (Asia/Calcutta)
-**Current milestone:** 8.1 — Customer experience, Phases A and B
-**State:** Milestone 8 approved. Shell and Home ready for visual review. Phase C and Milestone 9 paused.
+**As of** 2026-12-15 (Asia/Calcutta)
 
-[Usability audit, customer journeys, test details and remaining limitations](UX_REFINEMENT.md). Local preview at http://localhost:5173/overview requires sign-in. Python 79 passed, frontend 17 passed. TypeScript, lint and production build passed. No physical validation. Earlier virtual integration changes remain separate from this review.
+**Current milestone** 8.1 · Customer experience, administration and verification
+
+**State** Phases A and B approved. C, D and E implemented and submitted for final review. Milestone 9 remains paused.
+
+[Review findings and limitations](UX_REFINEMENT.md) · [Local preview](http://localhost:5173/overview). Verification passed 80 Python and 24 frontend tests, TypeScript, ESLint and Vite production build. No deployment or hardware validation.
 
 ## Milestones
 

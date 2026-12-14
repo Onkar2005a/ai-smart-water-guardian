@@ -6,7 +6,7 @@ The live ML output remains unavailable. Nine CWC models are catalogued as experi
 
 | Method / route | Authorization | Behavior |
 | --- | --- | --- |
-| GET /sites/{site_id}/models | Same-site viewer/operator/owner or global admin | Nine versioned model metadata cards, explicit availability blockers, experimental flag and actual historical forecast metric comparison. No new inference, artifact bytes, local filesystem paths or site/batch input-authorization bindings. |
+| GET /sites/{site_id}/models | Global administrator for details. Other site members receive empty items and comparison lists. | Nine versioned model metadata cards, explicit availability blockers, experimental flag and actual historical forecast metric comparison. No new inference, artifact bytes, local filesystem paths or site/batch input-authorization bindings. |
 | POST /sites/{site_id}/predictions/infer | Same-site operator/owner/admin; experimental additionally global admin | Exact name/version/schema, numeric feature object, same-site batch UUID, dataset checksum, historical_manual context, experimental/persist flags. Returns model_unavailable with reasons while gates fail; no fabricated output or persistence. |
 | GET /sites/{site_id}/assessments/{batch_id}?profile=... | Same-site viewer/operator/owner/admin | On-demand deterministic parameter assessment of that batch; separate from ML predictions. Profile selection must match site type; unknown profile returns 422. |
 

@@ -1,5 +1,41 @@
 # Customer experience review · 8.1
 
+## Phases C–E · Final software review · 15 December 2026
+
+### Customer journeys
+
+- Register, select a household or industrial site and set up a monitor now or later. Both choices use hardware provisioning. Deferring setup sends no telemetry. Domestic ownership is limited to the new site. Industrial requests require explicit approval. The account menu contains profile, appearance, unread count and site management.
+- Check Home first. Water Quality lists five parameters with units and descriptions, flags outdated times and separates charts by device and sensor slot. Missing values remain gaps. The detail table covers the latest 500 matching batches. History provides 24-hour, seven-day and 30-day windows, recent events and hardware summary CSV export. Event lists retain API limits and can omit earlier records in busy periods.
+- Enter actual local dates for historical treatment and filter events. The equipment diagram remains static because live actuation is unavailable. Smart Insights uses status and measured reference checks. Forecasts await validation. No potability determination.
+- Register a monitor in My Devices, save its one-time credential and configure installed sensors. Registration alone cannot establish connectivity. Notifications separate private read status from resolving an operational alert.
+
+### Technical boundary
+
+The account menu exposes Administration only to global administrators. Server enforcement protects catalog details, treatment profiles, lab sessions, transitions and industrial approvals. Customers retain site-scoped monitoring and operational records. Site type never grants an administrative role. Technical views include research results, provenance, restrictions, simulation, device metadata and ordered treatment audits. General SQL audit logs remain protected by existing runtime permissions.
+
+The browser review exposed stale site names after switching accounts. The server refused data access. The fix remounts the query provider on identity changes and clears the previous cache and selected site. Switching from an administrator with two sites to a single-site industrial owner showed only the owner’s site. A direct visit to /technical redirected Home.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| Python, ML and live SQL Server | 80 passed with AIWG_RUN_DB_INTEGRATION=1, including existing local worktree tests. Two deprecation warnings concern TestClient/httpx and the HTTP 422 constant. |
+| Frontend | 24 tests in eight files passed. TypeScript, ESLint and Vite production build passed. |
+| Performance | Previous shared workspace chunk 527.36 kB. Final workspace 57.07 kB, chart code 404.53 kB, entry 494.77 kB (159.30 kB gzip). Research and chart modules load on demand. No chunk warning or threshold change. These are build sizes only. |
+| Responsive review | Browser checks at 360, 390, 768, 1024, 1440 and 1920 CSS pixels across authentication, setup, customer pages and technical sections. No horizontal page overflow in the final sampled states. Research chart resizing was contained and retested. |
+| Accessibility | Keyboard drawer and Escape focus, account disclosure, labeled forms, light and dark rendering, mobile shortcuts and chart tables. Reduced-motion branches reviewed in code. Offline announcement and recovery covered by component test. No formal screen-reader audit, OS motion emulation or WCAG certification. |
+| Live browser checks | Disposable SQL Server database at f8014a7d2001 using the runtime identity. Registration, login, both onboarding paths, offline device registration, sensor configuration, filters, service and cycle form cancellation, preferences, profile save, logout, restoration, owner denial, administrator approval, industrial access, research, simulation and audit. Test database and credentials removed. |
+
+One disconnected registration, one sensor definition and one completed Milestone 8 simulation produced eight audited transitions. SQL counts confirmed zero measurements, purification cycles, device commands and predictions. The browser review uncovered an ambiguous SQL sensor join and a mismatched WebSocket origin. The corrected query specifies the catalog join. The WebSocket follows the configured API origin unless overridden. The shared auth limit remains unchanged.
+
+Local review output stays outside Git. Open docs/reviews/ux81/final/index.html or extract docs/reviews/ux81/Water-Guardian-8.1-review.zip. The 44 viewport captures cover 22 views and states.
+
+### Limits
+
+No hardware was available. Testing cannot verify calibration, live readings, treatment performance or real-world trends and alerts. Empty export handling was verified. Populated exports, every destructive interaction and every data and role combination were not exercised in the browser. Restricted CWC models remain inactive.
+
+The local database was already on f9024a7d2003. No schema or grant changes were applied to that database here. Earlier virtual-device frontend work remains in a named Git stash. Uncommitted device, database, hardware and test files remain in the working tree. The only committed monitoring.py change fixes the existing sensor filter join. The local preview disables the virtual worker, excludes virtual routes at launch and keeps experimental ML off. A normal launch of the unfinished worktree can include those routers again. Use a clean 8.1 checkout and matching development schema for independent review. Await final approval before Milestone 9.
+
 ## Phase A · Audit and plan
 
 The main task is to check the selected site's water and decide what to do next. The audit used the running React application, FastAPI and SQL Server. A disposable account completed domestic registration and setup. Desktop and mobile route inspection included all signed-in destinations, the existing virtual lab, sign-in, registration and onboarding. No devices were paired.
