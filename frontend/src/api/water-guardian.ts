@@ -53,11 +53,11 @@ export const waterGuardianApi = {
   removeMembership: (siteId: string, userId: string) =>
     apiRequest<void>(`${sitePath(siteId)}/memberships/${encodeURIComponent(userId)}`, json('DELETE')),
 
-  summary: (siteId: string) => apiRequest<DashboardSummary>(`${sitePath(siteId)}/summary`),
-  readings: (siteId: string, input: { start?: string; end?: string; sensor_code?: SensorCode; device_id?: string; limit?: number; cursor?: string } = {}) =>
+  summary: (siteId: string) => apiRequest<DashboardSummary>(`${sitePath(siteId)}/summary?source_kind=hardware`),
+  readings: (siteId: string, input: { start?: string; end?: string; sensor_code?: SensorCode; device_id?: string; limit?: number; cursor?: string; source_kind?: 'hardware' } = {}) =>
     apiRequest<ReadingPage>(`${sitePath(siteId)}/readings${query(input)}`),
   readingStatistics: (siteId: string, start: string, end: string) =>
-    apiRequest<ReadingStatistics[]>(`${sitePath(siteId)}/reports/readings${query({ start, end })}`),
+    apiRequest<ReadingStatistics[]>(`${sitePath(siteId)}/reports/readings${query({ start, end, source_kind: 'hardware' })}`),
   devices: (siteId: string) => apiRequest<Device[]>(`${sitePath(siteId)}/devices`),
   createDevice: (siteId: string, body: { display_name: string; firmware_version?: string }) =>
     apiRequest<DeviceProvisioned>(`${sitePath(siteId)}/devices`, json('POST', body)),
@@ -88,12 +88,12 @@ export const waterGuardianApi = {
   filters: (siteId: string) => apiRequest<FilterAssembly[]>(`${sitePath(siteId)}/filters`),
   createFilterMaintenance: (siteId: string, body: Record<string, unknown>) => apiRequest<FilterMaintenance>(`${sitePath(siteId)}/filter-maintenance`, json('POST', body)),
   alerts: (siteId: string, state?: 'open' | 'acknowledged' | 'resolved') =>
-    apiRequest<AlertRecord[]>(`${sitePath(siteId)}/alerts${query({ state, limit: 200 })}`),
+    apiRequest<AlertRecord[]>(`${sitePath(siteId)}/alerts${query({ state, limit: 200, source_kind: 'hardware' })}`),
   acknowledgeAlert: (siteId: string, alertId: string) =>
     apiRequest<AlertRecord>(`${sitePath(siteId)}/alerts/${encodeURIComponent(alertId)}/acknowledge`, json('POST')),
   resolveAlert: (siteId: string, alertId: string) =>
     apiRequest<AlertRecord>(`${sitePath(siteId)}/alerts/${encodeURIComponent(alertId)}/resolve`, json('POST')),
   notifications: (siteId: string, unreadOnly = false) =>
-    apiRequest<NotificationRecord[]>(`${sitePath(siteId)}/notifications${query({ unread_only: unreadOnly })}`),
+    apiRequest<NotificationRecord[]>(`${sitePath(siteId)}/notifications${query({ unread_only: unreadOnly, source_kind: 'hardware' })}`),
   markNotificationRead: (notificationId: string) => apiRequest<void>(`/notifications/${encodeURIComponent(notificationId)}/read`, json('POST')),
 };

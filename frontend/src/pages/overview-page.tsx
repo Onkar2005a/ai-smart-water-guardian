@@ -1,244 +1,139 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, useReducedMotion } from 'framer-motion';
-import {
-  Activity, AlertTriangle, ArrowRight, Beaker, Bell, Check, CircleAlert, Clock3, Cpu,
-  Droplet, Factory, Filter, Gauge, Sparkles, Thermometer, Waves,
-} from 'lucide-react';
-import {
-  Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
-} from 'recharts';
-import { waterGuardianApi } from '../api/water-guardian';
-import { useActiveSite, useSiteReadings, useSiteSummary } from '../hooks/use-site-data';
+import { ArrowRight, Beaker, Bell, ChevronRight, Droplet, Factory, Filter, Gauge, Radio, Thermometer, Waves, WifiOff } from 'lucide-react';
+import { ApiError } from '../api/client';
+import { waterGuardianApi as api } from '../api/water-guardian';
+import { useActiveSite, useSiteSummary } from '../hooks/use-site-data';
 import { useSiteRealtime } from '../hooks/use-site-realtime';
 import { useAuthStore } from '../state/auth-store';
-import type { AlertRecord, FilterAssembly, PurificationCycle, SensorCode, SensorValue } from '../types';
-import { Button, EmptyState, Panel, Skeleton } from '../components/ui/primitives';
+import type { DashboardSummary, ParameterAssessment, ReadingBatch, SensorCode, WaterReading } from '../types';
+import { Button, Dialog, EmptyState, Panel, Skeleton } from '../components/ui/primitives';
 
-const metrics: Array<{ code: SensorCode; label: string; unit: string; icon: typeof Droplet; tone: string }> = [
-  { code: 'ph', label: 'pH', unit: 'pH', icon: Droplet, tone: 'mint' },
-  { code: 'tds', label: 'Total dissolved solids', unit: 'mg/L', icon: Beaker, tone: 'blue' },
-  { code: 'turbidity', label: 'Turbidity', unit: 'NTU', icon: Waves, tone: 'aqua' },
-  { code: 'temperature', label: 'Temperature', unit: 'degC', icon: Thermometer, tone: 'gold' },
-  { code: 'water_level', label: 'Water level', unit: 'm', icon: Gauge, tone: 'navy' },
+const metrics: [SensorCode, string, string, string, typeof Droplet][] = [
+  ['ph', 'pH', 'Acidity or alkalinity', 'pH', Droplet],
+  ['tds', 'TDS', 'Dissolved solids', 'mg/L', Beaker],
+  ['turbidity', 'Turbidity', 'Water clarity', 'NTU', Waves],
+  ['temperature', 'Temperature', 'Water temperature', '°C', Thermometer],
+  ['water_level', 'Water level', 'Depth of water', 'm', Gauge],
 ];
 
-function numeric(value: string | number | null | undefined): number | null {
-  if (value === null || value === undefined || value === '') return null;
-  const converted = Number(value);
-  return Number.isFinite(converted) ? converted : null;
+function time(value?: string | null) {
+  return value ? new Date(value).toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'}) : 'No readings yet';
 }
 
-function formatValue(value: string | number | null | undefined, digits = 2): string {
-  const converted = numeric(value);
-  return converted === null ? '—' : new Intl.NumberFormat(undefined, { maximumFractionDigits: digits }).format(converted);
+function measure(rows: WaterReading[], code: SensorCode) {
+  const matches = rows.filter(row=>row.sensor_code === code);
+  if (matches.length > 1) return 'Multiple sensors';
+  const row = matches[0];
+  if (!row) return '—';
+  const flags = {missing:'Missing', invalid:'Invalid', uncalibrated:'Calibration needed', out_of_range:'Out of range', sensor_error:'Sensor fault'};
+  if (row.quality_status !== 'valid') return flags[row.quality_status];
+  return row.normalized_value == null ? 'Missing' : Number(row.normalized_value).toLocaleString(undefined,{maximumFractionDigits:3});
 }
 
-function formatTimestamp(value: string | null | undefined): string {
-  if (!value) return 'No observation recorded';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 'Timestamp unavailable' : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
-}
-
-function provenance(source: string): string {
-  if (source === 'hardware') return 'Hardware';
-  if (source === 'simulated') return 'Simulated';
-  if (source === 'imported') return 'Imported';
-  return 'Manual';
-}
-
-function ReadingMetric({ code, label, unit, icon: Icon, tone, value, reducedMotion }: {
-  code: SensorCode; label: string; unit: string; icon: typeof Droplet; tone: string; value?: SensorValue; reducedMotion: boolean;
-}) {
-  const hasValue = value?.quality_status === 'valid' && numeric(value.value) !== null;
-  const displayValue = hasValue ? formatValue(value?.value, code === 'ph' ? 2 : 1) : '—';
-  return (
-    <motion.article className={`reading-metric reading-metric--${tone}`} initial={reducedMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>
-      <span className="reading-metric__icon"><Icon size={22} strokeWidth={1.7} aria-hidden="true" /></span>
-      <div className="reading-metric__copy">
-        <span className="reading-metric__label">{label}</span>
-        <div className="reading-metric__value">
-          {reducedMotion ? <strong>{displayValue}</strong> : <motion.strong key={displayValue} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>{displayValue}</motion.strong>}
-          <span>{unit}</span>
-        </div>
-        <div className="reading-metric__meta">
-          <span className={`quality-tag${hasValue ? ' quality-tag--observed' : ''}`}>{hasValue ? 'Observed' : value?.quality_status === 'missing' ? 'Missing' : 'Awaiting data'}</span>
-          {value && <span className="source-tag">{provenance(value.source_kind)}</span>}
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
-function EmptyDashboard({ industrial, requests }: { industrial: boolean; requests?: { status: string; site_name: string; requested_at: string }[] }) {
-  const request = requests?.[0];
-  return (
-    <Panel className="dashboard-empty">
-      {request?.status === 'pending' ? (
-        <EmptyState icon={Factory} title="Industrial site request in review" description={`${request.site_name} was submitted on ${formatTimestamp(request.requested_at)}. The site and membership will appear here after an administrator approves it.`} action={<Link className="text-link" to="/settings">Open settings <ArrowRight size={15} aria-hidden="true" /></Link>} />
-      ) : (
-        <EmptyState icon={industrial ? Factory : Droplet} title="No site access yet" description={industrial ? 'Submit an industrial provisioning request from onboarding or ask a system administrator to assign your site membership.' : 'Create a domestic site through onboarding, or ask an administrator to provision an organization site.'} action={<Link className="text-link" to="/welcome">Review site setup <ArrowRight size={15} aria-hidden="true" /></Link>} />
-      )}
-      <p className="provenance-note"><Activity size={16} aria-hidden="true" />Only site records returned by the authorized API are shown. No sample readings or predictions are inserted.</p>
-    </Panel>
-  );
-}
-
-function ChartTooltip({ active, payload, label, unit }: { active?: boolean; payload?: { value?: number; payload?: { source?: string } }[]; label?: string; unit: string }) {
-  if (!active || !payload?.length) return null;
-  return <div className="chart-tooltip"><strong>{formatTimestamp(label)}</strong><span>{formatValue(payload[0]?.value, 2)} {unit}</span><small>{provenance(payload[0]?.payload?.source || 'hardware')} observation</small></div>;
+export function homeStatus(summary: DashboardSummary, batch: ReadingBatch | undefined, assessment?: ParameterAssessment) {
+  const offline = summary.total_device_count > 0 && !summary.online_device_count;
+  if (summary.open_alert_count) return ['Attention required', 'Review open alerts for this site before relying on the latest readings.', '/alerts', 'Review alerts'];
+  if (!summary.total_device_count) return ['Waiting for your first reading', 'Connect a water monitor to see your readings and follow changes over time.', '', 'View setup guide'];
+  if (offline) return ['Device disconnected', 'Check the power and network connection. New readings will appear when your monitor reconnects.', '/devices', 'Check devices'];
+  if (!batch || batch.source_kind !== 'hardware') return ['Waiting for measurements', 'Your monitor is online. Check its sensors if readings do not appear.', '/devices', 'Check sensors'];
+  const age = Date.now() - Date.parse(batch.observed_at);
+  if (!Number.isFinite(age) || age < 0 || age > 86400000) return ['Readings need updating', 'The last sample is out of date or has an unexpected time. Check your monitor before using it.', '/devices', 'Check devices'];
+  if (assessment?.source_kind === 'hardware' && assessment.status === 'abnormal_measured_parameters')
+    return ['Attention required', 'At least one measurement falls outside the reference range. Check the reading and arrange a repeat measurement.', '/monitoring', 'Review readings'];
+  if (batch.readings.some(row=>row.quality_status !== 'valid') || metrics.some(([code])=>batch.readings.filter(r=>r.sensor_code===code&&r.normalized_value!==null).length!==1))
+    return ['Check your sensors', 'Some readings are missing or need review. Check the affected sensors before using these values.', '/devices', 'Review sensors'];
+  return ['Monitoring active', assessment?.status==='acceptable_measured_parameters' && assessment.source_kind==='hardware' ? 'The latest pH, dissolved solids and clarity readings are within the configured limits.' : 'Your monitor is sending readings. Review the latest sample and its history.', '/monitoring', 'View water quality'];
 }
 
 export function OverviewPage() {
   const { site, siteId, sitesLoading, sitesError } = useActiveSite();
-  const user = useAuthStore((state) => state.user);
-  const onboarding = useAuthStore((state) => state.onboarding);
-  const reducedMotion = useReducedMotion();
-  const [chartCode, setChartCode] = useState<SensorCode>('ph');
-  const startEnd = useMemo(() => {
-    const end = new Date();
-    const start = new Date(end.getTime() - 7 * 24 * 60 * 60 * 1000);
-    return { start: start.toISOString(), end: end.toISOString() };
-  }, []);
-  const summary = useSiteSummary(siteId, 60_000);
-  const readings = useSiteReadings(siteId, startEnd.start, startEnd.end);
+  const cache = useQueryClient();
+  const user = useAuthStore(s=>s.user);
+  const [guide,setGuide] = useState(false);
+  const reduced = useReducedMotion();
+  const industrial = site?.site_type === 'industrial';
+  const manage = user?.global_roles.includes('admin') || user?.site_roles.some(r=>r.site_id===siteId && r.role_code!=='viewer');
   const realtime = useSiteRealtime(siteId);
-  const predictions = useQuery({ queryKey: ['predictions', siteId], queryFn: () => waterGuardianApi.predictions(siteId || ''), enabled: Boolean(siteId) });
-  const cycles = useQuery({ queryKey: ['cycles', siteId], queryFn: () => waterGuardianApi.cycles(siteId || ''), enabled: Boolean(siteId) });
-  const filters = useQuery({ queryKey: ['filters', siteId], queryFn: () => waterGuardianApi.filters(siteId || ''), enabled: Boolean(siteId) });
-  const alerts = useQuery({ queryKey: ['alerts', siteId], queryFn: () => waterGuardianApi.alerts(siteId || 'open'), enabled: Boolean(siteId) });
-  const requests = useQuery({ queryKey: ['my-provisioning-requests'], queryFn: waterGuardianApi.myProvisioningRequests, enabled: !siteId && Boolean(user) });
-  const chartMetric = metrics.find((metric) => metric.code === chartCode) || metrics[0];
-  const chartData = useMemo(() => {
-    const points = readings.data?.items.flatMap((batch) => batch.readings
-      .filter((reading) => reading.sensor_code === chartCode && reading.quality_status === 'valid' && numeric(reading.normalized_value) !== null)
-      .map((reading) => ({ at: reading.observed_at, value: numeric(reading.normalized_value) as number, source: batch.source_kind }))) || [];
-    return points.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
-  }, [readings.data?.items, chartCode]);
-  const latest = summary.data?.readings || [];
-  const activeAlerts = (alerts.data || []).filter((alert) => alert.status !== 'resolved').slice(0, 3);
-  const latestCycle = cycles.data?.[0] as PurificationCycle | undefined;
-  const activeFilters = filters.data as FilterAssembly[] | undefined;
-
-  if (sitesLoading) return <div className="dashboard-page"><Skeleton className="skeleton--wide" /><Skeleton className="skeleton--row" /><Skeleton className="skeleton--wide" /></div>;
-  if (sitesError) return <div className="dashboard-page"><Panel><EmptyState icon={CircleAlert} title="Site access could not be loaded" description="No monitoring data is displayed while site authorization is unavailable." action={<Button variant="secondary" onClick={() => window.location.reload()}>Retry</Button>} /></Panel></div>;
-  if (!site) return <div className="dashboard-page"><EmptyDashboard industrial={onboarding?.usage_type === 'industrial'} requests={requests.data} /></div>;
-
-  const valueFor = (code: SensorCode) => latest.find((value) => value.sensor_code === code);
-  const freshness = summary.data?.latest_observed_at ? formatTimestamp(summary.data.latest_observed_at) : 'No samples yet';
-  const isIndustrial = site.site_type === 'industrial';
-
-  return (
-    <div className={`dashboard-page${isIndustrial ? ' dashboard-page--industrial' : ' dashboard-page--domestic'}`}>
-      <section className="overview-hero" aria-labelledby="overview-title">
-        <div className="overview-hero__copy">
-          <div className="eyebrow-line"><span>{isIndustrial ? 'INDUSTRIAL WATER OPERATIONS' : 'DOMESTIC WATER MONITORING'}</span><i /></div>
-          <h1 id="overview-title">AI Smart<br /><em>Water Guardian</em></h1>
-          <p className="overview-hero__site"><Factory size={16} aria-hidden="true" />{site.name}<span aria-hidden="true">·</span>{site.timezone_name}</p>
-          <div className="overview-hero__promise"><span>Monitor</span><b>·</b><span>Predict</span><b>·</b><span>Purify</span><b>·</b><span>Maintain</span></div>
+  const summary = useSiteSummary(siteId,60000);
+  const requests = useQuery({queryKey:['my-provisioning-requests'],queryFn:api.myProvisioningRequests,enabled:!siteId&&!sitesLoading&&!sitesError});
+  const latest = useQuery({queryKey:['readings',siteId,'home',summary.data?.latest_observed_at],queryFn:()=>api.readings(siteId!,{limit:1,source_kind:'hardware'}),enabled:!!siteId&&!!summary.data?.latest_observed_at});
+  const batch = latest.isError ? undefined : latest.data?.items.find(row=>row.site_id===siteId && row.source_kind==='hardware');
+  const assessment = useQuery({queryKey:['assessment',siteId,batch?.id],queryFn:()=>api.assessment(siteId!,batch!.id),enabled:!!batch});
+  const cycles = useQuery({queryKey:['cycles',siteId],queryFn:()=>api.cycles(siteId!),enabled:!!siteId});
+  const filters = useQuery({queryKey:['filters',siteId],queryFn:()=>api.filters(siteId!),enabled:!!siteId});
+  const data = summary.data;
+  if (sitesLoading || summary.isLoading || requests.isLoading) return <div role="status" aria-label="Loading home"><Skeleton className="skeleton--wide"/></div>;
+  if (sitesError || summary.isError || requests.isError) {
+    const denied = summary.error instanceof ApiError && [403,404].includes(summary.error.status);
+    const retry = () => {
+      if (sitesError || denied) void cache.invalidateQueries({queryKey:['sites']});
+      if (summary.isError) void summary.refetch();
+      if (requests.isError) void requests.refetch();
+    };
+    return <Panel><EmptyState icon={WifiOff} title={denied?'Site access unavailable':'We couldn’t load your site'}
+      description={denied?'Select another site or ask the site owner to check your access.':'Check your connection and try again.'}
+      action={<Button onClick={retry}>Try again</Button>}/></Panel>;
+  }
+  if (!site || !data) {
+    const pending=requests.data?.find(r=>r.status==='pending');
+    return <Panel><EmptyState icon={Factory} title={pending?'Your site is under review':'Choose a site to get started'} description={pending?`An administrator is reviewing ${pending.site_name}. It will appear here after approval.`:'Set up a home or request access to an industrial site.'} action={<Link className="text-link" to={pending?'/settings':'/welcome'}>{pending?'View settings':'Open site setup'} <ArrowRight size={16}/></Link>}/></Panel>;
+  }
+  const [title,description,path,action] = latest.isError && data.online_device_count && !data.open_alert_count
+    ? ['Readings unavailable','We could not retrieve the latest sample. Try again below or check Water Quality.','/monitoring','Open Water Quality']
+    : homeStatus(data,batch,assessment.isError ? undefined : assessment.data);
+  const empty = data.total_device_count===0;
+  const cycle = cycles.data?.[0];
+  const service = filters.data?.filter(f=>f.last_maintenance_at).sort((a,b)=>Date.parse(b.last_maintenance_at!)-Date.parse(a.last_maintenance_at!))[0];
+  const stale = batch && Date.now()-Date.parse(batch.observed_at)>86400000;
+  const statusRows = [
+    {icon:Radio,label:industrial?'Device coverage':'Water monitor',value:empty?(industrial?'No devices added':'No device added'):`${data.online_device_count} of ${data.total_device_count} online`,to:'/devices'},
+    {icon:Waves,label:'Purification',value:cycles.isError?'History unavailable':cycles.isLoading?'Checking…':cycle?`Last record · ${cycle.status}`:empty?'Not connected':'No activity recorded',to:'/purification'},
+    {icon:Filter,label:'Filter service',value:filters.isError?'History unavailable':filters.isLoading?'Checking…':service?time(service.last_maintenance_at):'No service yet',to:'/purification'},
+    ...(industrial?[{icon:Bell,label:'Open alerts',value:String(data.open_alert_count),to:'/alerts'}]:[]),
+  ];
+  return <div className="customer-home">
+    {realtime==='reconnecting' && <p role="status">Reconnecting to live updates. Displayed readings may be delayed.</p>}
+    <section className="home-water" aria-labelledby="home-title">
+      <div className="home-photo" aria-hidden="true"/>
+      <div className="home-message">
+        <h1 id="home-title">{empty&&!path ? industrial?<>Set up <em>site monitoring</em></>:<>Waiting for your <em>first reading</em></> : title}</h1>
+        <p>{empty&&!path&&industrial?'No monitors are registered at this site. Review the setup steps with your site operator.':description}</p>
+        {path?<Link className="home-cta" to={path}>{action}<ArrowRight size={17}/></Link>:<button className="home-cta" onClick={()=>setGuide(true)}>{action}<ArrowRight size={17}/></button>}
+      </div>
+    </section>
+    <section className="home-system" aria-label="System status">
+      {statusRows.map(({icon:Icon,label,value,to})=><Link key={label} to={to}><Icon size={23} strokeWidth={1.6}/><span>{label}<strong>{value}</strong></span><ChevronRight size={16}/></Link>)}
+    </section>
+    <div className="home-detail">
+      <section className="home-measurements">
+        <div className="home-heading"><h2>{industrial?'Latest site sample':'Water quality'}</h2><Link to="/monitoring">View details <ArrowRight size={15}/></Link></div>
+        {latest.isError ? <button className="text-link" onClick={()=>void latest.refetch()}>Readings unavailable. Try again</button> :
+          <p>{latest.isFetching&&!batch?'Loading readings…':batch?`${stale?'Last known sample':'Last updated'} · ${time(batch.observed_at)}`:'Measurements will appear here after the first update.'}</p>}
+        <dl>{metrics.map(([code,label,help,unit,Icon])=>{
+          const value=measure(batch?.readings??[],code);
+          return <div key={code}><dt><Icon size={20} strokeWidth={1.7}/><span>{label}<small>{help}</small></span></dt>
+            <dd><motion.strong key={value} initial={reduced?false:{opacity:0.5}} animate={{opacity:1}}>{value}</motion.strong> <small>{unit}</small></dd></div>;
+        })}</dl>
+      </section>
+      <section className="home-care">
+        <h2>{industrial?'Site operations':'Purification & care'}</h2>
+        <p>{industrial?site.name:'Your system at a glance'}</p>
+        <div className="care-row"><h3>{industrial?'Operating requirements':'Treatment activity'}</h3>
+          <p>{industrial?'Review the monitoring points and limits for your process with the site operator before commissioning devices.':cycles.isError?'Treatment records could not be loaded.':cycle?`Last recorded ${time(cycle.started_at)}. Live equipment status is unavailable.`:'Live treatment status is unavailable. You can review recorded treatment cycles in Purification.'}</p>
+          <Link to={industrial?'/devices':'/purification'}>{industrial?'Review devices':'View purification'} <ArrowRight size={15}/></Link>
         </div>
-        <div className="overview-hero__art" aria-hidden="true"><span className="overview-hero__art-label">Water monitoring<br />with evidence</span></div>
-        <div className="overview-hero__status">
-          <span className={`realtime-dot realtime-dot--${realtime}`} />
-          <span>{realtime === 'live' ? 'Updates connected' : realtime === 'connecting' ? 'Connecting to updates' : realtime === 'reconnecting' ? 'Reconnecting' : 'Updates offline'}</span>
+        <div className="care-row"><h3>{industrial?'Service history':'Filter maintenance'}</h3>
+          <p>{filters.isError?'Service records could not be loaded.':filters.isLoading?'Checking service history…':service?`${service.filter_type} · ${service.device_name} · ${service.last_maintenance_action}`:filters.data?.length?`${filters.data.length} filters recorded. Check service records for each device.`:'Once a filter is installed, record its service visits to keep track of maintenance.'}</p>
+          <Link to="/purification">Review maintenance <ArrowRight size={15}/></Link>
         </div>
       </section>
-
-      <section className="reading-strip" aria-label="Latest sensor readings">
-        {metrics.map((metric) => <ReadingMetric key={metric.code} {...metric} value={valueFor(metric.code)} reducedMotion={Boolean(reducedMotion)} />)}
-      </section>
-
-      <section className="dashboard-main-grid" aria-label="Site overview">
-        <Panel className="trend-panel">
-          <div className="panel-heading panel-heading--chart">
-            <div className="panel-heading__title"><span className="panel-heading__icon"><Activity size={19} aria-hidden="true" /></span><div><h2>{isIndustrial ? 'Industrial sensor analytics' : 'Water quality trend'}</h2><p>{isIndustrial ? 'Valid observations across this site · last 7 days' : 'Valid observations from this site · last 7 days'}</p></div></div>
-            <label className="chart-filter"><span className="sr-only">Chart measurement</span><select value={chartCode} onChange={(event) => setChartCode(event.target.value as SensorCode)}>{metrics.map((metric) => <option key={metric.code} value={metric.code}>{metric.label}</option>)}</select></label>
-          </div>
-          {readings.isLoading ? <Skeleton className="chart-skeleton" /> : readings.isError ? <EmptyState icon={CircleAlert} title="History could not be loaded" description="The chart is hidden until the authorized readings endpoint responds." /> : chartData.length === 0 ? (
-            <div className="chart-empty"><EmptyState icon={Waves} title="No trend yet" description={`No valid ${chartMetric.label.toLowerCase()} observations were returned for this period. The chart will populate from actual site readings.`} /></div>
-          ) : (
-            <div className="chart-canvas" role="img" aria-label={`${chartMetric.label} historical observations chart`}>
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 12, right: 10, left: -16, bottom: 0 }}>
-                  <defs><linearGradient id="readingFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#12a58e" stopOpacity={0.27} /><stop offset="100%" stopColor="#12a58e" stopOpacity={0.015} /></linearGradient></defs>
-                  <CartesianGrid stroke="var(--line)" strokeDasharray="4 5" vertical={false} />
-                  <XAxis dataKey="at" tickFormatter={(value) => new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: 'numeric' }).format(new Date(value))} tick={{ fill: 'var(--muted)', fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={24} />
-                  <YAxis tick={{ fill: 'var(--muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
-                  <Tooltip content={<ChartTooltip unit={chartMetric.unit} />} />
-                  <Area type="monotone" dataKey="value" stroke="#078d80" strokeWidth={2.5} fill="url(#readingFill)" activeDot={{ r: 5, fill: '#078d80', stroke: 'var(--surface)' }} isAnimationActive={!reducedMotion} />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-          <div className="chart-footer"><span>Source provenance is retained with each observation.</span><Link to="/monitoring" className="text-link">Open live monitoring <ArrowRight size={14} aria-hidden="true" /></Link></div>
-        </Panel>
-
-        <Panel className="snapshot-panel">
-          <div className="panel-heading"><div><h2>{isIndustrial ? 'Operations snapshot' : 'Monitoring snapshot'}</h2><p>{isIndustrial ? 'Site device and alert state' : 'Observed system state'}</p></div><span className="snapshot-panel__icon"><Clock3 size={19} aria-hidden="true" /></span></div>
-          {summary.isLoading ? <Skeleton className="skeleton--row" /> : summary.isError ? <p className="inline-error">Snapshot unavailable. No status is inferred.</p> : (
-            <>
-              <div className="snapshot-date"><span>Last observed</span><strong>{freshness}</strong></div>
-              <div className="snapshot-stats">
-                <div><span>Devices online</span><strong>{summary.data?.online_device_count ?? '—'}<small> / {summary.data?.total_device_count ?? '—'}</small></strong></div>
-                <div><span>Open alerts</span><strong>{summary.data?.open_alert_count ?? '—'}</strong></div>
-              </div>
-              <p className="safety-note"><Check size={15} aria-hidden="true" />Telemetry summary only. This is not a water safety assessment.</p>
-            </>
-          )}
-        </Panel>
-      </section>
-
-      <section className="overview-operations" aria-label="Operational records">
-        <Panel className="operation-card operation-card--prediction">
-          <div className="operation-card__icon"><SparklesIcon /></div>
-          <div className="operation-card__copy"><span className="eyebrow">AI PREDICTIONS</span><h2>{predictions.data?.inference.status === 'available' ? 'Model available' : 'Model unavailable'}</h2><p>{predictions.data?.inference.status === 'available' ? `Version ${predictions.data.inference.model_version || 'not provided'} · ${predictions.data.items.length} stored outputs` : predictions.data?.inference.message || 'No validated project model is currently available. No forecast or confidence is shown.'}</p></div>
-          <Link className="round-link" to="/predictions" aria-label="Open AI predictions"><ArrowRight size={18} aria-hidden="true" /></Link>
-        </Panel>
-        <Panel className="operation-card operation-card--treatment">
-          <div className="operation-card__icon"><Filter size={25} strokeWidth={1.6} aria-hidden="true" /></div>
-          <div className="operation-card__copy"><span className="eyebrow">PURIFICATION HISTORY</span><h2>{latestCycle ? latestCycle.status.replace('_', ' ') : 'No cycle recorded'}</h2><p>{latestCycle ? `Most recent record · ${formatTimestamp(latestCycle.started_at)}` : 'Treatment history appears after a user records a cycle.'}</p></div>
-          <Link className="round-link" to="/purification" aria-label="Open purification history"><ArrowRight size={18} aria-hidden="true" /></Link>
-        </Panel>
-        <Panel className="operation-card operation-card--alerts">
-          <div className="operation-card__icon"><Bell size={25} strokeWidth={1.6} aria-hidden="true" /></div>
-          <div className="operation-card__copy"><span className="eyebrow">ALERTS</span><h2>{summary.data?.open_alert_count ?? '—'} open</h2><p>{activeAlerts[0] ? activeAlerts[0].title : 'No open site alerts were returned.'}</p></div>
-          <Link className="round-link" to="/alerts" aria-label="Open alerts"><ArrowRight size={18} aria-hidden="true" /></Link>
-        </Panel>
-      </section>
-
-      <section className="dashboard-bottom-grid" aria-label={isIndustrial ? 'Industrial operations' : 'Domestic maintenance'}>
-        <Panel className="maintenance-panel">
-          <div className="panel-heading"><div><h2>Filter maintenance</h2><p>Installed records and latest service event</p></div><Link className="text-link" to="/purification">View history <ArrowRight size={14} aria-hidden="true" /></Link></div>
-          {filters.isLoading ? <Skeleton className="skeleton--row" /> : filters.isError ? <p className="inline-error">Filter records are unavailable.</p> : activeFilters?.length ? activeFilters.slice(0, 3).map((filter) => (
-            <div className="maintenance-row" key={filter.id}><span className="maintenance-row__glyph"><Filter size={17} aria-hidden="true" /></span><div><strong>{filter.filter_type}</strong><small>{filter.device_name} · installed {formatTimestamp(filter.installed_at)}</small></div><span className="maintenance-row__date">{filter.last_maintenance_at ? `${filter.last_maintenance_action} · ${formatTimestamp(filter.last_maintenance_at)}` : 'No service event'}</span></div>
-          )) : <EmptyState icon={Filter} title="No filter assemblies recorded" description="Filter details appear after a device is configured and maintenance is logged." />}
-        </Panel>
-        <Panel className="alerts-panel">
-          <div className="panel-heading"><div><h2>Recent alerts</h2><p>Site-scoped operational notifications</p></div><Link className="text-link" to="/alerts">All alerts <ArrowRight size={14} aria-hidden="true" /></Link></div>
-          {alerts.isLoading ? <Skeleton className="skeleton--row" /> : alerts.isError ? <p className="inline-error">Alerts could not be loaded.</p> : activeAlerts.length ? activeAlerts.map((alert: AlertRecord) => (
-            <div className="alert-preview" key={alert.id}><span className={`alert-severity alert-severity--${alert.severity}`}><AlertTriangle size={16} aria-hidden="true" /></span><div><strong>{alert.title}</strong><small>{alert.status} · {formatTimestamp(alert.created_at)}</small></div></div>
-          )) : <EmptyState icon={Check} title="No open alerts" description="There are no active site alerts in the API response." />}
-        </Panel>
-        {isIndustrial && (
-          <Panel className="industrial-insight">
-            <div className="panel-heading"><div><h2>Industrial operations</h2><p>Multi-device telemetry and analytics</p></div><Factory size={20} aria-hidden="true" /></div>
-            <div className="industrial-insight__stats">
-              <div><span>Registered devices</span><strong>{summary.data?.total_device_count ?? '—'}</strong></div>
-              <div><span>Online devices</span><strong>{summary.data?.online_device_count ?? '—'} / {summary.data?.total_device_count ?? '—'}</strong></div>
-              <div><span>Prediction service</span><strong>{predictions.data?.inference.status === 'available' ? 'Available' : 'Unavailable'}</strong></div>
-            </div>
-            <p>Anomaly detection requires its own validated model. Model outputs are decision support and do not replace operational review.</p>
-            <Link className="text-link" to="/reports">Review site analytics <ArrowRight size={14} aria-hidden="true" /></Link>
-          </Panel>
-        )}
-      </section>
-
-      <footer className="dashboard-data-note"><Cpu size={15} aria-hidden="true" /><span>All displayed values come from this site's API records. Missing and unavailable data remain explicit; physical controls are disabled.</span></footer>
     </div>
-  );
-}
-
-function SparklesIcon() {
-  return <Sparkles size={25} strokeWidth={1.6} aria-hidden="true" />;
+    <Dialog open={guide} title="Getting your monitor ready" onClose={()=>setGuide(false)} actions={<Link className="home-cta" to="/devices" onClick={()=>setGuide(false)}>Open My Devices <ArrowRight size={16}/></Link>}>
+      <p>Connecting requires a compatible physical monitor. You can review the steps now.</p>
+      <ol className="guide-list"><li>{manage?'Register the monitor in My Devices when you have it.':'Ask a site operator to register the monitor.'}</li><li>Have the installer configure the sensors and verify calibration.</li><li>Check for the first update on Home before relying on readings.</li></ol>
+    </Dialog>
+  </div>;
 }

@@ -1,11 +1,11 @@
 import {
-  Activity, Bell, ChartNoAxesColumnIncreasing, CircleHelp, Droplets, Factory, FlaskConical,
+  Bell, History, ChevronDown, Droplets, Factory, Cpu,
   House, LogOut, Menu, Moon, PanelLeftClose, Search, Settings2, Sparkles, Sun, Waves, X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Button } from './ui/primitives';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import '../styles/customer.css';
 import { Brand } from './brand';
 import { useAuthStore } from '../state/auth-store';
 import { useUiStore } from '../state/ui-store';
@@ -13,16 +13,15 @@ import { useToast } from './toast-provider';
 import { waterGuardianApi } from '../api/water-guardian';
 import { useSiteStore } from '../state/site-store';
 
-const navigation = [
-  { label: 'Overview', path: '/overview', icon: House },
-  { label: 'Live monitoring', path: '/monitoring', icon: Activity },
-  { label: 'AI predictions', path: '/predictions', icon: Sparkles },
-  { label: 'Purification', path: '/purification', icon: FlaskConical },
-  { label: 'Reports', path: '/reports', icon: ChartNoAxesColumnIncreasing },
-  { label: 'Alerts', path: '/alerts', icon: Bell },
-  { label: 'Devices', path: '/devices', icon: Waves },
-  { label: 'Settings', path: '/settings', icon: Settings2 },
+export const navigation = [
+  { label: 'Home', path: '/overview', icon: House },
+  { label: 'Water Quality', path: '/monitoring', icon: Droplets },
+  { label: 'Purification', path: '/purification', icon: Waves },
+  { label: 'Smart Insights', path: '/predictions', icon: Sparkles },
+  { label: 'My Devices', path: '/devices', icon: Cpu },
+  { label: 'History', path: '/reports', icon: History },
 ];
+const searchable = [...navigation, {label:'Notifications',path:'/alerts'}, {label:'Settings',path:'/settings'}];
 
 function initials(name: string): string {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() || '').join('') || 'WG';
@@ -31,14 +30,37 @@ function initials(name: string): string {
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const opener = useRef<HTMLButtonElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const user = useAuthStore((state) => state.user);
   const refreshUser = useAuthStore((state) => state.refreshUser);
-  const onboarding = useAuthStore((state) => state.onboarding);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    function closeOutside(e: Event) {
+      if (!(e.target instanceof Node)) return;
+      if (!accountRef.current?.contains(e.target)) setAccountOpen(false);
+      if (!searchInputRef.current?.parentElement?.contains(e.target)) setSearch('');
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape' && accountOpen) {
+        setAccountOpen(false);
+        accountRef.current?.querySelector('button')?.focus();
+      }
+    }
+    document.addEventListener('pointerdown',closeOutside);
+    document.addEventListener('focusin',closeOutside);
+    document.addEventListener('keydown',escape);
+    return () => {
+      document.removeEventListener('pointerdown',closeOutside);
+      document.removeEventListener('focusin',closeOutside);
+      document.removeEventListener('keydown',escape);
+    };
+  }, [accountOpen]);
   const signOut = useAuthStore((state) => state.signOut);
   const navigate = useNavigate();
-  const location = useLocation();
+
   const { pushToast } = useToast();
   const theme = useUiStore((state) => state.theme);
   const toggleTheme = useUiStore((state) => state.toggleTheme);
@@ -64,10 +86,15 @@ export function AppShell() {
   useEffect(() => {
     if (sites.isSuccess) void refreshUser().catch(() => undefined);
   }, [sites.dataUpdatedAt, sites.isSuccess, refreshUser]);
-  useEffect(() => { setMobileOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const close = () => { if (desktop.matches) setMobileOpen(false); };
+    desktop.addEventListener('change', close);
+    return () => desktop.removeEventListener('change', close);
+  }, []);
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      if (searchInputRef.current?.offsetWidth && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         searchInputRef.current?.focus();
       }
@@ -81,7 +108,7 @@ export function AppShell() {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMobileOpen(false);
-        requestAnimationFrame(() => menuButtonRef.current?.focus());
+        requestAnimationFrame(() => (opener.current ?? menuButtonRef.current)?.focus());
       }
     };
     window.addEventListener('keydown', handleEscape);
@@ -90,11 +117,11 @@ export function AppShell() {
 
   function closeMobileMenu() {
     setMobileOpen(false);
-    requestAnimationFrame(() => menuButtonRef.current?.focus());
+    requestAnimationFrame(() => (opener.current ?? menuButtonRef.current)?.focus());
   }
   const results = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return query ? navigation.filter((item) => item.label.toLowerCase().includes(query)) : [];
+    return query ? searchable.filter((item) => item.label.toLowerCase().includes(query)) : [];
   }, [search]);
 
   async function handleSignOut() {
@@ -110,11 +137,12 @@ export function AppShell() {
   const menu = (
     <nav className="sidebar__nav" id="primary-navigation" aria-label="Main navigation">
       {navigation.map(({ label, path, icon: Icon }, index) => (
-        <div key={path} className={index === 5 ? 'sidebar__group sidebar__group--after' : 'sidebar__group'}>
+        <div key={path} className={index === 4 ? 'sidebar__group sidebar__group--after' : 'sidebar__group'}>
           <NavLink
             className={({ isActive }) => `nav-item${isActive ? ' nav-item--active' : ''}`}
+            aria-label={label}
             to={path}
-            onClick={closeMobileMenu}
+            onClick={() => { if (mobileOpen) closeMobileMenu(); }}
             title={collapsed ? label : undefined}
           >
             <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
@@ -133,9 +161,11 @@ export function AppShell() {
           {collapsed && <span className="sr-only">AI Smart Water Guardian</span>}
         </div>
         {menu}
+        <svg className="tide" viewBox="0 0 260 150" aria-hidden="true">
+          {Array.from({length:32},(_,i)=><path key={i} d={`M-5 ${35+i*2.3} C80 ${65+i*.6} 124 ${142-i*2.6} 268 ${81-i*1.8}`} />)}
+        </svg>
         <div className="sidebar__bottom">
-          <div className="sidebar__support"><CircleHelp size={17} aria-hidden="true" /><span>Water monitoring workspace</span></div>
-          <NavStatusLabel usageType={onboarding?.usage_type} />
+          <NavStatusLabel usageType={selectedSite?.site_type} />
         </div>
       </aside>
       {mobileOpen && <button type="button" className="sidebar__scrim" aria-label="Close navigation" onClick={closeMobileMenu} />}
@@ -144,7 +174,7 @@ export function AppShell() {
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <header className="topbar">
           <div className="topbar__leading">
-            <button ref={menuButtonRef} type="button" className="icon-button topbar__menu" aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-controls="primary-navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen((open) => !open)}>
+            <button ref={menuButtonRef} type="button" className="icon-button topbar__menu" aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-controls="primary-navigation" aria-expanded={mobileOpen} onClick={e=>{opener.current=e.currentTarget;setMobileOpen(open=>!open);}}>
               {mobileOpen ? <X size={21} /> : <Menu size={21} />}
             </button>
             <button type="button" className="icon-button topbar__collapse" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={toggleSidebar}>
@@ -152,11 +182,12 @@ export function AppShell() {
             </button>
             <div className="topbar-search">
               <Search size={18} aria-hidden="true" />
-              <input ref={searchInputRef} aria-label="Search sections" placeholder="Search sections" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => {
+              <input ref={searchInputRef} aria-label="Search sections" placeholder="Search Water Guardian" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => {
                 if (event.key === 'Escape') setSearch('');
                 if (event.key === 'Enter' && results[0]) { navigate(results[0].path); setSearch(''); }
               }} />
               <span className="search-shortcut" aria-hidden="true">Ctrl K</span>
+              {search.trim() && !results.length && <div className="search-results search-empty" role="status">No matching pages</div>}
               {results.length > 0 && (
               <div className="search-results" aria-label="Matching sections">
                   {results.map((item) => <Link key={item.path} to={item.path} onClick={() => setSearch('')}>{item.label}</Link>)}
@@ -166,7 +197,7 @@ export function AppShell() {
           </div>
           <label className="topbar-site-picker">
             <span className="sr-only">Active site</span>
-            <Factory size={15} aria-hidden="true" />
+            {selectedSite?.site_type==='industrial'? <Factory size={17} aria-hidden />:<House size={17} aria-hidden />}
             <select
               aria-label="Active site"
               value={selectedSiteId || ''}
@@ -174,7 +205,7 @@ export function AppShell() {
               disabled={!sites.data?.length}
             >
               {sites.data?.length ? sites.data.map((site) => (
-                <option key={site.id} value={site.id}>{site.name} · {site.site_type === 'industrial' ? 'Industrial' : 'Domestic'}</option>
+                <option key={site.id} value={site.id}>{site.name}</option>
               )) : <option value="">{sites.isLoading ? 'Loading sites…' : 'No site assigned'}</option>}
             </select>
           </label>
@@ -182,19 +213,29 @@ export function AppShell() {
             <button type="button" className="icon-button topbar__theme" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} onClick={toggleTheme}>
               {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
             </button>
-            <Link className="icon-button topbar__notifications" aria-label={unreadCount ? `View alerts, ${unreadCount} unread notifications` : 'View alerts'} to="/alerts"><Bell size={19} />{Boolean(unreadCount) && <span className="notification-badge">{unreadCount}</span>}</Link>
+            <Link className="icon-button topbar__notifications" aria-label={unreadCount ? `Notifications, ${unreadCount} unread notifications` : 'Notifications'} to="/alerts"><Bell size={19} />{Boolean(unreadCount) && <span className="notification-badge">{unreadCount}</span>}</Link>
             <span className="topbar__divider" aria-hidden="true" />
-            <div className="user-chip">
+            <div className="account" ref={accountRef}>
+            <button type="button" className="user-chip" aria-label="Account menu" aria-expanded={accountOpen} onClick={()=>setAccountOpen(!accountOpen)}>
               <span className="user-chip__avatar" aria-hidden="true">{initials(user?.display_name || '')}</span>
               <span className="user-chip__text"><strong>{user?.display_name || 'Account'}</strong><small>{user?.global_roles.includes('admin') ? 'System administrator' : selectedRole || (selectedSite ? 'No site role' : 'No site access')}</small></span>
+              <ChevronDown size={15} aria-hidden />
+            </button>
+            {accountOpen && <div className="account-options">
+              <Link to="/settings" onClick={()=>setAccountOpen(false)}><Settings2 size={18}/>Account settings</Link>
+              <button type="button" onClick={()=>void handleSignOut()}><LogOut size={18}/>Sign out</button>
+            </div>}
             </div>
-            <Button className="topbar__logout" variant="quiet" size="small" onClick={() => void handleSignOut()}><LogOut size={16} aria-hidden="true" /><span>Sign out</span></Button>
           </div>
         </header>
         <main id="main-content" className="main-content">
           <Outlet />
         </main>
-        <footer className="app-footer"><span>AI Smart Water Guardian</span><span>Observations and records · No water-safety certification</span></footer>
+        <nav className="quick-nav" aria-label="Quick navigation">
+          {navigation.slice(0,3).map(({path,label,icon:Icon})=><NavLink key={path} to={path}><Icon size={20}/>{label}</NavLink>)}
+          <button type="button" onClick={e=>{opener.current=e.currentTarget;setMobileOpen(true);}} aria-expanded={mobileOpen} aria-controls="primary-navigation"><Menu size={20}/>More</button>
+        </nav>
+        <footer className="app-footer"><span>AI Smart Water Guardian</span><span>Sensor readings alone cannot confirm drinking water safety.</span></footer>
       </div>
     </div>
   );
@@ -202,6 +243,6 @@ export function AppShell() {
 
 export function NavStatusLabel({ usageType }: { usageType?: 'domestic' | 'industrial' }) {
   const Icon = usageType === 'industrial' ? Factory : Droplets;
-  const label = usageType === 'industrial' ? 'Industrial workspace' : usageType === 'domestic' ? 'Domestic workspace' : 'Workspace';
+  const label = usageType === 'industrial' ? 'Industrial site' : usageType === 'domestic' ? 'Home monitoring' : 'Workspace';
   return <span className="nav-status"><Icon size={15} aria-hidden="true" />{label}</span>;
 }
