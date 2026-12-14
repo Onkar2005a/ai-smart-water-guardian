@@ -44,6 +44,9 @@ async function refreshAccessToken(): Promise<boolean> {
         credentials: 'include',
         headers: { 'X-CSRF-Token': csrf, Accept: 'application/json' },
       });
+      if (response.status === 429) {
+        throw new ApiError(429, 'refresh_limit', 'Session refresh is temporarily limited. Wait a minute and try again.');
+      }
       if (!response.ok) {
         setAccessToken(null);
         return false;
@@ -55,9 +58,10 @@ async function refreshAccessToken(): Promise<boolean> {
       }
       setAccessToken(tokenResponse.access_token);
       return true;
-    } catch {
+    } catch (error) {
       setAccessToken(null);
-      return false;
+      if (error instanceof ApiError) throw error;
+      throw new ApiError(0, 'offline', 'We couldn’t reconnect to your account. Check your connection and try again.');
     }
   })().finally(() => {
     refreshPromise = null;

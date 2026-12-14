@@ -66,6 +66,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const sessionMessage = useAuthStore(state => state.sessionMessage);
   const signIn = useAuthStore((state) => state.signIn);
   const navigate = useNavigate();
 
@@ -95,6 +96,7 @@ export function LoginPage() {
             <h2 id="login-title">Sign in to your workspace</h2>
             <p>Use your account email and password to continue.</p>
           </div>
+          {sessionMessage && !error && <p role="status" className="inline-error">{sessionMessage}</p>}
           <form className="auth-form" onSubmit={(event) => void submit(event)}>
             <TextField label="Email address" type="email" name="email" autoComplete="email" inputMode="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
             <PasswordField value={password} onChange={setPassword} autoComplete="current-password" />

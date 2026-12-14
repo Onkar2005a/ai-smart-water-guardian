@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { apiRequest, loginRequest, setAccessToken } from './client';
+import { apiRequest, loginRequest, restoreSession, setAccessToken } from './client';
 
 describe('API client session handling', () => {
   afterEach(() => setAccessToken(null));
@@ -20,6 +20,14 @@ describe('API client session handling', () => {
     expect((fetchMock.mock.calls[2]?.[1] as RequestInit).headers).toBeInstanceOf(Headers);
     expect(((fetchMock.mock.calls[2]?.[1] as RequestInit).headers as Headers).get('Authorization')).toBe('Bearer rotated-access');
     expect(localStorage.length).toBe(0);
+  });
+
+  it('explains a throttled restoration without retrying indefinitely',async()=>{
+    document.cookie = 'aiwg_csrf=test; path=/';
+    const fetchMock=vi.fn().mockResolvedValue(new Response('',{status:429}));
+    vi.stubGlobal('fetch',fetchMock);
+    await expect(restoreSession()).rejects.toMatchObject({status:429,code:'refresh_limit'});
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the login access token in memory and uses it for the next API request', async () => {

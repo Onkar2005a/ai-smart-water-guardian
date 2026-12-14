@@ -1,3 +1,4 @@
+import { useSiteStore } from './site-store';
 import { create } from 'zustand';
 import {
   getCurrentUser,
@@ -14,6 +15,7 @@ type AuthStatus = 'loading' | 'anonymous' | 'authenticated';
 
 type AuthState = {
   status: AuthStatus;
+  sessionMessage: string | null;
   user: CurrentUser | null;
   onboarding: OnboardingPreference | null;
   initialize: () => Promise<void>;
@@ -42,6 +44,7 @@ function readOnboarding(preferences: UserPreference[]): OnboardingPreference | n
 
 export const useAuthStore = create<AuthState>((set) => ({
   status: 'loading',
+  sessionMessage: null,
   user: null,
   onboarding: null,
   initialize: () => {
@@ -53,7 +56,10 @@ export const useAuthStore = create<AuthState>((set) => ({
           return;
         }
         set({ status: 'authenticated', user: session.user, onboarding: readOnboarding(session.preferences) });
-      })().finally(() => {
+      })().catch((error: unknown) => {
+        set({status:'anonymous',user:null,onboarding:null,
+          sessionMessage:error instanceof Error ? error.message : 'Could not restore your session. Please sign in again.'});
+      }).finally(() => {
         initialization = null;
       });
     }
@@ -70,7 +76,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         getCurrentUser<CurrentUser>(),
         loadUserPreferences<UserPreference[]>(),
       ]);
-      set({ status: 'authenticated', user, onboarding: readOnboarding(preferences) });
+      set({ status: 'authenticated', sessionMessage:null, user, onboarding: readOnboarding(preferences) });
     } catch (error) {
       setAccessToken(null);
       throw error;
@@ -86,6 +92,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       await logoutRequest();
     } finally {
+      useSiteStore.getState().selectSite(null);
       set({ status: 'anonymous', user: null, onboarding: null });
     }
   },

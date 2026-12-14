@@ -1,7 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'framer-motion';
-import { useEffect, type ReactNode } from 'react';
-import { queryClient } from '../query/query-client';
+import { useEffect, useState, type ReactNode } from 'react';
+import { createQueryClient } from '../query/query-client';
 import { useAuthStore } from '../state/auth-store';
 import { useUiStore } from '../state/ui-store';
 import { ToastProvider } from './toast-provider';
@@ -21,16 +21,20 @@ function AuthBootstrap() {
   return null;
 }
 
+// Remount observers, cached results and transient UI together on an identity change.
+function SessionScope({ children }: { children: ReactNode }) {
+  const [client] = useState(createQueryClient);
+  useEffect(() => () => client.clear(), [client]);
+  return <QueryClientProvider client={client}><ToastProvider>{children}</ToastProvider></QueryClientProvider>;
+}
+
 export function AppProviders({ children }: { children: ReactNode }) {
+  const userId = useAuthStore(state => state.user?.id);
   return (
-    <QueryClientProvider client={queryClient}>
-      <MotionConfig reducedMotion="user">
-        <ToastProvider>
-          <ThemeBinder />
-          <AuthBootstrap />
-          {children}
-        </ToastProvider>
-      </MotionConfig>
-    </QueryClientProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeBinder />
+      <AuthBootstrap />
+      <SessionScope key={userId ?? 'guest'}>{children}</SessionScope>
+    </MotionConfig>
   );
 }

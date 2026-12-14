@@ -89,3 +89,18 @@ test('mobile shortcuts open the full menu and Escape restores focus',async()=>{
   expect(more).toHaveAttribute('aria-expanded','false');
   await waitFor(()=>expect(more).toHaveFocus());
 });
+
+test('offline messaging clears when the browser reconnects', async () => {
+  view();
+  await screen.findByText('No device added');
+  vi.stubGlobal('navigator',{onLine:false});
+  try {
+    window.dispatchEvent(new Event('offline'));
+    expect(await screen.findByText(/you’re offline/i)).toBeVisible();
+    vi.stubGlobal('navigator',{onLine:true});
+    window.dispatchEvent(new Event('online'));
+    await waitFor(()=>expect(screen.queryByText(/you’re offline/i)).toBeNull());
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
