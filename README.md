@@ -1,41 +1,86 @@
 # AI Smart Water Guardian
 
-**Self-Adaptive Water Purification & Quality Prediction System** — a final-year engineering project for domestic and industrial water-quality monitoring.
+AI Smart Water Guardian is a final-year engineering project for monitoring water quality at homes and industrial sites. It brings sensor readings, alerts, maintenance history and treatment recommendations into one site-scoped dashboard.
 
-## Project map
+**Development status** — Milestones 0–8 are approved. Milestone 8.1 phases A and B have visual approval, and phases C–E are implemented and awaiting final review. Milestone 9 is paused. This snapshot contains the ESP32 communication contract. Physical hardware has yet to be built or validated.
 
-- `frontend/` — React, TypeScript, Vite dashboard, client state/query and live status.
-- `backend/` — FastAPI, Pydantic, SQLAlchemy, JWT/Argon2, site authorization, REST/WebSockets and inference boundary.
-- `database/` — SQL Server models, Alembic migrations and database verification tools.
-- `ml/` — sourced dataset documentation, reproducible model training/evaluation and artifact contracts.
-- `hardware/` — ESP32 integration, telemetry and future actuator safety contracts.
-- `tests/` — API/security and database schema/integration verification.
-- `docs/` — cross-module architecture, contracts, milestone plan, and SQL Server setup instructions.
+## Features and boundaries
 
-Read [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) and [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) before contributing. Each milestone is reviewed and explicitly approved before the next begins.
+- Register, sign in and set up a domestic site. Industrial provisioning requires administrator approval. Membership and roles determine access within each site.
+- Review pH, TDS, turbidity, temperature and water level across devices. Explore historical trends, alerts, treatment records and filter maintenance.
+- Distinguish hardware readings from simulations and missing measurements. Parameter assessments and adaptive recommendations are separate from ML predictions.
+- Inspect model availability, provenance and exploratory evaluation results. Restricted CWC models remain inactive. Raw research datasets and trained binaries are excluded. See [dataset terms](ml/DATASETS.md) before reproducing research.
 
-## Current state
+**Safety** — These measurements cannot certify drinking-water safety. Physical actuator control is disabled. Simulated treatment outcomes provide no evidence of actual purification.
 
-Milestones 0–3 are approved. Milestone 4 implements the complete API-backed monitoring dashboard and frontend workflows; final responsive review and regression tests passed, and the milestone is awaiting user approval. Domestic self-service provisioning creates one site-scoped owner membership. Industrial sites require administrator approval. The approved visual references are in [`docs/design-references/`](docs/design-references/). See [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) and [`docs/SQLSERVER_SECURITY_SETUP.md`](docs/SQLSERVER_SECURITY_SETUP.md) for verified state.
+## Architecture
 
-ML training, deployment, and physical actuator control remain out of scope. The prediction API explicitly returns model unavailable until a validated project model is registered; no sensor examples or safety claims are fabricated.
+| Module | Role and technology |
+| --- | --- |
+| [Frontend](frontend/README.md) | React, TypeScript, Vite, Tailwind CSS, Framer Motion, Recharts, Lucide, React Router, Zustand and TanStack Query |
+| [Backend](backend/README.md) | FastAPI and Pydantic REST APIs, authenticated WebSockets, Argon2id passwords and JWT sessions |
+| [Database](database/README.md) | Microsoft SQL Server via SQLAlchemy 2 and pyodbc, with Alembic migrations |
+| [ML](ml/README.md) | Python, pandas, NumPy, scikit-learn, Joblib and Jupyter for reproducible exploration, forecasting and novelty detection |
+| [Hardware](hardware/README.md) | Future ESP32 telemetry, device authentication and safety requirements |
 
-## Local setup
+Devices submit readings to FastAPI using device credentials. The API persists observations with their source and timestamps in SQL Server. The dashboard reads site-authorized history over REST and receives updates over WebSockets. The browser has no database credentials.
 
-- Python 3.12 with root `.venv`; compatible dependencies are in `database/requirements.txt` and `backend/requirements.txt`, with resolver lock files.
-- SQL Server, ODBC Driver 18, and separately scoped runtime/migration identities are required for live API/database use. Configuration and setup are documented in [`docs/DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md) and [`docs/SQLSERVER_SECURITY_SETUP.md`](docs/SQLSERVER_SECURITY_SETUP.md).
-- Keep populated environment files outside the OneDrive-synced workspace: copy `.env.example` to `%LOCALAPPDATA%\AIWaterGuardian\.env` and `database/migration.env.example` to `%LOCALAPPDATA%\AIWaterGuardian\.env.migration`. Set `AIWG_ENV_FILE` and `AIWG_MIGRATION_ENV_FILE` to those paths in the shell that runs the backend or Alembic. The API does not load the migration identity. Never commit or sync populated secrets.
+## Local setup on Windows
 
-With the protected runtime/migration environment variables configured:
+Use Python 3.12, Node.js 22.12 or later, npm 11, SQL Server and Microsoft ODBC Driver 18 for SQL Server. Run commands from the repository root in PowerShell.
 
-```powershell
+~~~powershell
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r backend\requirements.txt
+npm --prefix frontend ci
+~~~
+
+### Configure local secrets
+
+Follow the [SQL Server setup guide](docs/SQLSERVER_SECURITY_SETUP.md) to provision a development database named `AIWaterGuardian` and separate runtime and migration identities. Create local templates outside the synced workspace.
+
+~~~powershell
+$configDir = Join-Path $env:LOCALAPPDATA 'AIWaterGuardian'
+New-Item -ItemType Directory -Force -Path $configDir | Out-Null
+$env:AIWG_ENV_FILE = Join-Path $configDir '.env'
+$env:AIWG_MIGRATION_ENV_FILE = Join-Path $configDir '.env.migration'
+if (-not (Test-Path $env:AIWG_ENV_FILE)) {
+    Copy-Item .env.example $env:AIWG_ENV_FILE
+}
+if (-not (Test-Path $env:AIWG_MIGRATION_ENV_FILE)) {
+    Copy-Item database\migration.env.example $env:AIWG_MIGRATION_ENV_FILE
+}
+~~~
+
+Restrict both files to your Windows user. Set `DATABASE_URL` to the low-privilege runtime connection and generate a unique `JWT_SECRET_KEY` with at least 32 random bytes. Set `MIGRATION_DATABASE_URL` only in the migration file. URL-encode connection credentials. Repeat the path assignments in new shells. Keep `ML_EXPERIMENTAL_ENABLED=false`.
+
+### Start the application
+
+Back up an existing development database before migrating. Check its revision first and stop if it is ahead of this checkout. On a new installation, run the interactive administrator bootstrap once if required.
+
+~~~powershell
+python -m alembic -c database/alembic.ini current
 python -m alembic -c database/alembic.ini upgrade head
+# Optional first administrator
 python -m backend.app.cli bootstrap-admin
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
-```
+Remove-Item Env:AIWG_MIGRATION_ENV_FILE
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+~~~
 
-Swagger UI is at `http://127.0.0.1:8000/api/v1/docs`; liveness and database readiness are `/health/live` and `/health/ready`. Read [`backend/README.md`](backend/README.md) for API/security behavior and verification commands.
+Check [liveness](http://127.0.0.1:8000/health/live), [database readiness](http://127.0.0.1:8000/health/ready) and [Swagger](http://127.0.0.1:8000/api/v1/docs). In a second terminal run `npm --prefix frontend run dev` and open [localhost:5173](http://localhost:5173). Use [frontend/.env.example](frontend/.env.example) for API and WebSocket URL overrides. Every `VITE_*` value is public.
 
-For the frontend, see [`frontend/README.md`](frontend/README.md); the Vite development server uses `http://localhost:5173` and the API base is `http://localhost:8000/api/v1`.
+## Verification and documentation
+
+For research tests, install the ML dependencies in the development environment. Live database checks require the isolated setup described in the [database guide](database/README.md).
+
+~~~powershell
+python -m pip install -r ml\requirements.txt
+python -m pytest tests ml/tests -q
+npm --prefix frontend run typecheck
+npm --prefix frontend run lint
+npm --prefix frontend test -- --run
+npm --prefix frontend run build
+~~~
+
+[Architecture](docs/ARCHITECTURE.md) · [API contract](docs/API_CONTRACT.md) · [Database schema](docs/DATABASE_SCHEMA.md) · [ML contract](docs/ML_CONTRACT.md) · [Design references](docs/design-references/) · [Project status](docs/PROJECT_STATUS.md) · [Development plan](docs/DEVELOPMENT_PLAN.md)

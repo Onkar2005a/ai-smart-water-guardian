@@ -4,6 +4,63 @@
 !.env.example
 *.local
 
+*.env
+*.env.*
+!*.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+.npmrc
+.netrc
+secrets/
+secrets.json
+credentials.json
+
+# Database files, exports and backups
+*.bak
+*.bacpac
+*.dacpac
+*.trn
+*.mdf
+*.ndf
+*.ldf
+*.dump
+*.sql.gz
+backups/
+exports/
+
+# Local datasets and serialized models
+*.parquet
+*.joblib
+*.pkl
+*.pickle
+*.onnx
+*.h5
+*.pt
+*.pth
+ml/data/**/*.csv
+ml/data/**/*.zip
+
+# Generated output and scratch files
+build/
+*.tsbuildinfo
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+env/
+tmp/
+temp/
+*.tmp
+*.swp
+*~
+playwright-report/
+test-results/
+
 # Frontend
 node_modules/
 dist/
