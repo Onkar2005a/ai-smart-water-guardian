@@ -25,7 +25,10 @@ class InferenceInput(BaseModel):
 
 @router.get('/sites/{site_id}/models')
 def models(site_id:UUID,request:Request,principal:Principal=Depends(get_current_principal),db:Session=Depends(get_db)):
-    require_site_role(db,principal,site_id,{'operator','viewer'})
+    role = require_site_role(db, principal, site_id, {'operator', 'viewer'})
+    if role != 'admin':
+        return {'items': [], 'experimental_enabled': False, 'comparison': [],
+                'note': 'Research details require administrator access.'}
     registry=request.app.state.model_registry
     return {'items':registry.catalog(),'experimental_enabled':request.app.state.settings.ml_experimental_enabled,'comparison':request.app.state.model_comparison,'note':'Historical CWC evaluation only. No real-time ESP32 validation. No deployment-approved model.'}
 

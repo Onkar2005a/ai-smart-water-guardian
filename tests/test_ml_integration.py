@@ -112,7 +112,23 @@ def test_site_scoped_registry_and_inference_http():
     app.dependency_overrides[get_db]=lambda:database
     app.dependency_overrides[get_current_principal]=lambda:Principal(user,uuid4())
     with TestClient(app) as c:
-        assert c.get(f'/api/v1/sites/{site_id}/models').status_code==200
+        base = f'/api/v1/sites/{site_id}'
+        for role in ('viewer', 'operator', 'owner'):
+            database.role = role
+            catalog = c.get(base + '/models')
+            assert catalog.status_code == 200
+            assert catalog.json()['items'] == catalog.json()['comparison'] == []
+            assert not catalog.json()['experimental_enabled']
+            for path in ('/treatment-sessions', '/treatment-profiles'):
+                assert c.get(base + path).status_code == 403
+            assert c.post(base + '/treatment-sessions', json={
+                'mode': 'simulation', 'request_key': str(uuid4()), 'scenario': 'normal'
+            }).status_code == 403
+            assert c.post(base + f'/treatment-sessions/{uuid4()}/transitions', json={
+                'request_key': str(uuid4()), 'expected_version': 0,
+                'target': 'completed', 'reason': 'test'
+            }).status_code == 403
+        database.role = 'viewer'
         assert c.get(f'/api/v1/sites/{uuid4()}/models').status_code==404
         body={'model_name':'one_class_svm','model_version':'exploratory-v1','feature_schema_version':'cwc-offline-v1','features':{'feature_ph':7.,'feature_tds_mg_l':100.},'input_reading_batch_id':str(batch_id),'dataset_checksum':'fixture','input_context':'historical_manual'}
         assert c.post(f'/api/v1/sites/{site_id}/predictions/infer',json=body).status_code==403

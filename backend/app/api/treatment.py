@@ -13,7 +13,14 @@ from backend.app.services.treatment_engine import TreatmentPolicy,validate_polic
 from backend.app.services.treatment_sessions import encode,digest,profile_for,observation_snapshot,simulation_snapshot,transition,output,expire_sessions
 from database.models import TreatmentProfile,TreatmentSession,TreatmentTransition,Site,AuditLog
 
-router=APIRouter(tags=['treatment decisions'])
+def require_technical_access(site_id: UUID, principal: Principal = Depends(get_current_principal),
+                             db: Session = Depends(get_db)) -> None:
+    """The technical workspace requires both tenant visibility and a global grant."""
+    require_site_role(db, principal, site_id, {'viewer', 'operator'})
+    require_admin(principal, db)
+
+
+router = APIRouter(tags=['treatment decisions'], dependencies=[Depends(require_technical_access)])
 
 class CreateSession(BaseModel):
     model_config=ConfigDict(extra='forbid')
