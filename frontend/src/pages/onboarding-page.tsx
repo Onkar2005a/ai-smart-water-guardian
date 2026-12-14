@@ -13,7 +13,7 @@ import { useSiteStore } from '../state/site-store';
 import type { OnboardingPreference } from '../types';
 
 type UsageType = OnboardingPreference['usage_type'];
-type ConnectionMode = OnboardingPreference['connection_mode'];
+type ConnectionMode = 'hardware' | 'later';
 
 const steps = ['Workspace', 'Site setup', 'Connection'];
 
@@ -26,7 +26,7 @@ export function OnboardingPage() {
   const [usageType, setUsageType] = useState<UsageType | null>(existing?.usage_type || null);
   const [siteName, setSiteName] = useState(existing?.site_draft.name || '');
   const [timezone, setTimezone] = useState(existing?.site_draft.timezone_name || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
-  const [connectionMode, setConnectionMode] = useState<ConnectionMode | null>(existing?.connection_mode || null);
+  const [connectionMode, setConnectionMode] = useState<ConnectionMode | null>(existing?.connection_mode === 'hardware' ? 'hardware' : null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
@@ -63,11 +63,11 @@ export function OnboardingPage() {
       let provisioningStatus: OnboardingPreference['provisioning_status'];
       const siteDraft = { name: siteName.trim(), timezone_name: timezone.trim() || 'UTC' };
       if (usageType === 'domestic') {
-        const site = await waterGuardianApi.createDomesticSite({ ...siteDraft, connection_mode: connectionMode });
+        const site = await waterGuardianApi.createDomesticSite({ ...siteDraft, connection_mode: 'hardware' });
         siteId = site.id;
         provisioningStatus = 'approved';
       } else {
-        const request = await waterGuardianApi.requestIndustrialSite({ ...siteDraft, connection_mode: connectionMode });
+        const request = await waterGuardianApi.requestIndustrialSite({ ...siteDraft, connection_mode: 'hardware' });
         siteId = request.approved_site_id || undefined;
         provisioningStatus = request.status;
       }
@@ -75,7 +75,7 @@ export function OnboardingPage() {
         schema_version: 1,
         completed: true,
         usage_type: usageType,
-        connection_mode: connectionMode,
+        connection_mode: 'hardware',
         site_draft: siteDraft,
         completed_at: new Date().toISOString(),
         ...(siteId ? { site_id: siteId } : {}),
@@ -92,14 +92,14 @@ export function OnboardingPage() {
         kind: 'success',
         title: usageType === 'domestic' ? 'Your site is ready' : 'Industrial site request sent',
         description: usageType === 'domestic'
-          ? connectionMode === 'hardware' ? 'Continue to Devices to register your ESP32 and configure sensors.' : 'No readings are generated until a labelled simulator or device submits them.'
+          ? connectionMode === 'hardware' ? 'Continue to My Devices to register your monitor.' : 'Add a monitor from My Devices whenever you’re ready.'
           : 'A system administrator must approve the request before the site and its data become available.',
       });
       navigate(usageType === 'domestic' && connectionMode === 'hardware' ? '/devices' : '/overview', { replace: true });
     } catch (cause) {
       const code = cause instanceof ApiError ? cause.code : '';
       if (code === 'industrial_site_request_pending') {
-        setError('You already have an industrial site request awaiting administrator review. Open your Overview to check its status.');
+        setError('You already have an industrial site request awaiting administrator review. Open Home to check its status.');
       } else {
         setError(cause instanceof ApiError ? cause.message : 'The site setup could not be completed. Check your connection and try again.');
       }
@@ -117,7 +117,7 @@ export function OnboardingPage() {
           <span className="onboarding-intro__mark"><Waves size={20} aria-hidden="true" /></span>
           <p className="auth-eyebrow">YOUR WATER WORKSPACE</p>
           <h1 id="onboarding-title">A clear start, built around your site.</h1>
-          <p>Choose an experience, connect an authorized site, and keep observed data separate from model output.</p>
+          <p>Tell us where you’ll monitor water. You can add your equipment later.</p>
         </div>
         <ol className="onboarding-steps" aria-label="Setup progress">
           {steps.map((label, index) => (
@@ -131,7 +131,7 @@ export function OnboardingPage() {
             <motion.div key={step} className="onboarding-step" initial={reduceMotion ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -5 }} transition={{ duration: reduceMotion ? 0.01 : 0.18 }}>
               {step === 0 && (
                 <>
-                  <div className="onboarding-step__heading"><h2>How will you use Water Guardian?</h2><p>This choice customizes the workspace. It does not grant a system or site role.</p></div>
+                  <div className="onboarding-step__heading"><h2>How will you use Water Guardian?</h2><p>Choose the view that fits your day-to-day needs.</p></div>
                   <div className="choice-grid">
                     <button className={`choice-card${usageType === 'domestic' ? ' choice-card--selected' : ''}`} type="button" aria-pressed={usageType === 'domestic'} onClick={() => setUsageType('domestic')}>
                       <span className="choice-card__icon"><House size={22} aria-hidden="true" /></span><span className="choice-card__copy"><strong>Domestic</strong><small>Home water monitoring and purification records.</small></span>{usageType === 'domestic' && <Check size={19} className="choice-card__check" aria-hidden="true" />}
@@ -144,21 +144,21 @@ export function OnboardingPage() {
               )}
               {step === 1 && (
                 <>
-                  <div className="onboarding-step__heading"><h2>{usageType === 'industrial' ? 'Request an industrial site' : 'Create your domestic site'}</h2><p>{usageType === 'industrial' ? 'An administrator reviews industrial site requests before assigning site-scoped ownership.' : 'Your account will become owner of this site only. No global administrator role is created.'}</p></div>
+                  <div className="onboarding-step__heading"><h2>{usageType === 'industrial' ? 'Request an industrial site' : 'Create your domestic site'}</h2><p>{usageType === 'industrial' ? 'We’ll let you know here when your request is approved.' : 'Choose a name you’ll recognize in your site menu.'}</p></div>
                   <TextField label="Site name" autoComplete="organization" value={siteName} onChange={(event) => setSiteName(event.target.value)} placeholder={usageType === 'industrial' ? 'e.g. North process building' : 'e.g. Home'} />
-                  <TextField label="Time zone" hint="Use an IANA time zone, such as Asia/Kolkata or UTC." value={timezone} onChange={(event) => setTimezone(event.target.value)} placeholder="Asia/Kolkata" />
+                  <TextField label="Time zone" hint="Check the local time zone for this site." value={timezone} onChange={(event) => setTimezone(event.target.value)} placeholder="Asia/Kolkata" />
                   {usageType === 'industrial' && <p className="provenance-note"><Building2 size={16} aria-hidden="true" />The request creates no site access until an administrator approves it.</p>}
                 </>
               )}
               {step === 2 && (
                 <>
-                  <div className="onboarding-step__heading"><h2>Choose a connection path</h2><p>Neither option creates measurements. Readings appear after an authorized source submits them.</p></div>
+                  <div className="onboarding-step__heading"><h2>When would you like to connect?</h2><p>You can finish setup without a monitor.</p></div>
                   <div className="choice-grid choice-grid--stacked">
                     <button className={`choice-card${connectionMode === 'hardware' ? ' choice-card--selected' : ''}`} type="button" aria-pressed={connectionMode === 'hardware'} onClick={() => setConnectionMode('hardware')}>
-                      <span className="choice-card__icon"><Cpu size={22} aria-hidden="true" /></span><span className="choice-card__copy"><strong>Connect an ESP32</strong><small>{usageType === 'industrial' ? 'Available after site approval.' : 'Next, register a device and configure its sensors.'} Physical actuator control stays disabled.</small></span>{connectionMode === 'hardware' && <Check size={19} className="choice-card__check" aria-hidden="true" />}
+                      <span className="choice-card__icon"><Cpu size={22} aria-hidden="true" /></span><span className="choice-card__copy"><strong>Set up a monitor</strong><small>{usageType === 'industrial' ? 'Available after site approval.' : 'Next, register a device and configure its sensors.'} Physical actuator control stays disabled.</small></span>{connectionMode === 'hardware' && <Check size={19} className="choice-card__check" aria-hidden="true" />}
                     </button>
-                    <button className={`choice-card${connectionMode === 'simulation' ? ' choice-card--selected' : ''}`} type="button" aria-pressed={connectionMode === 'simulation'} onClick={() => setConnectionMode('simulation')}>
-                      <span className="choice-card__icon"><Waves size={22} aria-hidden="true" /></span><span className="choice-card__copy"><strong>Explore in simulation mode</strong><small>Simulation provenance is labelled separately. No sample sensor history is generated automatically.</small></span>{connectionMode === 'simulation' && <Check size={19} className="choice-card__check" aria-hidden="true" />}
+                    <button className={`choice-card${connectionMode === 'later' ? ' choice-card--selected' : ''}`} type="button" aria-pressed={connectionMode === 'later'} onClick={() => setConnectionMode('later')}>
+                      <span className="choice-card__icon"><Waves size={22} aria-hidden="true" /></span><span className="choice-card__copy"><strong>Connect later</strong><small>Explore your account now. Readings appear when a physical monitor sends them.</small></span>{connectionMode === 'later' && <Check size={19} className="choice-card__check" aria-hidden="true" />}
                     </button>
                   </div>
                 </>
@@ -174,7 +174,7 @@ export function OnboardingPage() {
             </Button>
           </div>
         </form>
-        <p className="onboarding-note">Only the administrator bootstrap process can grant a global admin role. Site ownership from this flow is restricted to the site created here.</p>
+        <p className="onboarding-note">You can manage your site and account from Settings.</p>
       </section>
       <div className="onboarding-art" aria-hidden="true" />
     </main>

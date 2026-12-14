@@ -23,8 +23,8 @@ describe('authentication screens', () => {
     expect(screen.getByRole('button', { name: 'Hide password' })).toBeInTheDocument();
   });
 
-  it('explains that public registration does not assign administrative or site access', () => {
+  it('explains the two site setup options', () => {
     renderPage(<RegistrationPage />);
-    expect(screen.getByText(/do not receive administrator or site access automatically/i)).toBeInTheDocument();
+    expect(screen.getByText(/create your home site or request approval/i)).toBeInTheDocument();
   });
 });

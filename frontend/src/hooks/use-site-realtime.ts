@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { API_BASE_URL } from '../api/client';
 import { useQueryClient } from '@tanstack/react-query';
 
 export type RealtimeState = 'offline' | 'connecting' | 'live' | 'reconnecting';
 
-const websocketBase = (import.meta.env.VITE_WS_BASE_URL?.trim() || 'ws://localhost:8000').replace(/\/$/, '');
+const apiOrigin = new URL(API_BASE_URL, window.location.origin).origin;
+const websocketBase = (import.meta.env.VITE_WS_BASE_URL?.trim() || apiOrigin.replace(/^http/, 'ws')).replace(/\/$/, '');
 
 export function useSiteRealtime(siteId: string | null): RealtimeState {
   const queryClient = useQueryClient();
@@ -39,6 +41,7 @@ export function useSiteRealtime(siteId: string | null): RealtimeState {
           ['summary', siteId],
           ['readings', siteId],
           ['devices', siteId],
+          ['devices-online', siteId],
           ['alerts', siteId],
           ['notifications', siteId],
           ['cycles', siteId],
@@ -50,6 +53,7 @@ export function useSiteRealtime(siteId: string | null): RealtimeState {
         } else if (event.event === 'device.connectivity') {
           void queryClient.invalidateQueries({ queryKey: ['summary', siteId] });
           void queryClient.invalidateQueries({ queryKey: ['devices', siteId] });
+          void queryClient.invalidateQueries({ queryKey: ['devices-online', siteId] });
         } else if (event.event?.startsWith('alert.')) {
           void queryClient.invalidateQueries({ queryKey: ['alerts', siteId] });
           void queryClient.invalidateQueries({ queryKey: ['notifications', siteId] });

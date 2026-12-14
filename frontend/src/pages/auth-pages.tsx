@@ -22,10 +22,10 @@ function AuthStory({ registration = false }: { registration?: boolean }) {
       <div className="auth-story__copy">
         <Waves className="auth-story__symbol" size={29} strokeWidth={1.5} aria-hidden="true" />
         <h1>{registration ? <>A considered<br />way to monitor.</> : <>Water insight,<br /><em>with clarity.</em></>}</h1>
-        <p>Bring domestic and industrial water monitoring into one thoughtful workspace.</p>
+        <p>Monitor water at home or across industrial sites.</p>
       </div>
       <div className="auth-story__image" aria-hidden="true" />
-      <p className="auth-story__footnote">Observed data stays distinct from model outputs.</p>
+      <p className="auth-story__footnote">See readings, service history and alerts in one place.</p>
     </section>
   );
 }
@@ -104,7 +104,7 @@ export function LoginPage() {
             </Button>
           </form>
           <p className="auth-alternate">New to Water Guardian? <Link to="/register">Create an account</Link></p>
-          <p className="auth-privacy">Your session uses secure, rotating server-side tokens. Passwords are never stored in this browser.</p>
+          <p className="auth-privacy">Using a shared device? Sign out when you finish.</p>
         </div>
       </section>
     </main>
@@ -136,7 +136,7 @@ export function RegistrationPage() {
     setBusy(true);
     try {
       await register(email.trim(), displayName.trim(), password);
-      pushToast({ kind: 'success', title: 'Account created', description: 'Sign in to choose your workspace and save an onboarding draft.' });
+      pushToast({ kind: 'success', title: 'Account created', description: 'Sign in to set up your site.' });
       navigate('/login', { replace: true, state: { registered: true } });
     } catch (reason) {
       setError(reason instanceof ApiError && reason.status === 409 ? 'An account with this email already exists. Sign in instead.' : 'Account creation could not be completed. Check your details and try again.');
@@ -163,7 +163,7 @@ export function RegistrationPage() {
             <PasswordField label="Create password" value={password} onChange={setPassword} autoComplete="new-password" minimumLength={12} />
             <PasswordField label="Confirm password" name="password_confirmation" value={confirmation} onChange={setConfirmation} autoComplete="new-password" minimumLength={12} />
             {error && <p className="form-error" role="alert">{error}</p>}
-            <p className="auth-role-note">New accounts do not receive administrator or site access automatically. An administrator manages site access.</p>
+            <p className="auth-role-note">After registration, create your home site or request approval for an industrial site.</p>
             <Button className="auth-submit" type="submit" busy={busy}><span>{busy ? 'Creating account' : 'Create account'}</span><ArrowRight size={17} aria-hidden="true" /></Button>
           </form>
           <p className="auth-alternate">Already have an account? <Link to="/login">Sign in</Link></p>

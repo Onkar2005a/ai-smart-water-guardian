@@ -58,7 +58,7 @@ export const waterGuardianApi = {
     apiRequest<ReadingPage>(`${sitePath(siteId)}/readings${query(input)}`),
   readingStatistics: (siteId: string, start: string, end: string) =>
     apiRequest<ReadingStatistics[]>(`${sitePath(siteId)}/reports/readings${query({ start, end, source_kind: 'hardware' })}`),
-  devices: (siteId: string) => apiRequest<Device[]>(`${sitePath(siteId)}/devices`),
+  devices: (siteId: string) => apiRequest<(Device & {device_kind?:string})[]>(`${sitePath(siteId)}/devices`).then(rows => rows.filter(d=>d.device_kind===undefined || d.device_kind==="hardware")),
   createDevice: (siteId: string, body: { display_name: string; firmware_version?: string }) =>
     apiRequest<DeviceProvisioned>(`${sitePath(siteId)}/devices`, json('POST', body)),
   updateDevice: (siteId: string, deviceId: string, body: { display_name?: string; enabled?: boolean }) =>

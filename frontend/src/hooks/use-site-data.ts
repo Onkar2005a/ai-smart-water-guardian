@@ -23,10 +23,11 @@ export function useSiteSummary(siteId: string | null, refetchInterval?: number) 
   });
 }
 
-export function useSiteReadings(siteId: string | null, start: string, end: string, options: { sensor_code?: SensorCode; device_id?: string } = {}) {
+export function useSiteReadings(siteId: string | null, start: string, end: string | undefined, options: { sensor_code?: SensorCode; device_id?: string } = {}) {
   return useQuery({
     queryKey: ['readings', siteId, start, end, options.sensor_code || '', options.device_id || ''],
-    queryFn: () => waterGuardianApi.readings(siteId || '', { start, end, limit: 500, ...options }),
+    queryFn: () => waterGuardianApi.readings(siteId || '', { start, end, limit: 500, source_kind:'hardware', ...options }),
+    select: page=>({...page,items:page.items.filter(row=>row.site_id===siteId && row.source_kind==='hardware')}),
     enabled: Boolean(siteId),
     staleTime: 15_000,
   });

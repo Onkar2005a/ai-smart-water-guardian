@@ -16,9 +16,9 @@ export function PageHeading({ eyebrow, title, description, icon: Icon, action }:
   );
 }
 
-export function NoSitePanel({ title = 'No site selected', description = 'A site membership is required before site records can be accessed.' }: { title?: string; description?: string }) {
+export function NoSitePanel({ title = 'No site selected', description = 'You’ll see this information once you have access to a site.' }: { title?: string; description?: string }) {
   return (
-    <Panel><EmptyState icon={MapPin} title={title} description={description} action={<Link className="text-link" to="/settings">Open site setup <span aria-hidden="true">→</span></Link>} /></Panel>
+    <Panel><EmptyState icon={MapPin} title={title} description={description} action={<Link className="text-link" to="/settings">Review access <span aria-hidden="true">→</span></Link>} /></Panel>
   );
 }
 
@@ -26,7 +26,7 @@ export function LoadingPanel({ rows = 2 }: { rows?: number }) {
   return <div className="loading-stack" aria-label="Loading site data">{Array.from({ length: rows }, (_, index) => <Skeleton className={index === 0 ? 'skeleton--wide' : 'skeleton--row'} key={index} />)}</div>;
 }
 
-export function ApiErrorPanel({ title = 'This view is unavailable', description = 'The API did not return this site data. Check the connection and retry.' }: { title?: string; description?: string }) {
+export function ApiErrorPanel({ title = 'This view is unavailable', description = 'Check your connection and try again.' }: { title?: string; description?: string }) {
   return <Panel><EmptyState icon={CircleAlert} title={title} description={description} /></Panel>;
 }
 

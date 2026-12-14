@@ -8,6 +8,7 @@ import { useAuthStore, hasCompletedOnboarding } from './state/auth-store';
 import { AuthLoadingPage, LoginPage, RegistrationPage } from './pages/auth-pages';
 import { OnboardingPage } from './pages/onboarding-page';
 
+const TechnicalPage = lazy(() => import('./pages/technical-page'));
 const OverviewPage = lazy(() => import('./pages/overview-page').then((module) => ({ default: module.OverviewPage })));
 const MonitoringPage = lazy(() => import('./pages/workspace-pages').then((module) => ({ default: module.MonitoringPage })));
 const PredictionsPage = lazy(() => import('./pages/workspace-pages').then((module) => ({ default: module.PredictionsPage })));
@@ -73,6 +74,7 @@ function RouteTransitions() {
             <Route path="/welcome" element={<PageTransition><OnboardingPage /></PageTransition>} />
             <Route element={<RequireOnboarding />}>
               <Route element={<AppShell />}>
+                <Route path="/technical" element={<TechnicalPage />} />
                 <Route path="/overview" element={<PageTransition><OverviewPage /></PageTransition>} />
                 <Route path="/monitoring" element={<PageTransition><MonitoringPage /></PageTransition>} />
                 <Route path="/predictions" element={<PageTransition><PredictionsPage /></PageTransition>} />

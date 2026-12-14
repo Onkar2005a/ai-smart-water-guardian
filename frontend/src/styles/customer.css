@@ -111,3 +111,5 @@
   .home-heading a {font-size:12px}
   .app-frame .app-footer {padding-inline:18px}
 }
+
+.connection-warning {background:var(--surface-raised);color:var(--ink);padding:14px 18px;border-left:4px solid #ac7d32;margin:0 0 16px}

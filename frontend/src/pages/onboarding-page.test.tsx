@@ -28,7 +28,7 @@ describe('first-login onboarding', () => {
     const user = userEvent.setup();
     const requestResponse = {
       id: 'request-1', requester_user_id: newUser.id, requester_email: newUser.email, requester_display_name: newUser.display_name,
-      site_type: 'industrial', site_name: 'North works', timezone_name: 'Asia/Kolkata', connection_mode: 'simulation',
+      site_type: 'industrial', site_name: 'North works', timezone_name: 'Asia/Kolkata', connection_mode: 'hardware',
       status: 'pending', requested_at: '2026-01-01T00:00:00Z', reviewed_at: null, reviewed_by_user_id: null,
       review_note: null, approved_site_id: null,
     };
@@ -45,23 +45,23 @@ describe('first-login onboarding', () => {
     await user.click(screen.getByRole('button', { name: /continue/i }));
     await user.type(await screen.findByRole('textbox', { name: /site name/i }), 'North works');
     await user.click(screen.getByRole('button', { name: /continue/i }));
-    await user.click(await screen.findByRole('button', { name: /explore in simulation mode/i }));
+    await user.click(await screen.findByRole('button', { name: /connect later/i }));
     await user.click(screen.getByRole('button', { name: /request site approval/i }));
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const requestCall = fetchMock.mock.calls.find(([input]) => new URL(String(input)).pathname.endsWith('/sites/provisioning-requests'));
     const body = JSON.parse(String(requestCall?.[1]?.body));
-    expect(body).toMatchObject({ name: 'North works', timezone_name: expect.any(String), connection_mode: 'simulation' });
+    expect(body).toMatchObject({ name: 'North works', timezone_name: expect.any(String), connection_mode: 'hardware' });
     expect(useAuthStore.getState().onboarding).toMatchObject({
       schema_version: 1,
       completed: true,
       usage_type: 'industrial',
-      connection_mode: 'simulation',
+      connection_mode: 'hardware',
       site_draft: { name: 'North works' },
       provisioning_status: 'pending',
     });
     expect(useAuthStore.getState().user?.global_roles).toEqual([]);
     expect(useAuthStore.getState().user?.site_ids).toEqual([]);
-    expect(screen.getByText(/no sample sensor history is generated automatically/i)).toBeInTheDocument();
+    expect(screen.getByText(/readings appear when a physical monitor sends them/i)).toBeInTheDocument();
   });
 });

@@ -1,10 +1,11 @@
+import {loadBadge} from '../api/badge';
 import {
   Bell, History, ChevronDown, Droplets, Factory, Cpu,
   House, LogOut, Menu, Moon, PanelLeftClose, Search, Settings2, Sparkles, Sun, Waves, X,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import '../styles/customer.css';
 import { Brand } from './brand';
 import { useAuthStore } from '../state/auth-store';
@@ -28,6 +29,17 @@ function initials(name: string): string {
 }
 
 export function AppShell() {
+  const {pathname}=useLocation();
+  const [offline,setOffline]=useState(!navigator.onLine);
+  useLayoutEffect(()=>{
+    document.scrollingElement?.scrollTo?.({top:0,behavior:'instant'});
+  },[pathname]);
+  useEffect(()=>{
+    const update=()=>setOffline(!navigator.onLine);
+    window.addEventListener('offline',update);
+    window.addEventListener('online',update);
+    return ()=>{window.removeEventListener('offline',update);window.removeEventListener('online',update);};
+  },[]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState('');
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -77,7 +89,8 @@ export function AppShell() {
     refetchInterval: 60_000,
   });
   const selectedRole = user?.site_roles.find((membership) => membership.site_id === selectedSiteId)?.role_code;
-  const unreadCount = notifications.data?.length ?? 0;
+  const badge=useQuery({queryKey:['show-unread',user?.id],queryFn:loadBadge,enabled:!!user?.id,staleTime:300000});
+  const unreadCount = badge.data===false?0:notifications.data?.length ?? 0;
   useEffect(() => {
     if (!sites.isSuccess) return;
     if (selectedSiteId && sites.data.some((site) => site.id === selectedSiteId)) return;
@@ -222,14 +235,16 @@ export function AppShell() {
               <ChevronDown size={15} aria-hidden />
             </button>
             {accountOpen && <div className="account-options">
+              {user?.global_roles.includes('admin') && <Link to="/technical" onClick={()=>setAccountOpen(false)}><Settings2 size={18}/>Administration</Link>}
               <Link to="/settings" onClick={()=>setAccountOpen(false)}><Settings2 size={18}/>Account settings</Link>
               <button type="button" onClick={()=>void handleSignOut()}><LogOut size={18}/>Sign out</button>
             </div>}
             </div>
           </div>
         </header>
-        <main id="main-content" className="main-content">
-          <Outlet />
+        <main id="main-content" className="main-content" tabIndex={-1}>
+          {offline&&<p role="status" className="connection-warning">You’re offline. Saved readings may be out of date. We’ll check again when you reconnect.</p>}
+          <Outlet key={selectedSiteId} />
         </main>
         <nav className="quick-nav" aria-label="Quick navigation">
           {navigation.slice(0,3).map(({path,label,icon:Icon})=><NavLink key={path} to={path}><Icon size={20}/>{label}</NavLink>)}
