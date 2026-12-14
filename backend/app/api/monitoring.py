@@ -296,7 +296,7 @@ def list_readings(site_id: UUID, start: datetime | None = None, end: datetime | 
     if device_id:
         query = query.where(ReadingBatch.device_id == device_id)
     if sensor_code:
-        query = query.where(ReadingBatch.id.in_(select(WaterReading.reading_batch_id).join(SensorCatalog).where(SensorCatalog.code == sensor_code)))
+        query = query.where(ReadingBatch.id.in_(select(WaterReading.reading_batch_id).join(SensorCatalog, SensorCatalog.id == WaterReading.sensor_catalog_id).where(SensorCatalog.code == sensor_code)))
     if cursor:
         stamp, batch_id = _cursor_decode(cursor)
         query = query.where(or_(ReadingBatch.observed_at < stamp, and_(ReadingBatch.observed_at == stamp, ReadingBatch.id < batch_id)))

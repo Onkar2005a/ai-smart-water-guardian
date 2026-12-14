@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import Request, APIRouter, Depends, HTTPException, status
 from sqlalchemy import select, update, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -28,7 +28,7 @@ from backend.app.schemas.sites import (
     SiteProvisioningRequestOut,
     SiteUpdate,
 )
-from database.models import AuditLog, Role, Site, SiteMembership, SiteProvisioningRequest, User, UserPreference
+from database.models import Device, AuditLog, Role, Site, SiteMembership, SiteProvisioningRequest, User, UserPreference
 
 router = APIRouter(prefix="/sites", tags=["sites"])
 
@@ -485,3 +485,17 @@ def remove_membership(site_id: UUID, user_id: UUID, principal: Principal = Depen
                     resource_type="site_membership", resource_id=str(membership.id)))
     db.delete(membership)
     db.commit()
+
+
+@router.get("/{site_id}/connectivity")
+def connectivity(site_id: UUID, request: Request, principal: Principal = Depends(get_current_principal),
+                 db: Session = Depends(get_db)):
+    """Report availability using the same heartbeat window as the dashboard."""
+    require_site_role(db, principal, site_id, {"viewer", "operator"})
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(seconds=request.app.state.settings.online_window_seconds)
+    online = db.scalars(select(Device.id).where(
+        Device.site_id == site_id, Device.status == "active",
+        Device.last_seen_at >= cutoff, Device.last_seen_at <= now,
+    )).all()
+    return {"as_of": now, "online": online}

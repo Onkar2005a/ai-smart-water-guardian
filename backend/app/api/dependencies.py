@@ -8,18 +8,28 @@ from uuid import UUID
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import select, event
+from sqlalchemy.orm import Session, with_loader_criteria
 
 from backend.app.core.security import decode_token
-from database.models import AuthSession, Role, SiteMembership, User, UserRole
+from database.models import ReadingBatch, AuthSession, Role, SiteMembership, User, UserRole
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
+
+
+def _hardware_readings(state):
+    """Apply provenance before pagination, latest-sample joins and aggregation."""
+    if state.is_select:
+        state.statement = state.statement.options(with_loader_criteria(
+            ReadingBatch, ReadingBatch.source_kind == "hardware", include_aliases=True
+        ))
 
 
 def get_db(request: Request) -> Generator[Session, None, None]:
     session = request.app.state.session_factory()
     try:
+        if request.method == "GET" and request.query_params.get("source_kind") == "hardware":
+            event.listen(session, "do_orm_execute", _hardware_readings)
         yield session
     except Exception:
         session.rollback()
