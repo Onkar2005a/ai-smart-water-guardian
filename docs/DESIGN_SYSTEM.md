@@ -47,3 +47,8 @@ The user supplied the approved dashboard image; it is preserved at `docs/design-
 - Responsive browser review at 360, 390, 768, 1024, 1440, and 1920 CSS pixels found no horizontal document overflow. A 7px mobile topbar overflow detected at 390px was fixed by constraining and truncating the active-site selector; the drawer remains keyboard accessible.
 - Login, registration, onboarding, and desktop/mobile dashboard captures were shown during browser review. Captures are not versioned in the repository; the two approved reference images remain in `docs/design-references/`.
 
+## Customer shell and Home · 8.1 visual review
+
+Lead with one status, its consequence and a single action over the existing water image. Keep device, treatment and service links together. Use readable measurement rows with plain-language descriptions, units and a visible missing state. Preserve the original mark, deep teal navigation, pearl surfaces, Inter controls and Cormorant Garamond headline. Use restrained value transitions and respect reduced motion.
+
+Below 1024 px use the drawer. At phone sizes provide Home, Water Quality, Purification and More at the bottom. Restore keyboard focus to the opener. Keep site selection, notifications and profile accessible. Industrial sites emphasize coverage, operational alerts and service history. Use membership for actions and site type for presentation.

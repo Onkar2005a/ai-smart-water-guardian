@@ -77,3 +77,7 @@ The user's revised sequence supersedes the earlier proposed Milestone 7 handoff 
 ## Milestone 8 — Adaptive purification decision engine (approval pending)
 
 Implemented modular deterministic recommendations with optional validated ML advisory context, reviewed site policies, one-batch sensor/calibration/device/service checks, configured historical-rate review, and an auditable explicit state machine. Physical hardware actuation remains disabled. Eight isolated synthetic scenarios support software demonstration only; no treatment-performance or potability claim. SQL Server migration adds three narrowly granted tables and reuses existing maintenance/calibration/cycle/audit entities. Both AI Predictions and the new Purification page received desktop/tablet/mobile browser review. Wait for approval before ESP32 hardware integration.
+
+## Milestone 8.1 · Visual approval gate
+
+A and B are ready for review. See [the audit and journeys](UX_REFINEMENT.md). Pause here. After visual approval, C covers remaining customer pages, D covers authorized administration and research workflows, and E verifies all journeys and release quality. Keep virtual integration paused until refinement approval.

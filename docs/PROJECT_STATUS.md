@@ -1,8 +1,10 @@
 # Project status
 
 **As of:** 2026-12-14 (Asia/Calcutta)
-**Current milestone:** 8 — Self-adaptive purification decision engine
-**State:** Milestone 7 technical implementation approved; Milestone 8 complete with verification below, awaiting approval before ESP32 integration.
+**Current milestone:** 8.1 — Customer experience, Phases A and B
+**State:** Milestone 8 approved. Shell and Home ready for visual review. Phase C and Milestone 9 paused.
+
+[Usability audit, customer journeys, test details and remaining limitations](UX_REFINEMENT.md). Local preview at http://localhost:5173/overview requires sign-in. Python 79 passed, frontend 17 passed. TypeScript, lint and production build passed. No physical validation. Earlier virtual integration changes remain separate from this review.
 
 ## Milestones
 
